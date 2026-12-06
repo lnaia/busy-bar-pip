@@ -1,21 +1,25 @@
-"""Builds the pages in docs/: the home page (Pip's story, from landing_template.html), the manual (every scenario
+"""Builds the pages in docs/, and docs/reference.md and docs/llms.txt for AI agents: the home page (Pip's story, from landing_template.html), the manual (every scenario
 with its recording, read from the source) and the contribution guide, the code of ethics and the character licence, from their Markdown files.
 
     python3 tools/make_docs.py
 
 Run tools/record.py first for a new or changed scenario. Needs nothing but Python 3.
 """
-import html, json, os, re
+import html, json, os, re, sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import pipsrc
 
 project = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 tools = f"{project}/tools"
 out = f"{project}/docs/manual.html"
 dur = dict(line.split() for line in open(f"{tools}/durations.txt"))
-src = open(f"{project}/src/scenarios.ts").read()
+SCENES = pipsrc.scenarios()
+src = open(f"{project}/src/scenarios/shared.ts").read() + "\n".join(s["block"] for s in SCENES)
 sprites = open(f"{project}/src/sprites.ts").read()
 
 # ---- The scenarios' triggers and conditions, from the source ----
-body = src[src.index("const GARDEN_SCENARIOS"):]
+body = src
 meta = {}
 starts = [(m.start(), m.group(1)) for m in re.finditer(r'id: "([a-z0-9-]+)"', body)]
 for i, (pos, sid) in enumerate(starts):
@@ -33,68 +37,12 @@ for i, (pos, sid) in enumerate(starts):
     }
 colours = dict(re.findall(r'const ([A-Z_]+) = "(#[0-9A-F]{6})FF";', src))
 
-TEXT = {
-    "holiday-dress": "Once a day from 1 to 24 December, after whatever was playing when the app first has the stage that day (after 07:00 if it ran through the night). Until then Pip wears nothing festive. A parcel drops onto Pip, sparks, and Pip comes out wearing the day's costume, hops and cheers. Recorded with the date pretended to be 1 December.",
-    "santa-eve": "The 25th at 00:00. Pip, without a costume, narrows its eyes, tiptoes to the left edge, looks back with a wink and slips out of sight. Sparks. Two reindeer and a sleigh cross the display and climb away into the sky. Pip walks back in as Santa and cheers. The clock is small in the corner for this one.",
-    "santa-cookies": "The 25th until 07:00, in place of sleep. Santa Pip sits with a plate of cookies and a glass of milk: takes a cookie, munches, takes a sip, rests.",
-    "santa-morning": "The 25th at 07:00, in place of the usual wake-up. Santa Pip yawns and stretches, a sack drops in, Pip hops and cheers.",
-    "santa-gifts": "The 25th from 07:00 to 22:00, in place of the daytime rotation. Santa Pip walks right and sets a gift down, walks back and sets one down on the left, cheers, and the gifts turn into hearts.",
-    "santa-friend-green": "The 25th, mixed into the gift loop. The green friend walks in from the right. Santa Pip holds out a gift, the friend takes it on its head, hops twice, and leaves with it. Pip waves.",
-    "santa-friend-pink": "The same from the left, with the pink friend.",
-    "santa-friend-yellow": "The same from the right, with the yellow friend.",
-    "santa-friend-elf": "The same from the left, with the elf.",
-    "garden-plant": "Before there is a garden, at the first morning visit, whatever the hour. Pip walks the length of the display, digging and sowing at three stops; the seeds stay in the ground behind. Then Pip waters twice on the way back and cheers. The garden starts its cycle today. Recorded with no garden.",
-    "garden-tend-growing": "Odd hours, growing phase. Pip walks along the garden and waters at three stops, wipes its brow at the far end, and cheers as the sprouts sparkle. Recorded on day 2 of the cycle.",
-    "garden-tend-bloom": "Odd hours, bloom phase. Pip waters at three stops; the flowers sparkle and hearts rise along the garden. Pip hops and cheers in the middle. Recorded on day 5.",
-    "garden-tend-decay": "Odd hours, decay phase. Twice along the garden Pip tugs a dry stalk out and throws it away, then puts a seed in for the next garden and sighs. Recorded on day 8.",
-    "garden-enjoy-growing": "Even hours, growing phase. Pip crouches in the middle and watches. Nothing happens, Pip gets drowsy, then a sprout far to the right moves: Pip jumps, runs over, measures it against an arm, hops and cheers. Recorded on day 3.",
-    "garden-enjoy-bloom": "Even hours, bloom phase. Pip smells the flowers. A butterfly comes along the garden and lands on Pip's head, then flies off; Pip runs after it, a second one joins, and both leave over the flowers. Pip waves. Recorded on day 6.",
-    "garden-enjoy-decay": "Even hours, decay phase. Pip walks to the middle, pats the drooping flowers, a petal falls anyway, Pip sighs and stays close with eyes closed. Recorded on day 7.",
-    "garden-gift-grow": "Start pressed during a garden visit while the garden is growing. A watering can falls, Pip runs the length of the garden watering, stars rise behind, and the garden ages by one day. Once a day. Recorded on day 2: the garden is a day older when the scenario ends.",
-    "garden-gift": "Start pressed during a garden visit at any other time. A bag of seeds lands, Pip opens it and is pleased. The garden does not change. Recorded on day 5.",
-    "rest": "The pause between two idle scenarios: one slow breath and a blink. Built from the breathe and blink actions.",
-    "nibble-the-clock": "Pip walks to the clock, opens wide and bites it twice. The clock flashes and does not give. Pip frowns, shakes its head and walks back.",
-    "dig": "Pip digs at the ground, a root comes up, Pip eats it and is content.",
-    "little-clock": "A small clock appears. Pip pushes it across the stage, hops beside it, winks, and it sparkles away.",
-    "say-hi": "The wheel's button. Pip waves back and winks.",
-    "birth": "The app starts. A bird flies in and crashes into the clock: a part of the first digit breaks off in three pieces, which land on the floor. The dazed bird leaves an egg and fades away. The egg wobbles, cracks and opens. Pip rises out, looks left, right and all around, hops and cheers. Then Pip sees the broken clock, picks the pieces up one by one, carries each on its head to the clock and fits it back. With the last piece in, the clock changes colour and Pip celebrates, walks home and waves.",
-    "hour-cheer": "The minute becomes :00. Three hops with both arms up and stars. The clock turns Pip's blue.",
-    "party-time": "A speaker drops in. Pip paces while the friends it invited arrive: a green one walks in, a pink one lands on the speaker, a yellow one floats in, and eyes appear in the dark. Then everybody dances while the clock changes colour on the beat.",
-    "disco": "Companion only. While the companion's party flag is set, the dancing repeats instead of the daytime idle scenarios.",
-    "asleep": "Replaces every daytime idle scenario. Eyes closed, slow breathing, the mouth opens on the out-breath, z's rise. The clock dims.",
-    "campfire": "Friday and Saturday nights. Pip sits by a fire with a tent, the moon and stars, eyes half closed, and dozes off.",
-    "good-morning": "Wakes with half-closed eyes, yawns with both arms stretched, waves. The clock turns yellow. Replaces the hour cheer at 07:00.",
-    "gift": "A gift box falls. Pip reaches up, catches it on the head, hops with it, and it turns into a heart.",
-    "gift-apple": "An apple lands on the floor. Pip walks over, opens wide, eats it and is content.",
-    "gift-stars": "A shower of stars. Pip watches with an open mouth, then cheers with both arms.",
-    "gift-asleep-snore": "The gift lands on sleeping Pip and rolls off. Pip frowns in its sleep and keeps sleeping.",
-    "gift-asleep-peek": "The gift rolls off. One eye opens, looks at it, and closes again.",
-    "gift-asleep-look": "The gift rolls off. Both eyes half open, Pip looks at it, frowns, yawns and goes back to sleep.",
-    "gift-asleep-take": "Pip wakes, takes the gift, celebrates with a heart, yawns and goes back to sleep.",
-    "juggle": "Pip juggles three stars and drops them.",
-    "peekaboo": "Pip ducks below the stage, peeks out, ducks again and jumps up.",
-    "welcome-back": "Companion only. Played when the owner returns to the computer: a jump, both arms waving, a heart.",
-    "focus-done": "Companion only. Played when the app is next opened after a BUSY session ended: a cheer with stars.",
-}
-GROUPS = [
-    ("The holiday season: dressing up", "", ["holiday-dress"]),
-    ("The holiday season: the 25th", "The night scenario plays once at 00:00, then cookies and milk loop until 07:00, then the gift loop runs all day with a friend coming by four times in seven on average. The garden visits and the 17:00 party step aside on the 25th. Recorded with the date pretended to be 25 December.",
-     ["santa-eve", "santa-cookies", "santa-morning", "santa-gifts", "santa-friend-green", "santa-friend-pink", "santa-friend-yellow", "santa-friend-elf"]),
-    ("The garden", "Morning visits, 07:00 to 12:00, once an hour at a minute drawn at random from :05 to :55. Odd hours (07, 09, 11) Pip tends the garden, even hours (08, 10) Pip keeps it company. Each has one variant per phase of the garden. During a visit the garden covers the whole display and the clock is small, in the top-right corner.",
-     ["garden-plant", "garden-tend-growing", "garden-tend-bloom", "garden-tend-decay", "garden-enjoy-growing", "garden-enjoy-bloom", "garden-enjoy-decay", "garden-gift-grow", "garden-gift"]),
-    ("Launch", "", ["birth"]),
-    ("Idle, by day", "Played whenever nothing else is, with the rest in between.",
-     ["rest", "nibble-the-clock", "dig", "little-clock", "juggle", "peekaboo"]),
-    ("Time", "Started by the BUSY Bar's clock.", ["hour-cheer", "party-time", "asleep", "campfire", "good-morning"]),
-    ("Start button: a gift from the sky", "By day one of three gifts is drawn by weight. At night one of four reactions is drawn.",
-     ["gift", "gift-apple", "gift-stars", "gift-asleep-snore", "gift-asleep-peek", "gift-asleep-look", "gift-asleep-take"]),
-    ("Wheel button", "", ["say-hi"]),
-    ("With the companion", "These need the optional companion program. Without it they never play.",
-     ["disco", "welcome-back", "focus-done"]),
-]
+# A scenario's description and its group are comments next to it in src/scenarios/: "// about:" and "// group:".
+TEXT = {x["id"]: x["about"] for x in SCENES if x["about"]}
+GROUPS = pipsrc.groups()
 
 missing = [s for s in meta if s not in TEXT or not any(s in g[2] for g in GROUPS)]
-assert not missing, missing
+assert not missing, f"no // about: or // group: comment for {missing}"
 
 
 def pool_weight(sid):
@@ -150,7 +98,7 @@ data["HEAD"] = json.loads(re.search(r"export const HEAD = (\[[^\]]+\])", sprites
 data["FEET"] = json.loads(re.search(r"export const FEET = (\[[^\]]+\])", sprites).group(1))
 uses = dict(re.findall(r'^\s+([A-Z]): "#[0-9A-F]{6}", // (.+)$', sprites, re.M))
 
-NAV = '<a href="index.html">Pip</a><a href="manual.html">Manual</a><a href="contributing.html">Contributing</a><a href="ethics.html">Code of ethics</a><a href="character-licence.html">Character licence</a><a href="https://github.com/lnaia/busy-bar-pip">Source</a>'
+NAV = '<a href="index.html">Pip</a><a href="manual.html">Manual</a><a href="ai.html">Build with AI</a><a href="reference.html">Reference</a><a href="contributing.html">Contributing</a><a href="ethics.html">Code of ethics</a><a href="character-licence.html">Character licence</a><a href="https://github.com/lnaia/busy-bar-pip">Source</a>'
 PAGE = open(f"{tools}/manual_template.html").read()
 page = (PAGE.replace("__COUNT__", str(len(meta))).replace("__SECTIONS__", sections).replace("__NAV__", NAV)
         .replace("__DATA__", json.dumps(data)).replace("__USES__", json.dumps(uses)))
@@ -166,7 +114,7 @@ print("docs/index.html")
 
 
 # ---- The Markdown documents, as pages. A small converter: headings, paragraphs, lists, code, bold, links ----
-LINKS = {"./CODE_OF_ETHICS.md": "ethics.html", "./PIP_CHARACTER_LICENSE.md": "character-licence.html", "./CONTRIBUTING.md": "contributing.html"}
+LINKS = {"./docs/reference.md": "reference.html", "./AGENTS.md": "ai.html", "../AGENTS.md": "ai.html", "./CODE_OF_ETHICS.md": "ethics.html", "./PIP_CHARACTER_LICENSE.md": "character-licence.html", "./CONTRIBUTING.md": "contributing.html"}
 REPO = "https://github.com/lnaia/busy-bar-pip/blob/main/"
 
 
@@ -209,7 +157,21 @@ def markdown(src):
             flush()
             code = []
             continue
-        m = re.match(r"(#{1,3}) (.+)", line)
+        if line.strip().startswith("<!--"):
+            continue
+        if line.startswith("|"):
+            flush()
+            cells = [c.strip() for c in line.strip().strip("|").split("|")]
+            if all(re.fullmatch(r":?-+:?", c) for c in cells):
+                continue
+            tag = "td" if out and out[-1].startswith("<tr>") else "th"
+            if tag == "th":
+                out.append("<table>")
+            out.append("<tr>" + "".join(f"<{tag}>{inline(c)}</{tag}>" for c in cells) + "</tr>")
+            continue
+        if out and out[-1].startswith("<tr>"):
+            out.append("</table>")
+        m = re.match(r"(#{1,4}) (.+)", line)
         item = re.match(r"\s*(?:[-*]|(\d+)\.) (.+)", line)
         if m:
             flush()
@@ -228,13 +190,108 @@ def markdown(src):
         else:
             para.append(line.strip())
     flush()
+    if out and out[-1].startswith("<tr>"):
+        out.append("</table>")
     return "\n".join(out)
 
 
+# ---- The reference: every name a scenario can use, from the source ----
+def block_of(text, start, end):
+    a = text.index(start)
+    return text[a:text.index(end, a)]
+
+
+engine = open(f"{project}/src/engine.ts").read()
+actions = open(f"{project}/src/actions.ts").read()
+flags_ts = open(f"{project}/src/flags.ts").read()
+FLAG_TEXT = {
+    "odd-hour": "The hour is odd. Set by the app", "even-hour": "The hour is even. Set by the app",
+    "garden-new": "No garden is planted yet", "garden-growing": "Garden days 0 to 2", "garden-bloom": "Garden days 3 to 5",
+    "garden-decay": "Garden days 6 to 8", "garden-boost": "A gift can still speed today's growth", "gardening": "A garden visit is playing (set by those scenarios through `sets`)",
+    "holiday": "1 to 25 December with the Holiday season setting on", "advent": "1 to 24 December in the season", "xmas": "25 December in the season",
+    "dress-up": "Pip has not yet put on today's holiday costume", "party": "The companion says a party is on", "away": "The companion says nobody is at the computer",
+}
+ref = ["# Pip reference", "",
+       "Every name a scenario can use. Generated from `src/` by `tools/make_docs.py`: do not edit by hand. The step-by-step recipe is in [AGENTS.md](../AGENTS.md).", "",
+       "## The display", "",
+       "- 72x16 pixels. x grows to the right, y grows down, 0,0 is the top-left pixel.",
+       "- The stage is x 0 to 23. The clock is centred at x 48 and covers about x 26 to 70.",
+       "- Pip is 9 wide and 8 high and stands at x 5, y 8 (its top-left corner). A frame's `x` and `y` are offsets from there. Arms add one pixel on each side, a costume up to 3 rows above.",
+       "- A prop's `x` and `y` are display pixels of its top-left corner. From x 24 on it is drawn over the clock.",
+       "- In a `wide` or `corner` scenario the clock is small in the top-right corner: nothing may enter x 50 and up, y 0 to 9. Pip's offset stays at 36 or less.", "",
+       "## Scenario fields", "", "| Field | Meaning |", "| --- | --- |"]
+for m in re.finditer(r"  /\*\*?((?:[^*]|\*(?!/))*)\*/\n  (\w+)\??:", block_of(engine, "export type Scenario", "\n};")):
+    text = " ".join(l.strip(" *") for l in m.group(1).split("\n")).strip()
+    if "- \"idle\"" not in text:
+        ref.append(f"| `{m.group(2)}` | {text} |")
+ref += ["| `id` | A unique name, lower-case letters, digits and hyphens |", "| `on` | The trigger, below |", "| `frames` | The frames, in order |", "",
+        "## Frame fields", "", "| Field | Meaning |", "| --- | --- |"]
+for m in re.finditer(r"  /\*\*?((?:[^*]|\*(?!/))*)\*/\n  (\w+)\??:", block_of(engine, "export type Frame", "\n};")):
+    ref.append(f"| `{m.group(2)}` | {' '.join(l.strip(' *') for l in m.group(1).split(chr(10))).strip()} |")
+ref += ["| `y` | Pip's vertical offset. Negative is up |", "", "## Triggers (`on`)", "", "| Trigger | Starts the scenario when |", "| --- | --- |"]
+for name, text in re.findall(r'^\s+\* - (".+?"(?:, ".+?")*): (.+?);?\.?$', engine, re.M):
+    ref.append(f"| `{name.replace(chr(34), '')}` | {text.rstrip(';.')} |")
+ref += ["", "## Flags (`if`, `unless`, `sets`)", "", "| Flag | Set when |", "| --- | --- |"]
+for name, frm, to, days in re.findall(r'^\s+"?([a-z-]+)"?: \{ from: "([0-9:]+)", to: "([0-9:]+)"(?:, days: (\[[^\]]+\]))? \}', flags_ts, re.M):
+    ref.append(f"| `{name}` | From {frm} to {to}" + (f", on the nights that start on weekdays {days} (0 is Sunday)" if days else "") + " |")
+for name in re.findall(r'"([a-z-]+)"', flags_ts[flags_ts.index("export type FlagName"):]):
+    ref.append(f"| `{name}` | {FLAG_TEXT[name]} |")
+ref += ["", "## Effects (`effect`)", "", "| Effect | When the scenario ends |", "| --- | --- |",
+        "| `garden:plant` | The garden is planted today |", "| `garden:grow` | A growing garden ages by a day, once a day |", "| `holiday:dressed` | Pip has today's holiday costume on |",
+        "", "## Actions (`src/actions.ts`)", "", "Each returns frames, to spread into a scenario's `frames`.", "", "| Action | Does |", "| --- | --- |"]
+for m in re.finditer(r"/\*\*((?:[^*]|\*(?!/))*)\*/\nexport (?:const|function) (\w+)(?: = )?(\([^)]*\))", actions):
+    ref.append(f"| `{m.group(2)}{m.group(3)}` | {' '.join(l.strip(' *') for l in m.group(1).split(chr(10))).strip()} |")
+for name, sig in re.findall(r"^export const (blink) = (\([^)]*\))", actions, re.M):
+    ref.append(f"| `{name}{sig}` | One blink. |")
+ref += ["", "## Faces and arms", "",
+        "| Field | Names |", "| --- | --- |",
+        "| `eyes` | " + ", ".join(f"`{k}`" for k in data["EYES"]) + " |", "| `mouth` | " + ", ".join(f"`{k}`" for k in data["MOUTHS"]) + " |",
+        "| `look` | " + ", ".join(f"`{k}`" for k in data["LOOK"]) + " (only eyes with pupils: " + ", ".join(f"`{k}`" for k in data["PUPILS"]) + ") |",
+        "| `arm`, `armLeft` | " + ", ".join(f"`{k}`" for k in data["ARMS"]) + " |",
+        "| `wear` | `none`, `today` (the day's holiday costume), " + ", ".join(f"`{k}`" for k in data["WEAR"]) + " |", "",
+        "## Colours", "", "A sprite row is a string, one letter per pixel; `.` is empty.", "", "| Letter | Colour | Used for |", "| --- | --- | --- |"]
+for k, v in data["PALETTE"].items():
+    ref.append(f"| `{k}` | `{v}` | {uses.get(k, '')} |")
+ref += ["", "## Sprites (`at(name, x, y)`)", "", "| Sprite | Width | Height |", "| --- | --- | --- |"]
+for k, rows in data["PROPS"].items():
+    ref.append(f"| `{k}` | {max(len(r) for r in rows)} | {len(rows)} |")
+ref += ["", "## Scenarios", "", "| Scenario | Trigger | Condition | File | What happens |", "| --- | --- | --- | --- | --- |"]
+for x in SCENES:
+    m = meta[x["id"]]
+    cond = ", ".join(m["if"] + [f"not {f}" for f in m["unless"]]) or "none"
+    ref.append(f"| `{x['id']}` | `{m['on']}` | {cond} | `{x['file']}` | {x['about']} |")
+open(f"{project}/docs/reference.md", "w").write("\n".join(ref) + "\n")
+print("docs/reference.md")
+
+# ---- For agents that arrive at the site ----
+SITE = "https://lnaia.github.io/busy-bar-pip/"
+RAW = "https://raw.githubusercontent.com/lnaia/busy-bar-pip/main/"
+open(f"{project}/docs/llms.txt", "w").write(f"""# Pip
+
+> Pip is a small character who lives next to the clock on a BUSY Bar (a 72x16 pixel desk display). What Pip does is data: a scenario is a list of frames in a TypeScript file. This file points an AI agent at what it needs to write one.
+
+## Read first
+
+- [Working on Pip]({RAW}AGENTS.md): the recipe for adding a scenario, the display rules and the checks to run
+- [Reference]({SITE}reference.md): every sprite, face, action, trigger, flag and effect, generated from the source
+- [Code of ethics]({RAW}CODE_OF_ETHICS.md): what Pip is never used for. A condition of every contribution
+
+## Also
+
+- [Contributing]({RAW}CONTRIBUTING.md): what makes a scenario, and the pull request checklist
+- [Character licence]({RAW}PIP_CHARACTER_LICENSE.md): how Pip may be used elsewhere
+- [Manual]({SITE}manual.html): every scenario with a recording
+""")
+print("docs/llms.txt")
+
 DOC = open(f"{tools}/doc_template.html").read()
-for name, page_name, title in [("CONTRIBUTING.md", "contributing.html", "Contributing to Pip"), ("CODE_OF_ETHICS.md", "ethics.html", "Pip's code of ethics"),
+agents = open(f"{project}/AGENTS.md").read()
+agents = agents[agents.index("<!-- pip:start -->"):agents.index("<!-- pip:end -->")]
+for name, page_name, title in [("docs/reference.md", "reference.html", "Pip reference"), ("CONTRIBUTING.md", "contributing.html", "Contributing to Pip"), ("CODE_OF_ETHICS.md", "ethics.html", "Pip's code of ethics"),
                                ("PIP_CHARACTER_LICENSE.md", "character-licence.html", "Pip character licence")]:
     body = markdown(open(f"{project}/{name}").read())
     open(f"{project}/docs/{page_name}", "w").write(DOC.replace("__TITLE__", title).replace("__NAV__", NAV).replace("__BODY__", body))
     print(f"docs/{page_name}")
+open(f"{project}/docs/ai.html", "w").write(DOC.replace("__TITLE__", "Build with AI").replace("__NAV__", NAV).replace("__BODY__", markdown(agents)))
+print("docs/ai.html")
 open(f"{project}/docs/.nojekyll", "w").write("")

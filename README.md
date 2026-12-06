@@ -29,10 +29,11 @@ The time is always on screen, in 24-hour form, from the BUSY Bar's own clock. Th
 
 ## Add a scenario
 
-Everything Pip does is data in [`src/scenarios.ts`](./src/scenarios.ts). A scenario is a list of frames and the thing that starts it. Adding one needs no change to the engine:
+Everything Pip does is data in [`src/scenarios/`](./src/scenarios), one file per group of scenarios. A scenario is a list of frames and the thing that starts it. Adding one needs no change to the engine. The line above the `id` is its description for the manual:
 
 ```ts
 {
+  // about: Idle. Pip leans to the left, looks, blinks and smiles.
   id: "peek-left",
   on: "idle",              // what starts it
   unless: ["night"],       // flags that must be clear (`if`: flags that must be set)
@@ -84,7 +85,7 @@ The small things Pip does are actions, in [`src/actions.ts`](./src/actions.ts): 
 frames: [...walk(0, 6), ...place({ x: 6, props: [{ sprite: "star", x: 20, y: 2 }] }, hop(2)), ...walk(6, 0)],
 ```
 
-Flags are time windows, declared at the top of `src/scenarios.ts`. A window may be limited to the weekdays it starts on. The companion can set `party` and `camping` as well:
+Flags are time windows, declared in [`src/flags.ts`](./src/flags.ts). A window may be limited to the weekdays it starts on. The companion can set `party` and `camping` as well:
 
 ```ts
 export const FLAGS = {
@@ -144,7 +145,9 @@ The screen has three elements: the stage, a 24x16 bitmap; the clock, a text elem
 
 | File | Holds |
 | --- | --- |
-| `src/scenarios.ts` | The scenarios and the flags |
+| `src/scenarios/` | The scenarios, one file per group, with `index.ts` putting them together |
+| `src/flags.ts` | The flags a scenario can depend on |
+| `tools/` | The checker, the frame-by-frame preview, the recorder and the page generator |
 | `src/actions.ts` | The actions scenarios are built from |
 | `src/garden.ts` | The garden: its nine-day cycle and the saved day |
 | `src/season.ts` | The holiday season: each day's costume and decoration, and the day Pip last dressed up |
@@ -178,6 +181,17 @@ npm run app:run
 ```
 
 The build writes `dist/io.github.lnaia.pip.tgz`.
+
+## Working with an AI agent
+
+The repository is set up so that an AI coding agent can add a scenario and check its own work:
+
+- **One recipe.** [AGENTS.md](./AGENTS.md) opens with the steps, a complete example, the display rules and the mistakes made before. `CLAUDE.md` imports it, so agents that read either file get the same text.
+- **Names are types.** Sprites, faces, costumes, triggers, flags and effects are checked by `busy-emulator typecheck`. A misspelled name fails, and the error lists the valid ones.
+- **A generated reference.** [docs/reference.md](./docs/reference.md) lists every sprite with its size, every face, action, trigger, flag and effect, and every scenario. It is rebuilt from the source.
+- **A checker.** `python3 tools/check.py` reports a missing description or recording, a duplicate id, a frame under 100 ms, and anything placed in the corner clock's area. CI runs it. It reads literal frames only; frames built by helper functions are for the preview.
+- **A picture of every frame.** `python3 tools/preview.py <id>` plays one scenario on the emulator and writes `media/preview-<id>.png`, one tile per frame, so an agent can look at what it made.
+- **For agents arriving at the site:** [`llms.txt`](./docs/llms.txt).
 
 ## Contributing, and who Pip is
 

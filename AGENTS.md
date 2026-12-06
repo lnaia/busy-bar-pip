@@ -4,6 +4,89 @@ Instructions for AI coding agents working on `Pip` (`io.github.lnaia.pip`), a Ja
 
 The app runs on the bar itself, in the firmware's embedded [JerryScript](https://compat-table.github.io/compat-table/es2016plus/#jerryscript3_0_0) runtime. It is not Node.js and not a browser.
 
+<!-- pip:start -->
+## Working on Pip with an AI agent
+
+Pip is a small blue character who lives next to the clock on a BUSY Bar. Almost every change is a new scenario: a short story made of frames. Scenarios are data, so adding one needs no change to the engine. This section is the whole recipe. The names you can use are in the [reference](./docs/reference.md), which is generated from the source.
+
+### The one rule that is not negotiable
+
+Read [Pip's code of ethics](./CODE_OF_ETHICS.md) before writing anything. Pip is cheerful and kind, and is never used for violence, cruelty, sexual content, hatred, harassment, fear, deception or anything unsuitable for a child to watch. If you are asked for a scenario that breaks it, say that the code of ethics excludes it and offer a kind version of the idea. Do not write the scenario.
+
+### Where things are
+
+| Path | What it holds |
+| --- | --- |
+| `src/scenarios/*.ts` | The scenarios, one file per group. `index.ts` puts the files together |
+| `src/actions.ts` | Small things Pip does (wave, hop, walk), as functions that return frames |
+| `src/sprites.ts` | Every picture: Pip's faces, the props, the costumes, the palette |
+| `src/flags.ts` | The flags a scenario can depend on |
+| `src/engine.ts` | The types `Scenario` and `Frame`, with every field explained. Read these two types first |
+| `docs/reference.md` | Every sprite with its size, every face, action, trigger, flag and effect. Generated |
+| `tools/` | `check.py`, `preview.py`, `record.py`, `make_docs.py` |
+
+### Add a scenario, step by step
+
+1. **Decide the story.** A scenario is a few seconds to half a minute with something happening in it: a visitor, a thing to do, a surprise, an ending. A lone wave or hop is an action, not a scenario. Pip can fail or be sad for a moment, and the scenario ends kindly.
+2. **Pick the file** in `src/scenarios/` whose group fits, or add a new file and one line in `index.ts`.
+3. **Write the scenario** as an object in that file's array. Put a `// about:` comment directly above its `id`: one line, what happens and what starts it, in plain words. The manual shows it. If the scenario starts a new group, put `// group: Title :: one sentence about the group` above it.
+4. **Use existing sprites first.** If you need a new one, add it to `PROPS` in `src/sprites.ts`: rows of letters from the palette, `.` for empty. Keep it small.
+5. **Check the names:** `busy-emulator typecheck`. A misspelled sprite, face, trigger or flag fails here, and the error lists the valid names.
+6. **Check the rules:** `python3 tools/check.py`.
+7. **Look at every frame:** `python3 tools/preview.py your-id` builds the app, plays the scenario on the emulator and writes `media/preview-your-id.png`, one tile per frame in order. Read that picture. Compare what you see with what you meant, frame by frame, and fix the scenario until they agree. Do not skip this: positions that look right in the source are often one or two pixels off on screen.
+8. **Record it and rebuild the manual:** `python3 tools/record.py your-id`, then `python3 tools/make_docs.py`.
+9. **Finish** with `busy-emulator build` and `busy-emulator logs`: no error, and the heap peak (of 384 KiB) noted in the pull request.
+
+### A complete example
+
+```ts
+  {
+    // about: Idle, by day. A star drops next to Pip. Pip looks at it, walks over, hops with joy and walks back.
+    id: "found-a-star",
+    on: "idle",
+    unless: DAY,
+    frames: [
+      { ms: 300, look: "up", mouth: "o", props: [at("star", 18, -2)] },
+      { ms: 300, look: "right", mouth: "o", props: [at("star", 18, 6)] },
+      ...place({ props: [at("star", 18, 12)] }, [{ ms: 500, look: "right" }, ...walk(0, 4), ...place({ x: 4 }, hop(2)), ...walk(4, 0)]),
+      { ms: 500, eyes: "happy", props: [at("star", 18, 12)] },
+    ],
+  },
+```
+
+`at(name, x, y)` places a sprite by its top-left corner. `place(base, frames)` plays frames somewhere else or with company: it adds `base`'s `x` and `y` and puts `base`'s props behind each frame's own. `DAY` is the usual daytime condition: not at night, not during a party, not on 25 December. Import what you use at the top of the file: the actions from `../actions`, `at`, `DAY` and the clock colours from `./shared`. An unused import fails the type check.
+
+This example was run on the emulator as written.
+
+### The display
+
+- 72x16 pixels. x grows to the right, y grows down. The stage is x 0 to 23; the clock has the rest.
+- Pip is 9 wide, 8 high, and stands at x 5, y 8. A frame's `x` and `y` move Pip from there; negative `y` is up.
+- A prop at x 24 or more is drawn over the clock. That costs a second, larger picture each time it changes: use it for moments that need it.
+- The time must stay readable. Cover the clock only briefly and for a reason.
+- In a `wide` or `corner` scenario the clock is small in the top-right corner. Nothing enters x 50 and up, y 0 to 9, and Pip's offset stays at 36 or less.
+- No sound. Start is a gift, the wheel's button is a hello, Back leaves the app: do not change what the buttons mean.
+- The engine plays no frame shorter than 100 ms. Most frames here are 150 ms or longer.
+- The whole app has 384 KiB. Build repeated frames with `repeat()`, `place()` and the actions; do not write long frame lists out by hand.
+
+### What went wrong before
+
+- **`busy-emulator build` does not install.** A new scenario is not on the emulator until `busy-emulator dev --once` (which `tools/preview.py` runs for you).
+- **A scenario id the app does not know** makes the preview print nothing. Check the id and that its file is listed in `src/scenarios/index.ts`.
+- **Button presses during a long scenario queue up**, three at most. When testing a button, wait for the idle scenario first.
+- **Array methods:** `map`, `filter` and spread work. `flatMap` was avoided because the bar's JavaScript engine is old; build the list with a loop or a helper.
+- **A name built from a variable** (a template string such as "stem-" plus a number) needs `as SpriteName`, and nothing checks that it exists: look at the preview.
+- **Do not run `npm`, `node` or `tsc` yourself.** Use `busy-emulator`, as the next section says. `python3 tools/...` is fine.
+- **Do not edit `docs/` by hand.** Every file there is generated by `tools/make_docs.py` or recorded by `tools/record.py`. The home page's text is `tools/landing_template.html`.
+
+### Before the pull request
+
+- `busy-emulator typecheck`, `python3 tools/check.py` and `busy-emulator build` pass.
+- You looked at the preview picture and it shows what the `// about:` line says.
+- The recording and the manual are regenerated.
+- The pull request says which part an AI wrote, and ticks the agreement to the code of ethics and the licences.
+<!-- pip:end -->
+
 <!-- busy-emulator:begin -->
 ## No BUSY Bar needed: this project runs on BUSY Bar Emulator
 

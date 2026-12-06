@@ -1,0 +1,15 @@
+# Pip
+
+> Pip is a small character who lives next to the clock on a BUSY Bar (a 72x16 pixel desk display). What Pip does is data: a scenario is a list of frames in a TypeScript file. This file points an AI agent at what it needs to write one.
+
+## Read first
+
+- [Working on Pip](https://raw.githubusercontent.com/lnaia/busy-bar-pip/main/AGENTS.md): the recipe for adding a scenario, the display rules and the checks to run
+- [Reference](https://lnaia.github.io/busy-bar-pip/reference.md): every sprite, face, action, trigger, flag and effect, generated from the source
+- [Code of ethics](https://raw.githubusercontent.com/lnaia/busy-bar-pip/main/CODE_OF_ETHICS.md): what Pip is never used for. A condition of every contribution
+
+## Also
+
+- [Contributing](https://raw.githubusercontent.com/lnaia/busy-bar-pip/main/CONTRIBUTING.md): what makes a scenario, and the pull request checklist
+- [Character licence](https://raw.githubusercontent.com/lnaia/busy-bar-pip/main/PIP_CHARACTER_LICENSE.md): how Pip may be used elsewhere
+- [Manual](https://lnaia.github.io/busy-bar-pip/manual.html): every scenario with a recording

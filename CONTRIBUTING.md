@@ -24,7 +24,7 @@ By opening a pull request you agree to both, and the pull request template asks 
 2. **A pixel of black around the clock, always.** In a `wide` or `corner` scenario the clock is small in the top-right corner: nothing goes into x 50 and up, y 0 to 9. Plants under it stand one pixel lower.
 3. **No sound.** The app plays none.
 4. **Stay on the stage when you can.** The left 24x16 pixels are cheap to draw. Anything right of x 24 costs a second, larger picture on every frame it changes: use it for moments that need it.
-5. **Frames of at least 150 ms**, and at least 250 ms for frames that change what is over the clock. A BUSY Bar draws each frame with one request.
+5. **No frame under 100 ms**: the engine holds a shorter one for 100 ms. Most frames here are 150 ms or longer. A BUSY Bar draws each frame with one request.
 6. **Memory is small.** The whole app has 384 KiB. Build repeated frames with `repeat()`, `place()` and the actions rather than writing them out, and add a sprite only when no existing one will do.
 7. **At most 31 colours** in the palette, shared by every sprite.
 8. **Buttons:** Start is a gift, the wheel's button is a hello, Back leaves the app. Do not change what they mean.
@@ -34,15 +34,15 @@ By opening a pull request you agree to both, and the pull request template asks 
 The README has the full format: [Add a scenario](./README.md#add-a-scenario). In short:
 
 1. Add your sprites, if any, to `src/sprites.ts`.
-2. Add the scenario to `src/scenarios.ts`: an `id`, what starts it (`on`), the flags that limit it (`if`, `unless`), and its `frames`.
-3. Watch it alone on BUSY Bar Emulator:
+2. Add the scenario to the file in `src/scenarios/` whose group fits: an `id`, what starts it (`on`), the flags that limit it (`if`, `unless`), and its `frames`. Above the `id`, write a `// about:` comment: one line saying what happens. The manual shows it.
+3. Look at it: `python3 tools/preview.py your-scenario` writes one picture with every frame. Or watch it loop on BUSY Bar Emulator:
 
    ```sh
    busy-emulator settings set preview=your-scenario --restart
    busy-emulator settings set preview= --restart
    ```
 
-4. Run `busy-emulator typecheck` and `busy-emulator build`, and read `busy-emulator logs` for the heap peak and for errors.
+4. Run `busy-emulator typecheck`, `python3 tools/check.py` and `busy-emulator build`, and read `busy-emulator logs` for the heap peak and for errors.
 5. Regenerate the manual so your scenario is in it: see [`tools/README.md`](./tools/README.md).
 
 ## Checklist for a pull request
@@ -52,10 +52,14 @@ The README has the full format: [Add a scenario](./README.md#add-a-scenario). In
 - [ ] The time stays readable, and nothing touches the black around the corner clock.
 - [ ] It plays no sound and keeps the buttons' meaning.
 - [ ] It was watched on BUSY Bar Emulator (or a BUSY Bar), start to end, with no error in the log.
-- [ ] `busy-emulator typecheck` and `busy-emulator build` pass.
+- [ ] `busy-emulator typecheck`, `python3 tools/check.py` and `busy-emulator build` pass.
 - [ ] The heap peak in the log leaves room: say what it was.
 - [ ] The manual was regenerated, or you ask the maintainer to do it.
 - [ ] If AI wrote part of it, the pull request says which part.
+
+## Working with an AI agent
+
+AI-written scenarios are welcome under the same rules. [AGENTS.md](./AGENTS.md) holds the recipe an agent should follow, and the [reference](./docs/reference.md) lists every name it can use. Ask the agent to look at the picture from `tools/preview.py` before it says it is done.
 
 ## Dependencies
 
