@@ -2,7 +2,7 @@
 
 A clock for the BUSY Bar with a small character, Pip, who lives next to the time.
 
-Pip is always doing something: juggling, playing peekaboo, digging up a root, trying to eat the clock, pushing a little clock of its own around. A few things get a reaction:
+Pip is always doing something: a picnic on a blanket with two friends, a ball game with a bunny, chasing a frog, running after a butterfly and a ladybird, juggling, playing peekaboo, digging up a root, trying to eat the clock, pushing a little clock of its own around. These daytime scenarios play in a shuffled order, each once before any repeats. A few things get a reaction:
 
 | When | What Pip does |
 | --- | --- |
@@ -12,7 +12,7 @@ Pip is always doing something: juggling, playing peekaboo, digging up a root, tr
 | 17:00 | Throws a party: a speaker, the friends Pip invited, and a clock that changes colour on the beat |
 | 22:00 to 07:00 | Sleeps, and the clock dims. On Friday and Saturday nights Pip camps by a fire instead |
 | 07:00 | Wakes up, yawns, stretches and waves |
-| 1 to 25 December, if you say yes | Pip wears something different each day and the stage is decorated. On the 25th at midnight Pip sneaks off, reindeer pass, and Pip is Santa: cookies and milk until 07:00, then gifts for friends all day |
+| 1 to 25 December, unless the Holiday season setting is off | Pip wears something different each day and the stage is decorated. On the 25th at midnight Pip sneaks off, reindeer pass, and Pip is Santa: cookies and milk until 07:00, then gifts for friends all day |
 | Start button | A gift falls from the sky: a box, an apple or a shower of stars. At night it may or may not wake Pip. During a garden visit it is a watering can, and a growing garden grows a day faster, once a day |
 | Wheel button | Pip waves back |
 | Back button | Leaves the app |
@@ -106,7 +106,7 @@ A scenario may also have:
 | `corner` | Only the small clock in the corner, as in `wide` |
 | `wide` | The garden covers the whole display while it plays, and the clock is small in the top-right corner. Keep everything out of x 50 and up, y 0 to 9 |
 
-The app sets a few flags itself: `odd-hour` or `even-hour`, and the garden's: `garden-new`, `garden-growing`, `garden-bloom`, `garden-decay` and `garden-boost`. The app saves two things: the garden's day ([`src/garden.ts`](./src/garden.ts)) and the day Pip last put on a holiday costume ([`src/season.ts`](./src/season.ts)).
+The app sets a few flags itself: `odd-hour` or `even-hour`, and the garden's: `garden-new`, `garden-growing`, `garden-bloom`, `garden-decay` and `garden-boost`. The app saves three things: the order of the last round of daytime idle scenarios, so the next launch starts with another one (written at most once an hour), the garden's day ([`src/garden.ts`](./src/garden.ts)) and the day Pip last put on a holiday costume ([`src/season.ts`](./src/season.ts)).
 
 To watch one scenario on its own, put its id in the app's "Preview scenario" setting. It loops alone until the setting is emptied:
 

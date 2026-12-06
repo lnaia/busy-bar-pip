@@ -88,6 +88,16 @@ export const PROPS = {
   note: [".YY", ".Y.", "YY."],
   "note-pink": [".HH", ".H.", "HH."],
   guest: ["WW.WW", "PW.WP"],
+  // Play: the picnic's blanket and basket, a frog, a bunny with a ball, and a ladybird.
+  "blanket-roll": ["RWR", "WRW"],
+  "blanket-half": ["RWRWRWRWRWRW"],
+  blanket: ["RWRWRWRWRWRWRWRWRWRWRWRW"],
+  basket: [".C.", "GTG", "GGG"],
+  frog: [".P.P.", "NNNNN", "NN.NN"],
+  "frog-leap": [".P.P.", "NNNNN", "N...N"],
+  bunny: [".W.W.", ".W.W.", "WWWWW", "WPWPW", "WWHWW", "W.W.W"],
+  ball: ["OO", "OO"],
+  ladybird: ["RPR", "PRP"],
   // Pip's friends at a party.
   "friend-pink": [".HHH.", "HPHPH", "HHHHH", "H.H.H"],
   "friend-green": [".NNN.", "NPNPN", "NNNNN", "N.N.N"],

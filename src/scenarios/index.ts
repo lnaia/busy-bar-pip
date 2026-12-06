@@ -9,6 +9,7 @@
 import { GARDEN_SCENARIOS } from "./garden";
 import { HOLIDAY_SCENARIOS } from "./holiday";
 import { DAY_SCENARIOS } from "./day";
+import { PLAY_SCENARIOS } from "./play";
 import { BIRTH_SCENARIOS } from "./birth";
 import { TIME_SCENARIOS } from "./time";
 import { GIFT_SCENARIOS } from "./gifts";
@@ -22,6 +23,7 @@ export const SCENARIOS: Scenario[] = [
   ...GARDEN_SCENARIOS,
   ...HOLIDAY_SCENARIOS,
   ...DAY_SCENARIOS,
+  ...PLAY_SCENARIOS,
   ...BIRTH_SCENARIOS,
   ...TIME_SCENARIOS,
   ...GIFT_SCENARIOS,

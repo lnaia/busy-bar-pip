@@ -135,6 +135,33 @@ function allowed(s: Scenario, flags: Flags): boolean {
  * The scenario to play for `on`, or null when none fits the flags. With several, one is drawn by weight;
  * `avoid` (the one that just played) is left out when there is another choice.
  */
+/** The scenarios that `on` starts and the flags allow, in the order they are written. */
+export function fitting(all: Scenario[], on: string, flags: Flags): Scenario[] {
+  return all.filter((s) => s.on === on && s.frames.length > 0 && allowed(s, flags));
+}
+
+/**
+ * The ids in a new random order: not the same order as `previous`, and not starting with `last`,
+ * so that a round of idle scenarios neither repeats the round before nor plays one scenario twice in a row.
+ */
+export function shuffled(ids: string[], previous: string[], last: string): string[] {
+  const order = ids.slice();
+  for (let attempt = 0; attempt < 6; attempt++) {
+    for (let i = order.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const t = order[i];
+      order[i] = order[j];
+      order[j] = t;
+    }
+    if (order.length < 2 || (order[0] !== last && (order.length < 3 || order.join(",") !== previous.join(",")))) break;
+  }
+  if (order.length > 1 && order[0] === last) {
+    order[0] = order[1];
+    order[1] = last;
+  }
+  return order;
+}
+
 export function pick(all: Scenario[], on: string, flags: Flags, avoid?: string): Scenario | null {
   let fit = all.filter((s) => s.on === on && s.frames.length > 0 && allowed(s, flags));
   if (fit.length > 1 && avoid !== undefined) fit = fit.filter((s) => s.id !== avoid);

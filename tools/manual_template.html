@@ -44,13 +44,19 @@
 <nav class="site">__NAV__</nav>
 <h1>Pip: the manual</h1>
 <p class="sub">A clock for the BUSY Bar with a character living next to the time. __COUNT__ scenarios, recorded on BUSY Bar Emulator 0.1.0-beta.8 (firmware 1.5.1) on 6 December 2026. Each recording is one pass of the scenario, looped. The app makes no sound.</p>
-<nav><a href="#holiday">Holiday</a><a href="#garden">Garden</a><a href="#triggers">Triggers</a><a href="#faces-h">Faces</a><a href="#companion">Companion</a><a href="#replay">Replay on the emulator</a><a href="#left-out">Not verified</a></nav>
+<nav><a href="#holiday">Holiday</a><a href="#garden">Garden</a><a href="#triggers">Triggers</a><a href="#faces-h">Faces</a><a href="#behaviours">Actions</a><a href="#companion">Companion</a><a href="#replay">Replay on the emulator</a><a href="#left-out">Not verified</a></nav>
 
 <h2>Screen layout</h2>
 <p>The front display is 72x16 pixels. The left 24x16 is the stage, drawn as one bitmap and sent only when a frame changes. The rest is the clock, a text element the firmware renders, sent once a minute or when its colour changes. Pip is 9x8 and stands at x 5, y 8. When Pip or a prop goes past x 24, that part is drawn in a second picture over the clock, sent only when it changes. The birth uses it for the bird, the hole in the clock and the repair.</p>
 
-<h2>Actions and scenarios</h2>
-<p>An action is a small thing Pip does: breathe, blink, glance, look around, wave, hop, cheer, munch, walk. Actions are in <code>src/actions.ts</code> and are not played by themselves. A scenario is a small story with something happening in it, built out of actions and frames of its own. <a href="contributing.html">Contributing</a> says what makes a good one, and <a href="ethics.html">Pip's code of ethics</a> says who Pip is.</p>
+<h2 id="behaviours">Everything Pip does</h2>
+<p>This page shows all of it: the __NACTIONS__ actions in the table below, and all __COUNT__ scenarios further down, each with a recording.</p>
+<p>An action is a small thing Pip does, such as a wave or a hop. Actions are in <code>src/actions.ts</code> and are never played by themselves. A scenario is a small story with something happening in it, built out of actions and frames of its own. <a href="contributing.html">Contributing</a> says what makes a good one, and <a href="ethics.html">Pip's code of ethics</a> says who Pip is.</p>
+<table>
+  <tr><th>Action</th><th>What Pip does</th><th>Scenarios that call it directly</th></tr>
+__ACTIONS__
+</table>
+<p>A scenario's own helper functions also call actions; those uses are not counted here.</p>
 
 <h2 id="triggers">Triggers</h2>
 <table>
@@ -92,7 +98,16 @@ __SECTIONS__
 <h3>Palette</h3>
 <table id="palette"><tr><th>Character</th><th>Colour</th><th>Used for</th></tr></table>
 
-<h2 id="companion">Companion</h2>
+<h2 id="companion">The companion: which scenarios need it, and why</h2>
+<p>__REST__ of the __COUNT__ scenarios need nothing but the BUSY Bar. The other three, and one variation, depend on something the bar cannot know by itself:</p>
+<table>
+  <tr><th>Scenario</th><th>What the bar cannot know</th><th>Without the companion</th></tr>
+  <tr><td><code>welcome-back</code></td><td>Whether someone is at the computer. The companion runs on the computer and sees how long it has been idle</td><td>Never plays</td></tr>
+  <tr><td><code>focus-done</code></td><td>That a BUSY session ended. During a session the bar's timer has the screen and the app is closed, so the app does not see it end. The companion reads the bar's own HTTP API and tells the app when it next asks</td><td>Never plays</td></tr>
+  <tr><td><code>disco</code></td><td>That a party is on at another time than 17:00. The app only has the clock; a party on request has to be announced from outside</td><td>Never plays. The 17:00 party (<code>party-time</code>) needs no companion</td></tr>
+  <tr><td><code>campfire</code> on any night</td><td>That camping was asked for on a weeknight</td><td>Plays on Friday and Saturday nights, by the clock</td></tr>
+</table>
+<h3>How it works</h3>
 <p>An optional program on the owner's computer: <code>node companion/server.mjs</code>. The app's "Companion address" setting points at it. Every 15 seconds the app asks it one question and gets back the flags that apply and, at most, the id of one scenario to play. It never sends a scenario: all __COUNT__ are inside the app. With no companion, or when it stops answering, Pip behaves as described above and asks less and less often.</p>
 <table>
   <tr><th>The companion knows</th><th>How</th><th>Effect on Pip</th></tr>

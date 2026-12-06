@@ -78,6 +78,11 @@ Every name a scenario can use. Generated from `src/` by `tools/make_docs.py`: do
 | `advent` | 1 to 24 December in the season |
 | `xmas` | 25 December in the season |
 | `dress-up` | Pip has not yet put on today's holiday costume |
+| `playing` | A play scenario with friends is running (set through `sets`) |
+| `picnic` | The picnic is running |
+| `frog` | The frog is on stage |
+| `bunny` | The ball game is running |
+| `bugs` | The butterfly and the ladybird are on stage |
 | `party` | The companion says a party is on |
 | `away` | The companion says nobody is at the computer |
 
@@ -158,6 +163,15 @@ A sprite row is a string, one letter per pixel; `.` is empty.
 | `note` | 3 | 3 |
 | `note-pink` | 3 | 3 |
 | `guest` | 5 | 2 |
+| `blanket-roll` | 3 | 2 |
+| `blanket-half` | 12 | 1 |
+| `blanket` | 24 | 1 |
+| `basket` | 3 | 3 |
+| `frog` | 5 | 3 |
+| `frog-leap` | 5 | 3 |
+| `bunny` | 5 | 6 |
+| `ball` | 2 | 2 |
+| `ladybird` | 3 | 2 |
 | `friend-pink` | 5 | 4 |
 | `friend-green` | 5 | 4 |
 | `friend-yellow` | 5 | 4 |
@@ -252,6 +266,14 @@ A sprite row is a string, one letter per pixel; `.` is empty.
 | `dig` | `idle` | not night, not party, not xmas | `src/scenarios/day.ts` | Pip digs at the ground, a root comes up, Pip eats it and is content. |
 | `little-clock` | `idle` | not night, not party, not xmas | `src/scenarios/day.ts` | A small clock appears. Pip pushes it across the stage, hops beside it, winks, and it sparkles away. |
 | `say-hi` | `button:ok` | not night | `src/scenarios/day.ts` | The wheel's button. Pip waves back and winks. |
+| `picnic` | `idle` | not night, not party, not xmas | `src/scenarios/play.ts` | Idle, by day. Pip walks in carrying a rolled blanket, spreads it along the floor and sets down a basket. A pink friend and a green friend arrive and sit on either side. An apple comes out of the basket, everybody munches, a heart rises, and the friends hop off home. |
+| `chase-the-frog` | `idle` | not night, not party, not xmas | `src/scenarios/play.ts` | Idle, by day. A frog hops in. Pip goes after it, the frog leaps clean over Pip, Pip turns and follows, and the frog jumps onto Pip's head. Both hold still, pleased, then the frog hops away and Pip waves. |
+| `bunny-ball` | `idle` | not night, not party, not xmas | `src/scenarios/play.ts` | Idle, by day. A bunny hops in with a ball. Pip and the bunny pass it back and forth until Pip misses and it flies off. The bunny leaps over Pip to fetch it, comes back with it, and both cheer. |
+| `bug-parade` | `idle` | not night, not party, not xmas | `src/scenarios/play.ts` | Idle, by day. A butterfly and a ladybird fly in across the clock and loop over the stage. Pip runs after them one way and back the other, then holds still: the butterfly lands on Pip's head and the ladybird beside it. A heart, and they fly off over the clock while Pip waves. |
+| `play-gift-picnic` | `button:start` | picnic | `src/scenarios/play.ts` | Start pressed during the picnic. The gift falls, Pip catches it, and Pip and both friends hop on the blanket until it turns into a heart. |
+| `play-gift-frog` | `button:start` | frog | `src/scenarios/play.ts` | Start pressed while the frog is about. The gift falls, Pip catches it, and the frog leaps along with every hop. |
+| `play-gift-bunny` | `button:start` | bunny | `src/scenarios/play.ts` | Start pressed during the ball game. The gift falls, Pip catches it, and the bunny and the ball bounce along. |
+| `play-gift-bugs` | `button:start` | bugs | `src/scenarios/play.ts` | Start pressed while the bugs are about. The gift falls, Pip catches it, and the butterfly and the ladybird flutter around the celebration. |
 | `birth` | `launch` | not night | `src/scenarios/birth.ts` | The app starts. A bird flies in and crashes into the clock: a part of the first digit breaks off in three pieces, which land on the floor. The dazed bird leaves an egg and fades away. The egg wobbles, cracks and opens. Pip rises out, looks left, right and all around, hops and cheers. Then Pip sees the broken clock, picks the pieces up one by one, carries each on its head to the clock and fits it back. With the last piece in, the clock changes colour and Pip celebrates, walks home and waves. |
 | `hour-cheer` | `hour` | not night, not party | `src/scenarios/time.ts` | The minute becomes :00. Three hops with both arms up and stars. The clock turns Pip's blue. |
 | `party-time` | `time:17:00` | not xmas | `src/scenarios/time.ts` | A speaker drops in. Pip paces while the friends it invited arrive: a green one walks in, a pink one lands on the speaker, a yellow one floats in, and eyes appear in the dark. Then everybody dances while the clock changes colour on the beat. |
@@ -259,9 +281,9 @@ A sprite row is a string, one letter per pixel; `.` is empty.
 | `asleep` | `idle` | night, not camping, not xmas | `src/scenarios/time.ts` | Replaces every daytime idle scenario. Eyes closed, slow breathing, the mouth opens on the out-breath, z's rise. The clock dims. |
 | `campfire` | `idle` | night, camping, not xmas | `src/scenarios/time.ts` | Friday and Saturday nights. Pip sits by a fire with a tent, the moon and stars, eyes half closed, and dozes off. |
 | `good-morning` | `time:07:00` | not xmas | `src/scenarios/time.ts` | Wakes with half-closed eyes, yawns with both arms stretched, waves. The clock turns yellow. Replaces the hour cheer at 07:00. |
-| `gift` | `button:start` | not night, not gardening | `src/scenarios/gifts.ts` | A gift box falls. Pip reaches up, catches it on the head, hops with it, and it turns into a heart. |
-| `gift-apple` | `button:start` | not night, not gardening | `src/scenarios/gifts.ts` | An apple lands on the floor. Pip walks over, opens wide, eats it and is content. |
-| `gift-stars` | `button:start` | not night, not gardening | `src/scenarios/gifts.ts` | A shower of stars. Pip watches with an open mouth, then cheers with both arms. |
+| `gift` | `button:start` | not night, not gardening, not playing | `src/scenarios/gifts.ts` | A gift box falls. Pip reaches up, catches it on the head, hops with it, and it turns into a heart. |
+| `gift-apple` | `button:start` | not night, not gardening, not playing | `src/scenarios/gifts.ts` | An apple lands on the floor. Pip walks over, opens wide, eats it and is content. |
+| `gift-stars` | `button:start` | not night, not gardening, not playing | `src/scenarios/gifts.ts` | A shower of stars. Pip watches with an open mouth, then cheers with both arms. |
 | `gift-asleep-snore` | `button:start` | night | `src/scenarios/gifts.ts` | The gift lands on sleeping Pip and rolls off. Pip frowns in its sleep and keeps sleeping. |
 | `gift-asleep-peek` | `button:start` | night | `src/scenarios/gifts.ts` | The gift rolls off. One eye opens, looks at it, and closes again. |
 | `gift-asleep-look` | `button:start` | night | `src/scenarios/gifts.ts` | The gift rolls off. Both eyes half open, Pip looks at it, frowns, yawns and goes back to sleep. |

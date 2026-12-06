@@ -22,4 +22,5 @@ export type FlagName =
   | "odd-hour" | "even-hour"
   | "garden-new" | "garden-growing" | "garden-bloom" | "garden-decay" | "garden-boost" | "gardening"
   | "holiday" | "advent" | "xmas" | "dress-up"
+  | "playing" | "picnic" | "frog" | "bunny" | "bugs"
   | "party" | "away";
