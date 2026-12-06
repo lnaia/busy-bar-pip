@@ -21,9 +21,6 @@ gift-asleep-snore 2800
 gift-asleep-take 3630
 gift-stars 2460
 good-morning 6060
-holiday-ask 3730
-holiday-no 2580
-holiday-yes 2870
 hour-cheer 3220
 juggle 2960
 little-clock 5280

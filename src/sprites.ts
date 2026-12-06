@@ -149,8 +149,6 @@ export const PROPS: Record<string, string[]> = {
   wreath: [".NNN.", "NR.NN", "N...N", "NN.RN", ".NNN."],
   elf: ["..Y..", ".RRR.", ".NNN.", "NPNPN", "NNNNN", "N.N.N"],
   stocking: ["SS.", "RR.", "RRR", "RRR"],
-  ask: ["YY.", "..Y", ".Y.", "...", ".Y."],
-  hat: [".....RS..", "...RRRR..", "..SSSSS.."],
   "reindeer-a": [".....G.G", "......GG", "TTTTTTTR", "TTTTTT..", "T.T.T.T."],
   "reindeer-b": [".....G.G", "......GG", "TTTTTTTR", "TTTTTT..", ".T.T.T.."],
   sleigh: ["R....R", "RRRRRR", ".RRRR.", "Y....Y", ".YYYY."],

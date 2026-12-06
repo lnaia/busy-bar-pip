@@ -60,7 +60,7 @@
   <tr><td><code>launch</code></td><td>The app starts</td></tr>
   <tr><td><code>hour</code></td><td>The minute becomes :00</td></tr>
   <tr><td><code>hourly</code></td><td>Once an hour, at a minute drawn at random from :05 to :55</td></tr>
-  <tr><td><code>ask</code>, <code>ask:start</code>, <code>ask:ok</code></td><td>While the app waits for the holiday answer: in place of idle, and for the two buttons</td></tr>
+  <tr><td><code>dress</code></td><td>After any scenario ends, while Pip has not yet put on the day's holiday costume</td></tr>
   <tr><td><code>time:HH:MM</code></td><td>That minute begins. Replaces <code>hour</code> for that minute</td></tr>
   <tr><td><code>button:start</code></td><td>Short press on Start. One of the scenarios that fit is drawn by weight</td></tr>
   <tr><td><code>button:ok</code></td><td>Short press on the wheel</td></tr>
@@ -71,7 +71,7 @@
 <p>Flags limit a scenario through <code>if</code> (must be set) and <code>unless</code> (must be clear). <code>night</code> is set by the clock from 22:00 to 07:00, <code>morning</code> from 07:00 to 12:00, and <code>camping</code> on Friday and Saturday nights. <code>party</code> is set only by the companion, which can also set <code>camping</code> on other nights.</p>
 
 <h2 id="holiday">The holiday season</h2>
-<p>From 1 to 25 December, and only after the owner says yes. On the first launch in that period the app asks on screen; the answer is saved on the bar. The "Holiday season" setting (Ask me, On, Off) overrides it. From 1 to 24 December Pip wears one of eight things and the stage has one of eight decorations, paired so that no two days are alike. Both are drawn over every scenario, so the look carries into the garden, the gifts and the rest. On the 25th Pip is Santa all day. Drawn here from the pixel rows in the source; the day number is the date in December.</p>
+<p>From 1 to 25 December, unless the "Holiday season" setting is turned off. It is on by default. Each day until the 24th Pip starts without a costume and puts the day's one on once, in a short scenario; the day is saved on the bar. From 1 to 24 December Pip wears one of eight things and the stage has one of eight decorations, paired so that no two days are alike. Both are drawn over every scenario, so the look carries into the garden, the gifts and the rest. On the 25th Pip is Santa all day. Drawn here from the pixel rows in the source; the day number is the date in December.</p>
 <div class="sheet" id="advent"></div>
 
 <h2 id="garden">The garden's state</h2>

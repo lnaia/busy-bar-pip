@@ -45,7 +45,7 @@ export type Scenario = {
    * - "launch": the app started;
    * - "hour": the minute became :00;
    * - "hourly": once an hour, at a minute drawn at random from :05 to :55;
-   * - "ask": in place of "idle" while the app waits for the holiday answer, and "ask:start", "ask:ok" for the buttons;
+   * - "dress": after any scenario ends, while Pip has not put on the day's holiday costume;
    * - "time:HH:MM": that minute began;
    * - "button:start", "button:ok": a short press. With several for one button, one is drawn by weight;
    * - "wheel": the wheel turned;
@@ -63,7 +63,7 @@ export type Scenario = {
   /** Flags that are set while it plays, for what happens during it: a gift while "gardening". */
   sets?: string[];
   /** What it changes when it ends: "garden:plant" plants the garden, "garden:grow" ages it by a day,
-   * "holiday:yes" and "holiday:no" keep the owner's answer about the holiday season. */
+   * "holiday:dressed" notes that Pip has put on the day's holiday costume. */
   effect?: string;
   /** The garden is not drawn behind it: the scenario needs the whole floor. */
   bare?: boolean;
@@ -216,7 +216,8 @@ export function compose(f: Frame, backdrop: Prop[], wear: string | null): { stag
     for (const [ax, ay] of ARMS[f.arm ?? "down"] ?? []) put(grid, px + ax, py + ay, "B");
     for (const [ax, ay] of ARMS[f.armLeft ?? "down"] ?? []) put(grid, px + PIP_W - 1 - ax, py + ay, "B");
 
-    const worn = WEAR[f.wear ?? wear ?? "none"];
+    // A frame's "today" is the day's costume, which the caller passes as `wear` for such a frame.
+    const worn = WEAR[(f.wear === "today" ? null : f.wear) ?? wear ?? "none"];
     if (worn !== undefined) blit(grid, worn.rows, px + worn.dx, py + worn.dy);
   }
   for (const p of f.props ?? []) blit(grid, PROPS[p.sprite], p.x, p.y);

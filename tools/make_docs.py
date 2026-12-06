@@ -34,9 +34,7 @@ for i, (pos, sid) in enumerate(starts):
 colours = dict(re.findall(r'const ([A-Z_]+) = "(#[0-9A-F]{6})FF";', src))
 
 TEXT = {
-    "holiday-ask": "The question, in place of everything idle, from 1 to 25 December until it is answered. Pip stands by a small tree with a question mark over it, looks at it, looks at you and waves. Start says yes, the wheel's button says no. Back leaves the app as always, and the question comes again next time.",
-    "holiday-yes": "Start pressed at the question. A Santa hat falls onto Pip, the tree sparkles, Pip hops and cheers. The answer is saved and the season begins.",
-    "holiday-no": "The wheel's button pressed at the question. Pip shrugs, the tree goes away, Pip smiles and waves. The answer is saved and nothing festive is shown.",
+    "holiday-dress": "Once a day from 1 to 24 December, after whatever was playing when the app first has the stage that day (after 07:00 if it ran through the night). Until then Pip wears nothing festive. A parcel drops onto Pip, sparks, and Pip comes out wearing the day's costume, hops and cheers. Recorded with the date pretended to be 1 December.",
     "santa-eve": "The 25th at 00:00. Pip, without a costume, narrows its eyes, tiptoes to the left edge, looks back with a wink and slips out of sight. Sparks. Two reindeer and a sleigh cross the display and climb away into the sky. Pip walks back in as Santa and cheers. The clock is small in the corner for this one.",
     "santa-cookies": "The 25th until 07:00, in place of sleep. Santa Pip sits with a plate of cookies and a glass of milk: takes a cookie, munches, takes a sip, rests.",
     "santa-morning": "The 25th at 07:00, in place of the usual wake-up. Santa Pip yawns and stretches, a sack drops in, Pip hops and cheers.",
@@ -79,7 +77,7 @@ TEXT = {
     "focus-done": "Companion only. Played when the app is next opened after a BUSY session ended: a cheer with stars.",
 }
 GROUPS = [
-    ("The holiday season: the question", "", ["holiday-ask", "holiday-yes", "holiday-no"]),
+    ("The holiday season: dressing up", "", ["holiday-dress"]),
     ("The holiday season: the 25th", "The night scenario plays once at 00:00, then cookies and milk loop until 07:00, then the gift loop runs all day with a friend coming by four times in seven on average. The garden visits and the 17:00 party step aside on the 25th. Recorded with the date pretended to be 25 December.",
      ["santa-eve", "santa-cookies", "santa-morning", "santa-gifts", "santa-friend-green", "santa-friend-pink", "santa-friend-yellow", "santa-friend-elf"]),
     ("The garden", "Morning visits, 07:00 to 12:00, once an hour at a minute drawn at random from :05 to :55. Odd hours (07, 09, 11) Pip tends the garden, even hours (08, 10) Pip keeps it company. Each has one variant per phase of the garden. During a visit the garden covers the whole display and the clock is small, in the top-right corner.",

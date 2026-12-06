@@ -13,7 +13,7 @@ import { blink, breathe, cheer, glance, hop, lookAround, munch, place, repeat, w
  * The optional companion program can set more while it is reachable: "party", and "camping" on any night.
  * The app sets some itself: "odd-hour" or "even-hour", and the garden's (garden.ts): "garden-new" before it is
  * planted, then "garden-growing", "garden-bloom" or "garden-decay", and "garden-boost" while a gift can speed it up;
- * and the holiday season's (season.ts): "asking", then "holiday" with "advent" (1 to 24 December) or "xmas" (the 25th).
+ * and the holiday season's (season.ts): "holiday" with "advent" (1 to 24 December) or "xmas" (the 25th), and "dress-up" until the day's costume is on.
  */
 export const FLAGS: Record<string, TimeWindow> = {
   night: { from: "22:00", to: "07:00" },
@@ -379,8 +379,6 @@ const GARDEN_SCENARIOS: Scenario[] = [
 // From 1 to 24 December Pip wears something different each day and the stage has a decoration: the engine
 // draws both over every scenario, so nothing here is needed for that. These are the season's own scenarios.
 
-const TREE = at("tree", 17, 9);
-
 /** The reindeer and the sleigh come in from the left and climb away steeply, gone before they reach the corner clock. */
 function reindeerPass(): Frame[] {
   const out: Frame[] = [];
@@ -431,40 +429,19 @@ function santaFriend(sprite: string, h: number, left: boolean): Frame[] {
 const SANTA_DAY = { on: "idle", if: ["xmas"], unless: ["night"] };
 
 const HOLIDAY_SCENARIOS: Scenario[] = [
-  // ---- The question, once: Start says yes, the wheel's button says no ----
+  // ---- Once a day until the 24th: a parcel drops in, and Pip comes out of it wearing the day's costume ----
   {
-    id: "holiday-ask",
-    on: "ask",
-    frames: place({ props: [TREE] }, [
-      { ms: 800, look: "right", mouth: "o", props: [at("ask", 18, 3)] },
-      { ms: 500, mouth: "o" },
-      { ms: 800, look: "right", props: [at("ask", 18, 3)] },
-      { ms: 150, eyes: "closed" },
-      ...wave(2).map((f) => ({ ...f, props: [at("ask", 18, 3)] })),
-      { ms: 600, mouth: "o" },
-    ]),
-  },
-  {
-    id: "holiday-yes",
-    on: "ask:start",
-    effect: "holiday:yes",
-    frames: place({ props: [TREE] }, [
-      { ms: 250, look: "up", mouth: "o", props: [at("hat", 5, -3)] },
-      { ms: 200, look: "up", mouth: "open", props: [at("hat", 5, 1)] },
-      ...place({ wear: "santa-hat", props: [at("spark", 16, 8), at("spark", 22, 10)] }, [{ ms: 400, eyes: "happy" }, ...hop(1), ...cheer(3)]),
-      { ms: 400, eyes: "wink", wear: "santa-hat", props: [at("star", 18, 5)] },
-    ]),
-  },
-  {
-    id: "holiday-no",
-    on: "ask:ok",
-    effect: "holiday:no",
+    id: "holiday-dress",
+    on: "dress",
+    if: ["advent"],
+    unless: ["night"],
+    effect: "holiday:dressed",
     frames: [
-      { ms: 500, look: "right", mouth: "flat", props: [TREE] },
-      { ms: 400, mouth: "flat", arm: "up1", armLeft: "up1", props: [TREE] },
-      { ms: 300, props: [at("spark", 19, 11), at("spark", 17, 13)] },
-      { ms: 500, eyes: "happy" },
-      ...wave(2),
+      { ms: 250, look: "up", mouth: "o", wear: "none", props: [at("gift", 7, -3)] },
+      { ms: 200, look: "up", mouth: "open", wear: "none", props: [at("gift", 7, 1)] },
+      { ms: 250, eyes: "closed", wear: "none", props: [at("spark", 5, 2), at("spark", 13, 1), at("spark", 9, 0)] },
+      ...place({ wear: "today", props: [at("spark", 3, 3), at("spark", 15, 4)] }, [{ ms: 400, eyes: "happy" }, ...hop(1), ...cheer(3)]),
+      { ms: 400, eyes: "wink", wear: "today", props: [at("star", 15, 1)] },
     ],
   },
 

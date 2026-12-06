@@ -1,12 +1,12 @@
-// The holiday season: 1 to 25 December, and only if the owner said yes.
-// The app asks once, on screen, and keeps the answer. The "Holiday season" setting can say yes or no instead.
+// The holiday season: 1 to 25 December, unless the owner turned the "Holiday season" setting off.
+// Each day until the 24th Pip puts on that day's costume once, the first time the app has the stage that day.
 
 import type { Prop } from "./engine";
 
-/** The saved answer ("yes", "no" or null: not asked yet) and the setting ("ask", "on" or "off"). */
-export type Season = { answer: string | null; setting: string };
+/** Whether the season is on (the setting), and the day number on which Pip last dressed up (null: never). */
+export type Season = { on: boolean; dressed: number | null };
 
-const KEY = "holiday";
+const KEY = "dressed";
 
 /** What Pip wears, one a day, in turn. Names from WEAR in sprites.ts. */
 const WEARS = ["santa-hat", "antlers", "scarf", "elf-hat", "red-nose", "earmuffs", "bell-collar", "star-top"];
@@ -14,24 +14,24 @@ const WEARS = ["santa-hat", "antlers", "scarf", "elf-hat", "red-nose", "earmuffs
 const DECOR: [string, number, number][] = [["tree", 18, 9], ["lights", 0, 0], ["snowman", 19, 10], ["wreath", 18, 1], ["gift", 18, 12], ["snow", 0, 1], ["elf", 18, 10], ["stocking", 20, 2]];
 
 export function loadSeason(): Season {
-  return { answer: localStorage.getItem(KEY), setting: "ask" };
+  const saved = Number(localStorage.getItem(KEY));
+  return { on: true, dressed: saved > 0 ? saved : null };
 }
 
-/** Keeps the owner's answer. Written once. */
-export function answerSeason(s: Season, yes: boolean, keep: boolean): void {
-  s.answer = yes ? "yes" : "no";
-  if (keep) localStorage.setItem(KEY, s.answer);
+/** Pip put on today's costume. Written once a day. */
+export function dressSeason(s: Season, today: number, keep: boolean): void {
+  s.dressed = today;
+  if (keep) localStorage.setItem(KEY, String(today));
 }
 
 /**
- * The flags of the season on `day` of `month` (1 to 12): "asking" while the owner has not answered,
- * then "holiday" with "advent" (1 to 24 December) or "xmas" (the 25th). None outside the season or after a no.
+ * The flags of the season on `day` of `month` (1 to 12): "holiday" with "advent" (1 to 24 December) or "xmas"
+ * (the 25th), and "dress-up" on an advent day until Pip has put on that day's costume. None outside the season.
  */
-export function seasonFlags(s: Season, month: number, day: number): string[] {
-  if (month !== 12 || day > 25 || s.setting === "off") return [];
-  if (s.setting !== "on" && s.answer === null) return ["asking"];
-  if (s.setting !== "on" && s.answer !== "yes") return [];
-  return ["holiday", day === 25 ? "xmas" : "advent"];
+export function seasonFlags(s: Season, month: number, day: number, today: number): string[] {
+  if (month !== 12 || day > 25 || !s.on) return [];
+  if (day === 25) return ["holiday", "xmas"];
+  return s.dressed === today ? ["holiday", "advent"] : ["holiday", "advent", "dress-up"];
 }
 
 /** What Pip wears on `day` of December in the season: a different pairing of costume and decoration each day. */

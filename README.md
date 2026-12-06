@@ -23,7 +23,7 @@ The time is always on screen, in 24-hour form, from the BUSY Bar's own clock. Th
 
 | Setting | Meaning | Default |
 | --- | --- | --- |
-| Holiday season | Ask me: the app asks once on screen, in December (Start for yes, the wheel's button for no). On or Off decide without asking | Ask me |
+| Holiday season | On: from 1 to 25 December Pip wears a different costume each day and is Santa on the 25th. Off: nothing festive | On |
 | Companion address | Where the optional companion program listens, as `address:port` | empty |
 | Preview scenario | A scenario's id: that scenario loops alone. For scenario authors | empty |
 
@@ -105,7 +105,7 @@ A scenario may also have:
 | `corner` | Only the small clock in the corner, as in `wide` |
 | `wide` | The garden covers the whole display while it plays, and the clock is small in the top-right corner. Keep everything out of x 50 and up, y 0 to 9 |
 
-The app sets a few flags itself: `odd-hour` or `even-hour`, and the garden's: `garden-new`, `garden-growing`, `garden-bloom`, `garden-decay` and `garden-boost`. The app saves two things: the garden's day ([`src/garden.ts`](./src/garden.ts)) and the answer to the holiday question ([`src/season.ts`](./src/season.ts)).
+The app sets a few flags itself: `odd-hour` or `even-hour`, and the garden's: `garden-new`, `garden-growing`, `garden-bloom`, `garden-decay` and `garden-boost`. The app saves two things: the garden's day ([`src/garden.ts`](./src/garden.ts)) and the day Pip last put on a holiday costume ([`src/season.ts`](./src/season.ts)).
 
 To watch one scenario on its own, put its id in the app's "Preview scenario" setting. It loops alone until the setting is emptied:
 
@@ -147,7 +147,7 @@ The screen has three elements: the stage, a 24x16 bitmap; the clock, a text elem
 | `src/scenarios.ts` | The scenarios and the flags |
 | `src/actions.ts` | The actions scenarios are built from |
 | `src/garden.ts` | The garden: its nine-day cycle and the saved day |
-| `src/season.ts` | The holiday season: the saved answer and each day's costume and decoration |
+| `src/season.ts` | The holiday season: each day's costume and decoration, and the day Pip last dressed up |
 | `src/sprites.ts` | The pixel art, the faces and the palette |
 | `src/engine.ts` | The types, the choice of the next scenario, and the frame composer |
 | `src/main.ts` | Timers, input, drawing and the companion link |
