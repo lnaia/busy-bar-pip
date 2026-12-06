@@ -1,6 +1,6 @@
 # Contributing to Pip
 
-Pip is a clock for the BUSY Bar with a character living next to the time. What Pip does is data: a contribution is usually a new scenario, and needs no change to the engine. The [manual](https://lnaia.github.io/busy-bar-pip/) shows every scenario that exists, recorded.
+Pip is a clock for the BUSY Bar with a character living next to the time. What Pip does is data: a contribution is usually a new scenario, and needs no change to the engine. The [manual](https://lnaia.github.io/busy-bar-pip/manual.html) shows every scenario that exists, recorded.
 
 ## Before anything else
 
