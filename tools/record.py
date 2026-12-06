@@ -24,8 +24,8 @@ if only:
 NIGHT = {"asleep", "campfire", "gift-asleep-snore", "gift-asleep-peek", "gift-asleep-look", "gift-asleep-take"}
 DAYS = {"garden-plant": "new", "garden-tend-growing": 1, "garden-tend-bloom": 4, "garden-tend-decay": 7, "garden-enjoy-growing": 2,
         "garden-enjoy-bloom": 5, "garden-enjoy-decay": 6, "garden-gift-grow": 1, "garden-gift": 4}
-DATES = {"holiday-dress": "12-01", **{k: "12-25" for k in ["santa-eve", "santa-cookies", "santa-morning", "santa-gifts", "santa-friend-green", "santa-friend-pink", "santa-friend-yellow", "santa-friend-elf"]}}
-TIMES = {"good-morning": "07:00:20", "hour-cheer": "15:00:20", "party-time": "17:00:20", "disco": "17:02:20"}
+DATES = {"holiday-dress": "12-01", "new-year-eve": "12-31", "new-year": "01-01", "new-year-clock": "01-01", **{k: "12-25" for k in ["santa-eve", "santa-cookies", "santa-morning", "santa-gifts", "santa-friend-green", "santa-friend-pink", "santa-friend-yellow", "santa-friend-elf"]}}
+TIMES = {"new-year-eve": "23:59:02", "new-year": "00:00:02", "new-year-clock": "00:01:02", "good-morning": "07:00:20", "hour-cheer": "15:00:20", "party-time": "17:00:20", "disco": "17:02:20"}
 
 
 def run(*args):
@@ -47,7 +47,9 @@ for sid in ids:
     ms = int(m.group(1))
     durations[sid] = ms
     raw = f"{work}/raw/{sid}.gif"
-    run("record", "--gif", "--seconds", str(ms // 1000 + 1), "--out", raw)
+    # The emulator records at most 750 frames into a GIF: a long scenario is recorded at fewer frames a second.
+    seconds = ms // 1000 + 1
+    run("record", "--gif", "--seconds", str(seconds), *(["--fps", str(750 // seconds)] if seconds * 25 > 750 else []), "--out", raw)
     delays = [int(x) for x in subprocess.run(["magick", "identify", "-format", "%T\n", raw], capture_output=True, text=True).stdout.split()]
     target, acc, keep, last = round(ms / 10), 0, len(delays) - 1, delays[-1] if delays else 2
     for i, d in enumerate(delays):

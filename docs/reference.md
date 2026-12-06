@@ -23,6 +23,7 @@ Every name a scenario can use. Generated from `src/` by `tools/make_docs.py`: do
 | `bare` | The garden is not drawn behind it: the scenario needs the whole floor. |
 | `wide` | The garden covers the whole display while it plays, and the clock is small, in the top-right corner with a pixel of black around it: keep everything out of x 50 and up, y 0 to 9. |
 | `corner` | Only the clock in the corner, as in `wide`, for a scenario that uses the whole display. |
+| `yields` | A "time:" scenario may cut this one short: for a scenario that fills its minute and hands over to the next. |
 | `id` | A unique name, lower-case letters, digits and hyphens |
 | `on` | The trigger, below |
 | `frames` | The frames, in order |
@@ -83,6 +84,8 @@ Every name a scenario can use. Generated from `src/` by `tools/make_docs.py`: do
 | `frog` | The frog is on stage |
 | `bunny` | The ball game is running |
 | `bugs` | The butterfly and the ladybird are on stage |
+| `new-year-eve` | 31 December |
+| `new-year-day` | 1 January |
 | `party` | The companion says a party is on |
 | `away` | The companion says nobody is at the computer |
 
@@ -172,6 +175,24 @@ A sprite row is a string, one letter per pixel; `.` is empty.
 | `bunny` | 5 | 6 |
 | `ball` | 2 | 2 |
 | `ladybird` | 3 | 2 |
+| `table` | 13 | 4 |
+| `juice` | 2 | 3 |
+| `n0` | 3 | 5 |
+| `n1` | 3 | 5 |
+| `n2` | 3 | 5 |
+| `n3` | 3 | 5 |
+| `n4` | 3 | 5 |
+| `n5` | 3 | 5 |
+| `n6` | 3 | 5 |
+| `n7` | 3 | 5 |
+| `n8` | 3 | 5 |
+| `n9` | 3 | 5 |
+| `boom-y` | 5 | 5 |
+| `boom-h` | 5 | 5 |
+| `boom-n` | 5 | 5 |
+| `bloom-y` | 7 | 7 |
+| `bloom-h` | 7 | 7 |
+| `bloom-z` | 7 | 7 |
 | `friend-pink` | 5 | 4 |
 | `friend-green` | 5 | 4 |
 | `friend-yellow` | 5 | 4 |
@@ -274,6 +295,9 @@ A sprite row is a string, one letter per pixel; `.` is empty.
 | `play-gift-frog` | `button:start` | frog | `src/scenarios/play.ts` | Start pressed while the frog is about. The gift falls, Pip catches it, and the frog leaps along with every hop. |
 | `play-gift-bunny` | `button:start` | bunny | `src/scenarios/play.ts` | Start pressed during the ball game. The gift falls, Pip catches it, and the bunny and the ball bounce along. |
 | `play-gift-bugs` | `button:start` | bugs | `src/scenarios/play.ts` | Start pressed while the bugs are about. The gift falls, Pip catches it, and the butterfly and the ladybird flutter around the celebration. |
+| `new-year-eve` | `time:23:59` | new-year-eve | `src/scenarios/newyear.ts` | 31 December at 23:59. The clock goes dark. A table drops in with cookies, an apple and juice, three friends hop in, and everybody eats and drinks. In the last twenty seconds they look up and wait, and the last ten are counted down above the table. |
+| `new-year` | `time:00:00` | new-year-day | `src/scenarios/newyear.ts` | 1 January at 00:00. Fireworks across the whole dark display: rockets climb, burst and bloom in yellow, pink, green and blue while Pip and the friends jump with their glasses raised. It goes on until 00:01. |
+| `new-year-clock` | `time:00:01` | new-year-day | `src/scenarios/newyear.ts` | 1 January at 00:01. The last sparks fall, the friends hop off home, Pip waves, and the clock comes back in four steps, from nearly black to the night's blue. Then Pip yawns and goes back to sleep. |
 | `birth` | `launch` | not night | `src/scenarios/birth.ts` | The app starts. A bird flies in and crashes into the clock: a part of the first digit breaks off in three pieces, which land on the floor. The dazed bird leaves an egg and fades away. The egg wobbles, cracks and opens. Pip rises out, looks left, right and all around, hops and cheers. Then Pip sees the broken clock, picks the pieces up one by one, carries each on its head to the clock and fits it back. With the last piece in, the clock changes colour and Pip celebrates, walks home and waves. |
 | `hour-cheer` | `hour` | not night, not party | `src/scenarios/time.ts` | The minute becomes :00. Three hops with both arms up and stars. The clock turns Pip's blue. |
 | `party-time` | `time:17:00` | not xmas | `src/scenarios/time.ts` | A speaker drops in. Pip paces while the friends it invited arrive: a green one walks in, a pink one lands on the speaker, a yellow one floats in, and eyes appear in the dark. Then everybody dances while the clock changes colour on the beat. |

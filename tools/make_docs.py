@@ -222,6 +222,7 @@ FLAG_TEXT = {
     "garden-decay": "Garden days 6 to 8", "garden-boost": "A gift can still speed today's growth", "gardening": "A garden visit is playing (set by those scenarios through `sets`)",
     "holiday": "1 to 25 December with the Holiday season setting on", "advent": "1 to 24 December in the season", "xmas": "25 December in the season",
     "dress-up": "Pip has not yet put on today's holiday costume", "playing": "A play scenario with friends is running (set through `sets`)", "picnic": "The picnic is running", "frog": "The frog is on stage", "bunny": "The ball game is running", "bugs": "The butterfly and the ladybird are on stage",
+    "new-year-eve": "31 December", "new-year-day": "1 January",
     "party": "The companion says a party is on", "away": "The companion says nobody is at the computer",
 }
 ref = ["# Pip reference", "",

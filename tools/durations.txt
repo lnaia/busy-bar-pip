@@ -28,6 +28,9 @@ holiday-dress 3120
 hour-cheer 3220
 juggle 2960
 little-clock 5280
+new-year 64000
+new-year-clock 4900
+new-year-eve 63050
 nibble-the-clock 4600
 party-time 16030
 peekaboo 4100

@@ -95,6 +95,9 @@ function main(): void {
     flags[now.getHours() % 2 === 0 ? "even-hour" : "odd-hour"] = true;
     for (const name of gardenFlags(garden, today)) flags[name] = true;
     for (const name of seasonFlags(season, month, day, today)) flags[name] = true;
+    // New Year's Eve and the first minutes of the year, whatever the settings.
+    if (month === 12 && day === 31) flags["new-year-eve"] = true;
+    if (month === 1 && day === 1) flags["new-year-day"] = true;
     for (const name of companionFlags) flags[name] = true;
 
     dayWear = flags.holiday ? seasonWear(day) : null;
@@ -175,6 +178,7 @@ function main(): void {
   const nextIdle = (): Scenario | null => {
     const fit = fitting(SCENARIOS, "idle", flags);
     if (fit.length === 0) return null;
+    if (fit.length === 1) return fit[0];
     for (const s of fit) if ((s.weight ?? 1) !== 1) return pick(SCENARIOS, "idle", flags, lastIdle);
     for (let i = 0; i < deck.length; i++) {
       for (const s of fit) {
@@ -233,7 +237,7 @@ function main(): void {
   /** Plays an event's scenario: at once over an idle one, otherwise after the one an earlier event started. */
   const start = (next: Scenario, why: string) => {
     console.log(`${APP}: ${why} -> ${next.id}`);
-    if (scenario.on === "idle" || scenario.on === "rest") play(next);
+    if (scenario.on === "idle" || scenario.on === "rest" || (scenario.yields === true && next.on.indexOf("time:") === 0)) play(next);
     else if (next !== scenario && pending.indexOf(next) < 0 && pending.length < MAX_PENDING) pending.push(next);
   };
 
