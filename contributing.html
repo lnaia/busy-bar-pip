@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contributing to Pip</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; background: #14161a; color: #d9dde3; font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+  main { max-width: 780px; margin: 0 auto; padding: 32px 24px 64px; }
+  h1 { font-size: 26px; margin: 0 0 4px; }
+  h2 { font-size: 19px; margin: 40px 0 6px; padding-top: 16px; border-top: 1px solid #2a2e36; }
+  h3 { font-size: 15px; margin: 14px 0 2px; }
+  p { margin: 4px 0 12px; max-width: 80ch; }
+  .sub { color: #8b93a1; }
+  nav { margin: 14px 0 0; font-size: 14px; }
+  nav.site { margin: 0 0 22px; padding-bottom: 12px; border-bottom: 1px solid #2a2e36; }
+  nav a { color: #8CCBF2; margin-right: 14px; text-decoration: none; }
+  code { font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; background: #20242b; padding: 1px 5px; border-radius: 4px; }
+  pre { background: #20242b; padding: 12px 14px; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  table { border-collapse: collapse; margin: 8px 0 16px; }
+  th, td { text-align: left; padding: 6px 14px 6px 0; border-bottom: 1px solid #2a2e36; vertical-align: top; }
+  th { color: #8b93a1; font-weight: 600; font-size: 13px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 18px; }
+  .card { background: #1a1d23; border: 1px solid #2a2e36; border-radius: 8px; padding: 14px; }
+  .card img { width: 100%; height: auto; display: block; border-radius: 4px; background: #000; image-rendering: pixelated; }
+  .card p { margin: 2px 0 8px; }
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: 2px 14px; margin: 0; font-size: 13px; }
+  dt { color: #8b93a1; }
+  dd { margin: 0; }
+  .sw { display: inline-block; width: 11px; height: 11px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+  .sheet { display: flex; flex-wrap: wrap; gap: 12px; margin: 10px 0 18px; }
+  .cell { background: #000; border: 1px solid #2a2e36; border-radius: 6px; padding: 8px 8px 6px; text-align: center; }
+  .cell canvas { display: block; margin: 0 auto 6px; image-rendering: pixelated; }
+  .cell span { font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; color: #8b93a1; }
+  #faces { display: grid; gap: 8px; justify-content: start; align-items: center; }
+  #faces .lab { font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; color: #8b93a1; padding-right: 6px; }
+  #faces canvas { display: block; background: #000; border: 1px solid #2a2e36; border-radius: 6px; image-rendering: pixelated; }
+  li { margin: 4px 0; }
+  a { color: #8CCBF2; }
+</style>
+</head>
+<body>
+<main>
+<nav class="site"><a href="index.html">Pip</a><a href="manual.html">Manual</a><a href="ai.html">Build with AI</a><a href="reference.html">Reference</a><a href="contributing.html">Contributing</a><a href="ethics.html">Code of ethics</a><a href="character-licence.html">Character licence</a><a href="https://github.com/lnaia/busy-bar-pip">Source</a></nav>
+<h1>Contributing to Pip</h1>
+<p>Pip is a clock for the BUSY Bar with a character living next to the time. What Pip does is data: a contribution is usually a new scenario, and needs no change to the engine. The <a href="https://lnaia.github.io/busy-bar-pip/manual.html">manual</a> shows every scenario that exists, recorded.</p>
+<h2>Before anything else</h2>
+<p>Every contribution is accepted under two documents. Read them first:</p>
+<ul><li><a href="ethics.html">Pip's code of ethics</a>: who Pip is, and what Pip is never used for. Not negotiable.</li><li><a href="character-licence.html">The licences</a>: the code is MIT, Pip the character has its own terms.</li></ul>
+<p>By opening a pull request you agree to both, and the pull request template asks you to say so.</p>
+<h2>What makes a scenario</h2>
+<ul><li><strong>A scenario is a small story</strong>, a few seconds to half a minute, with something happening in it: a visitor, a thing to do, a surprise, an ending. Pip is rarely alone in one.</li><li><strong>An action is not a scenario.</strong> A wave, a hop, a blink, a walk are actions (<code>src/actions.ts</code>): building blocks to use inside scenarios. A pull request that adds only an action as a scenario will be asked for a story.</li><li><strong>It leaves the viewer a little better off.</strong> Pip can fail, be puzzled or be sad for a moment, and the scenario ends kindly.</li><li><strong>It fits the code of ethics</strong>, and a parent would be content to see it next to a child.</li></ul>
+<h2>The rules of the display</h2>
+<ol><li><strong>The time stays readable.</strong> The clock is always on screen. A scenario may draw over it only briefly and for a reason, as the birth does. There is one exception, and it is not a precedent: for the two minutes around midnight on New Year's Eve the clock is dark, and it comes back at 00:01.</li><li><strong>A pixel of black around the clock, always.</strong> In a <code>wide</code> or <code>corner</code> scenario the clock is small in the top-right corner: nothing goes into x 50 and up, y 0 to 9. Plants under it stand one pixel lower.</li><li><strong>No sound.</strong> The app plays none.</li><li><strong>Stay on the stage when you can.</strong> The left 24x16 pixels are cheap to draw. Anything right of x 24 costs a second, larger picture on every frame it changes: use it for moments that need it.</li><li><strong>No frame under 100 ms</strong>: the engine holds a shorter one for 100 ms. Most frames here are 150 ms or longer. A BUSY Bar draws each frame with one request.</li><li><strong>Memory is small.</strong> The whole app has 384 KiB. Build repeated frames with <code>repeat()</code>, <code>place()</code> and the actions rather than writing them out, and add a sprite only when no existing one will do.</li><li><strong>At most 31 colours</strong> in the palette, shared by every sprite.</li><li><strong>Buttons:</strong> Start is a gift, the wheel's button is a hello, Back leaves the app. Do not change what they mean.</li></ol>
+<h2>How to add a scenario</h2>
+<p>The README has the full format: <a href="https://github.com/lnaia/busy-bar-pip/blob/main/README.md#add-a-scenario">Add a scenario</a>. In short:</p>
+<ol><li>Add your sprites, if any, to <code>src/sprites.ts</code>.</li><li>Add the scenario to the file in <code>src/scenarios/</code> whose group fits: an <code>id</code>, what starts it (<code>on</code>), the flags that limit it (<code>if</code>, <code>unless</code>), and its <code>frames</code>. Above the <code>id</code>, write a <code>// about:</code> comment: one line saying what happens. The manual shows it.</li><li>Look at it: <code>python3 tools/preview.py your-scenario</code> writes one picture with every frame. Or watch it loop on BUSY Bar Emulator:</li></ol>
+<pre><code>busy-emulator settings set preview=your-scenario --restart
+busy-emulator settings set preview= --restart</code></pre>
+<ol start="4"><li>Run <code>busy-emulator typecheck</code>, <code>python3 tools/check.py</code> and <code>busy-emulator build</code>, and read <code>busy-emulator logs</code> for the heap peak and for errors.</li><li>Regenerate the manual so your scenario is in it: see <a href="https://github.com/lnaia/busy-bar-pip/blob/main/tools/README.md"><code>tools/README.md</code></a>.</li></ol>
+<h2>Checklist for a pull request</h2>
+<ul><li>&amp;#9744; It is a scenario with a story, not a lone action.</li><li>&amp;#9744; It respects the code of ethics.</li><li>&amp;#9744; The time stays readable, and nothing touches the black around the corner clock.</li><li>&amp;#9744; It plays no sound and keeps the buttons' meaning.</li><li>&amp;#9744; It was watched on BUSY Bar Emulator (or a BUSY Bar), start to end, with no error in the log.</li><li>&amp;#9744; <code>busy-emulator typecheck</code>, <code>python3 tools/check.py</code> and <code>busy-emulator build</code> pass.</li><li>&amp;#9744; The heap peak in the log leaves room: say what it was.</li><li>&amp;#9744; The manual was regenerated, or you ask the maintainer to do it.</li><li>&amp;#9744; If AI wrote part of it, the pull request says which part.</li></ul>
+<h2>Working with an AI agent</h2>
+<p>AI-written scenarios are welcome under the same rules. <a href="ai.html">AGENTS.md</a> holds the recipe an agent should follow, and the <a href="reference.html">reference</a> lists every name it can use. Ask the agent to look at the picture from <code>tools/preview.py</code> before it says it is done.</p>
+<h2>Dependencies</h2>
+<p>The project builds with the official BUSY Bar template's packages, at the versions BUSY Bar Emulator ships. They are not bumped for their own sake. <code>.npmrc</code> asks npm not to install any package version younger than 7 days (<code>min-release-age</code>; npm 12 reads it, npm 11.9 does not and ignores the line).</p>
+<h2>Changes to the engine</h2>
+<p>Open an issue first. The engine (<code>src/engine.ts</code>, <code>src/main.ts</code>) is kept small, and most ideas turn out to need only data.</p>
+</main>
+</body>
+</html>
