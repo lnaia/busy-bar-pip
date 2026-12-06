@@ -2,6 +2,7 @@
 // Each day until the 24th Pip puts on that day's costume once, the first time the app has the stage that day.
 
 import type { Prop } from "./engine";
+import type { SpriteName } from "./sprites";
 
 /** Whether the season is on (the setting), and the day number on which Pip last dressed up (null: never). */
 export type Season = { on: boolean; dressed: number | null };
@@ -11,7 +12,7 @@ const KEY = "dressed";
 /** What Pip wears, one a day, in turn. Names from WEAR in sprites.ts. */
 const WEARS = ["santa-hat", "antlers", "scarf", "elf-hat", "red-nose", "earmuffs", "bell-collar", "star-top"];
 /** What stands on the stage with Pip, one a day: a sprite and where it goes. */
-const DECOR: [string, number, number][] = [["tree", 18, 9], ["lights", 0, 0], ["snowman", 19, 10], ["wreath", 18, 1], ["gift", 18, 12], ["snow", 0, 1], ["elf", 18, 10], ["stocking", 20, 2]];
+const DECOR: [SpriteName, number, number][] = [["tree", 18, 9], ["lights", 0, 0], ["snowman", 19, 10], ["wreath", 18, 1], ["gift", 18, 12], ["snow", 0, 1], ["elf", 18, 10], ["stocking", 20, 2]];
 
 export function loadSeason(): Season {
   const saved = Number(localStorage.getItem(KEY));

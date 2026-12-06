@@ -2,24 +2,32 @@
 // Nothing here knows about a particular scenario. Scenarios are data, in scenarios.ts.
 
 import { ARMS, EYES, FEET, HEAD, LOOK, MOUTHS, PALETTE, PROPS, PUPILS, WEAR } from "./sprites";
+import type { ArmName, EyesName, LookName, MouthName, SpriteName, WearName } from "./sprites";
+import type { FlagName } from "./flags";
+
+type Digit = "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9";
+/** What can start a scenario. The list is with `on`, below. */
+export type Trigger = "idle" | "rest" | "launch" | "hour" | "hourly" | "dress" | `time:${Digit}${Digit}:${Digit}${Digit}` | "button:start" | "button:ok" | "wheel" | "cue";
+/** What a scenario can change when it ends. */
+export type Effect = "garden:plant" | "garden:grow" | "holiday:dressed";
 
 /** A sprite from PROPS, placed by its top-left corner in display pixels. */
-export type Prop = { sprite: string; x: number; y: number };
+export type Prop = { sprite: SpriteName; x: number; y: number };
 
 /** One step of a scenario: how Pip and the stage look, and for how long. */
 export type Frame = {
   /** How long the frame stays, in milliseconds. */
   ms: number;
   /** A name from EYES. Default "open". */
-  eyes?: string;
+  eyes?: EyesName;
   /** A name from MOUTHS. Default "smile". */
-  mouth?: string;
+  mouth?: MouthName;
   /** A name from LOOK: where the pupils point, for eyes that have pupils. Default "forward". */
-  look?: string;
+  look?: LookName;
   /** A name from ARMS, for Pip's right arm (the one next to the clock). Default "down". */
-  arm?: string;
+  arm?: ArmName;
   /** The same for the left arm. Default "down". */
-  armLeft?: string;
+  armLeft?: ArmName;
   /** Pip's offset from the home position, in pixels. Negative y is up. */
   x?: number;
   y?: number;
@@ -33,7 +41,7 @@ export type Frame = {
   /** Pip is not drawn: before hatching, or off stage. */
   hidden?: boolean;
   /** A name from WEAR that Pip wears in this frame in place of the season's costume, or "none". */
-  wear?: string;
+  wear?: WearName | "none" | "today";
 };
 
 export type Scenario = {
@@ -51,20 +59,20 @@ export type Scenario = {
    * - "wheel": the wheel turned;
    * - "cue": only when the companion names it.
    */
-  on: string;
+  on: Trigger;
   /** Flags that must all be set, e.g. ["night"]. */
-  if?: string[];
+  if?: FlagName[];
   /** Flags that must all be clear. */
-  unless?: string[];
+  unless?: FlagName[];
   /** How often it is picked compared with the others that fit. Default 1. */
   weight?: number;
   /** The clock's colour while it plays. */
   clock?: string;
   /** Flags that are set while it plays, for what happens during it: a gift while "gardening". */
-  sets?: string[];
+  sets?: FlagName[];
   /** What it changes when it ends: "garden:plant" plants the garden, "garden:grow" ages it by a day,
    * "holiday:dressed" notes that Pip has put on the day's holiday costume. */
-  effect?: string;
+  effect?: Effect;
   /** The garden is not drawn behind it: the scenario needs the whole floor. */
   bare?: boolean;
   /**
@@ -217,7 +225,7 @@ export function compose(f: Frame, backdrop: Prop[], wear: string | null): { stag
     for (const [ax, ay] of ARMS[f.armLeft ?? "down"] ?? []) put(grid, px + PIP_W - 1 - ax, py + ay, "B");
 
     // A frame's "today" is the day's costume, which the caller passes as `wear` for such a frame.
-    const worn = WEAR[(f.wear === "today" ? null : f.wear) ?? wear ?? "none"];
+    const worn = (WEAR as Record<string, { dx: number; dy: number; rows: string[] } | undefined>)[(f.wear === "today" ? null : f.wear) ?? wear ?? "none"];
     if (worn !== undefined) blit(grid, worn.rows, px + worn.dx, py + worn.dy);
   }
   for (const p of f.props ?? []) blit(grid, PROPS[p.sprite], p.x, p.y);
