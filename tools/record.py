@@ -13,8 +13,10 @@ project = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 out = f"{project}/docs/gifs"
 work = tempfile.mkdtemp(prefix="pip-record-")
 E = os.path.expanduser("~/.busy-emulator/bin/busy-emulator")
-src = open(f"{project}/src/scenarios.ts").read()
-ids = re.findall(r'^\s*\{?\s*id: "([a-z0-9-]+)"', src, re.M)
+sys.path.insert(0, f"{project}/tools")
+import pipsrc
+
+ids = [s["id"] for s in pipsrc.scenarios()]
 only = sys.argv[1:]
 if only:
     ids = [i for i in ids if i in only]

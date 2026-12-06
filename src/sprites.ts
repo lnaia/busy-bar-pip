@@ -27,7 +27,7 @@ export const HEAD = ["..BBBBB..", ".BBBBBBB."];
 export const FEET = [".BBBBBBB.", ".BB...BB."];
 
 /** Pip's eyes, by the name a frame's `eyes` uses: the two eye rows. */
-export const EYES: Record<string, string[]> = {
+export const EYES = {
   open: ["BBWWBWWBB", "BBWWBWWBB"],
   closed: ["BBBBBBBBB", "BBPPBPPBB"],
   happy: ["BBPPBPPBB", "BBBBBBBBB"],
@@ -46,7 +46,7 @@ export const PUPILS: Record<string, { left: boolean; right: boolean; low?: boole
 };
 
 /** Pip's mouth, by the name a frame's `mouth` uses: the two mouth rows. */
-export const MOUTHS: Record<string, string[]> = {
+export const MOUTHS = {
   smile: ["BBDBBBDBB", "BBBDDDBBB"],
   flat: ["BBBBBBBBB", "BBBDDDBBB"],
   o: ["BBBBDBBBB", "BBBBDBBBB"],
@@ -56,7 +56,7 @@ export const MOUTHS: Record<string, string[]> = {
 };
 
 /** Where the pupil sits inside each 2x2 eye, [left eye, right eye], as [x, y]. */
-export const LOOK: Record<string, number[][]> = {
+export const LOOK = {
   forward: [[1, 1], [0, 1]],
   left: [[0, 1], [0, 1]],
   right: [[1, 1], [1, 1]],
@@ -66,14 +66,14 @@ export const LOOK: Record<string, number[][]> = {
 };
 
 /** Pip's right arm, as pixels relative to Pip's top-left corner. The left arm is its mirror image. */
-export const ARMS: Record<string, number[][]> = {
+export const ARMS = {
   down: [[9, 4], [10, 5]],
   up1: [[9, 3], [10, 2], [10, 1]],
   up2: [[9, 3], [10, 3], [11, 2]],
 };
 
 /** Things that share the display with Pip, by the name a frame's `props` uses. */
-export const PROPS: Record<string, string[]> = {
+export const PROPS = {
   gift: [".Y.Y.", "RRYRR", "RRYRR", "RRYRR"],
   heart: [".H.H.", "HHHHH", ".HHH.", "..H.."],
   star: [".Y.", "YYY", ".Y."],
@@ -166,7 +166,7 @@ export const PROPS: Record<string, string[]> = {
  * What Pip can wear, drawn over Pip: rows of pixels and where the first row goes, from Pip's top-left corner.
  * The season picks one a day (season.ts); a frame can name one in `wear`.
  */
-export const WEAR: Record<string, { dx: number; dy: number; rows: string[] }> = {
+export const WEAR = {
   "santa-hat": { dx: 0, dy: -3, rows: [".....RS..", "...RRRR..", "..SSSSS.."] },
   "elf-hat": { dx: 0, dy: -3, rows: [".....NY..", "...NNNN..", "..RRRRR.."] },
   antlers: { dx: 0, dy: -3, rows: ["G.G...G.G", ".GG...GG.", "..G...G.."] },
@@ -178,3 +178,11 @@ export const WEAR: Record<string, { dx: number; dy: number; rows: string[] }> = 
   // Santa: the hat, a beard beside the mouth and a red suit.
   santa: { dx: 0, dy: -3, rows: [".....RS..", "...RRRR..", "..SSSSS..", ".........", ".........", ".........", ".........", "SS.....SS", "SSS...SSS", ".RRRSRRR.", ".RR...RR."] },
 };
+
+// The names a scenario can use. A misspelled one fails the type check, which lists the valid ones.
+export type SpriteName = keyof typeof PROPS;
+export type EyesName = keyof typeof EYES;
+export type MouthName = keyof typeof MOUTHS;
+export type LookName = keyof typeof LOOK;
+export type ArmName = keyof typeof ARMS;
+export type WearName = keyof typeof WEAR;

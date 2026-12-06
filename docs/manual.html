@@ -41,7 +41,7 @@
 </head>
 <body>
 <main>
-<nav class="site"><a href="index.html">Pip</a><a href="manual.html">Manual</a><a href="contributing.html">Contributing</a><a href="ethics.html">Code of ethics</a><a href="character-licence.html">Character licence</a><a href="https://github.com/lnaia/busy-bar-pip">Source</a></nav>
+<nav class="site"><a href="index.html">Pip</a><a href="manual.html">Manual</a><a href="ai.html">Build with AI</a><a href="reference.html">Reference</a><a href="contributing.html">Contributing</a><a href="ethics.html">Code of ethics</a><a href="character-licence.html">Character licence</a><a href="https://github.com/lnaia/busy-bar-pip">Source</a></nav>
 <h1>Pip: the manual</h1>
 <p class="sub">A clock for the BUSY Bar with a character living next to the time. 41 scenarios, recorded on BUSY Bar Emulator 0.1.0-beta.8 (firmware 1.5.1) on 6 December 2026. Each recording is one pass of the scenario, looped. The app makes no sound.</p>
 <nav><a href="#holiday">Holiday</a><a href="#garden">Garden</a><a href="#triggers">Triggers</a><a href="#faces-h">Faces</a><a href="#companion">Companion</a><a href="#replay">Replay on the emulator</a><a href="#left-out">Not verified</a></nav>
@@ -78,6 +78,62 @@
 <p>The app saves the day the garden was planted. From that day it runs a nine-day cycle by the calendar, whether the app is open or not: three days growing, three in bloom, three decaying, then it starts over from seeds. All day and night the garden is the left six pixels of the floor, behind Pip (below), except in the birth, the party, the campfire and the dig, which need that floor. During a visit the same garden covers the whole display as fourteen plants, and the clock is drawn small in the top-right corner with at least a pixel of black around it. Plants under the clock stand one pixel lower than the others. A gift during a visit in the growing phase moves it one day ahead, once a day.</p>
 <div class="sheet" id="gardendays"></div>
 
+<h2>The garden</h2>
+<p>Morning visits, 07:00 to 12:00, once an hour at a minute drawn at random from :05 to :55. Odd hours (07, 09, 11) Pip tends the garden, even hours (08, 10) Pip keeps it company. Each has one variant per phase of the garden. During a visit the garden covers the whole display and the clock is small, in the top-right corner.</p>
+<div class="cards"><article class="card">
+  <img src="gifs/garden-plant.gif" alt="garden-plant" width="576" height="128" loading="lazy">
+  <h3><code>garden-plant</code></h3>
+  <p>Before there is a garden, at the first morning visit, whatever the hour. Pip walks the length of the display, digging and sowing at three stops; the seeds stay in the ground behind. Then Pip waters twice on the way back and cheers. The garden starts its cycle today. Recorded with no garden.</p>
+  <dl><dt>Trigger</dt><dd><code>hourly</code></dd><dt>Condition</dt><dd>morning, garden-new, not xmas</dd><dt>Length</dt><dd>14.8 s</dd></dl>
+</article>
+<article class="card">
+  <img src="gifs/garden-tend-growing.gif" alt="garden-tend-growing" width="576" height="128" loading="lazy">
+  <h3><code>garden-tend-growing</code></h3>
+  <p>Odd hours, growing phase. Pip walks along the garden and waters at three stops, wipes its brow at the far end, and cheers as the sprouts sparkle. Recorded on day 2 of the cycle.</p>
+  <dl><dt>Trigger</dt><dd><code>hourly</code></dd><dt>Condition</dt><dd>morning, odd-hour, garden-growing, not xmas</dd><dt>Length</dt><dd>11.9 s</dd></dl>
+</article>
+<article class="card">
+  <img src="gifs/garden-tend-bloom.gif" alt="garden-tend-bloom" width="576" height="128" loading="lazy">
+  <h3><code>garden-tend-bloom</code></h3>
+  <p>Odd hours, bloom phase. Pip waters at three stops; the flowers sparkle and hearts rise along the garden. Pip hops and cheers in the middle. Recorded on day 5.</p>
+  <dl><dt>Trigger</dt><dd><code>hourly</code></dd><dt>Condition</dt><dd>morning, odd-hour, garden-bloom, not xmas</dd><dt>Length</dt><dd>11.8 s</dd></dl>
+</article>
+<article class="card">
+  <img src="gifs/garden-tend-decay.gif" alt="garden-tend-decay" width="576" height="128" loading="lazy">
+  <h3><code>garden-tend-decay</code></h3>
+  <p>Odd hours, decay phase. Twice along the garden Pip tugs a dry stalk out and throws it away, then puts a seed in for the next garden and sighs. Recorded on day 8.</p>
+  <dl><dt>Trigger</dt><dd><code>hourly</code></dd><dt>Condition</dt><dd>morning, odd-hour, garden-decay, not xmas</dd><dt>Length</dt><dd>11.0 s</dd></dl>
+</article>
+<article class="card">
+  <img src="gifs/garden-enjoy-growing.gif" alt="garden-enjoy-growing" width="576" height="128" loading="lazy">
+  <h3><code>garden-enjoy-growing</code></h3>
+  <p>Even hours, growing phase. Pip crouches in the middle and watches. Nothing happens, Pip gets drowsy, then a sprout far to the right moves: Pip jumps, runs over, measures it against an arm, hops and cheers. Recorded on day 3.</p>
+  <dl><dt>Trigger</dt><dd><code>hourly</code></dd><dt>Condition</dt><dd>morning, even-hour, garden-growing, not xmas</dd><dt>Length</dt><dd>11.1 s</dd></dl>
+</article>
+<article class="card">
+  <img src="gifs/garden-enjoy-bloom.gif" alt="garden-enjoy-bloom" width="576" height="128" loading="lazy">
+  <h3><code>garden-enjoy-bloom</code></h3>
+  <p>Even hours, bloom phase. Pip smells the flowers. A butterfly comes along the garden and lands on Pip&#x27;s head, then flies off; Pip runs after it, a second one joins, and both leave over the flowers. Pip waves. Recorded on day 6.</p>
+  <dl><dt>Trigger</dt><dd><code>hourly</code></dd><dt>Condition</dt><dd>morning, even-hour, garden-bloom, not xmas</dd><dt>Length</dt><dd>12.0 s</dd></dl>
+</article>
+<article class="card">
+  <img src="gifs/garden-enjoy-decay.gif" alt="garden-enjoy-decay" width="576" height="128" loading="lazy">
+  <h3><code>garden-enjoy-decay</code></h3>
+  <p>Even hours, decay phase. Pip walks to the middle, pats the drooping flowers, a petal falls anyway, Pip sighs and stays close with eyes closed. Recorded on day 7.</p>
+  <dl><dt>Trigger</dt><dd><code>hourly</code></dd><dt>Condition</dt><dd>morning, even-hour, garden-decay, not xmas</dd><dt>Length</dt><dd>9.4 s</dd></dl>
+</article>
+<article class="card">
+  <img src="gifs/garden-gift-grow.gif" alt="garden-gift-grow" width="576" height="128" loading="lazy">
+  <h3><code>garden-gift-grow</code></h3>
+  <p>Start pressed during a garden visit while the garden is growing. A watering can falls, Pip runs the length of the garden watering, stars rise behind, and the garden ages by one day. Once a day. Recorded on day 2: the garden is a day older when the scenario ends.</p>
+  <dl><dt>Trigger</dt><dd><code>button:start</code></dd><dt>Condition</dt><dd>gardening, garden-boost</dd><dt>Length</dt><dd>11.1 s</dd></dl>
+</article>
+<article class="card">
+  <img src="gifs/garden-gift.gif" alt="garden-gift" width="576" height="128" loading="lazy">
+  <h3><code>garden-gift</code></h3>
+  <p>Start pressed during a garden visit at any other time. A bag of seeds lands, Pip opens it and is pleased. The garden does not change. Recorded on day 5.</p>
+  <dl><dt>Trigger</dt><dd><code>button:start</code></dd><dt>Condition</dt><dd>gardening, not garden-boost</dd><dt>Length</dt><dd>3.1 s</dd></dl>
+</article></div>
 <h2>The holiday season: dressing up</h2>
 <div class="cards"><article class="card">
   <img src="gifs/holiday-dress.gif" alt="holiday-dress" width="576" height="128" loading="lazy">
@@ -135,69 +191,6 @@
   <p>The same from the left, with the elf.</p>
   <dl><dt>Trigger</dt><dd><code>idle</code></dd><dt>Condition</dt><dd>xmas, not night</dd><dt>Length</dt><dd>5.6 s</dd><dt>Chance</dt><dd>1 of 7 (14%)</dd></dl>
 </article></div>
-<h2>The garden</h2>
-<p>Morning visits, 07:00 to 12:00, once an hour at a minute drawn at random from :05 to :55. Odd hours (07, 09, 11) Pip tends the garden, even hours (08, 10) Pip keeps it company. Each has one variant per phase of the garden. During a visit the garden covers the whole display and the clock is small, in the top-right corner.</p>
-<div class="cards"><article class="card">
-  <img src="gifs/garden-plant.gif" alt="garden-plant" width="576" height="128" loading="lazy">
-  <h3><code>garden-plant</code></h3>
-  <p>Before there is a garden, at the first morning visit, whatever the hour. Pip walks the length of the display, digging and sowing at three stops; the seeds stay in the ground behind. Then Pip waters twice on the way back and cheers. The garden starts its cycle today. Recorded with no garden.</p>
-  <dl><dt>Trigger</dt><dd><code>hourly</code></dd><dt>Condition</dt><dd>morning, garden-new, not xmas</dd><dt>Length</dt><dd>14.8 s</dd></dl>
-</article>
-<article class="card">
-  <img src="gifs/garden-tend-growing.gif" alt="garden-tend-growing" width="576" height="128" loading="lazy">
-  <h3><code>garden-tend-growing</code></h3>
-  <p>Odd hours, growing phase. Pip walks along the garden and waters at three stops, wipes its brow at the far end, and cheers as the sprouts sparkle. Recorded on day 2 of the cycle.</p>
-  <dl><dt>Trigger</dt><dd><code>hourly</code></dd><dt>Condition</dt><dd>morning, odd-hour, garden-growing, not xmas</dd><dt>Length</dt><dd>11.9 s</dd></dl>
-</article>
-<article class="card">
-  <img src="gifs/garden-tend-bloom.gif" alt="garden-tend-bloom" width="576" height="128" loading="lazy">
-  <h3><code>garden-tend-bloom</code></h3>
-  <p>Odd hours, bloom phase. Pip waters at three stops; the flowers sparkle and hearts rise along the garden. Pip hops and cheers in the middle. Recorded on day 5.</p>
-  <dl><dt>Trigger</dt><dd><code>hourly</code></dd><dt>Condition</dt><dd>morning, odd-hour, garden-bloom, not xmas</dd><dt>Length</dt><dd>11.8 s</dd></dl>
-</article>
-<article class="card">
-  <img src="gifs/garden-tend-decay.gif" alt="garden-tend-decay" width="576" height="128" loading="lazy">
-  <h3><code>garden-tend-decay</code></h3>
-  <p>Odd hours, decay phase. Twice along the garden Pip tugs a dry stalk out and throws it away, then puts a seed in for the next garden and sighs. Recorded on day 8.</p>
-  <dl><dt>Trigger</dt><dd><code>hourly</code></dd><dt>Condition</dt><dd>morning, odd-hour, garden-decay, not xmas</dd><dt>Length</dt><dd>11.0 s</dd></dl>
-</article>
-<article class="card">
-  <img src="gifs/garden-enjoy-growing.gif" alt="garden-enjoy-growing" width="576" height="128" loading="lazy">
-  <h3><code>garden-enjoy-growing</code></h3>
-  <p>Even hours, growing phase. Pip crouches in the middle and watches. Nothing happens, Pip gets drowsy, then a sprout far to the right moves: Pip jumps, runs over, measures it against an arm, hops and cheers. Recorded on day 3.</p>
-  <dl><dt>Trigger</dt><dd><code>hourly</code></dd><dt>Condition</dt><dd>morning, even-hour, garden-growing, not xmas</dd><dt>Length</dt><dd>11.1 s</dd></dl>
-</article>
-<article class="card">
-  <img src="gifs/garden-enjoy-bloom.gif" alt="garden-enjoy-bloom" width="576" height="128" loading="lazy">
-  <h3><code>garden-enjoy-bloom</code></h3>
-  <p>Even hours, bloom phase. Pip smells the flowers. A butterfly comes along the garden and lands on Pip&#x27;s head, then flies off; Pip runs after it, a second one joins, and both leave over the flowers. Pip waves. Recorded on day 6.</p>
-  <dl><dt>Trigger</dt><dd><code>hourly</code></dd><dt>Condition</dt><dd>morning, even-hour, garden-bloom, not xmas</dd><dt>Length</dt><dd>12.0 s</dd></dl>
-</article>
-<article class="card">
-  <img src="gifs/garden-enjoy-decay.gif" alt="garden-enjoy-decay" width="576" height="128" loading="lazy">
-  <h3><code>garden-enjoy-decay</code></h3>
-  <p>Even hours, decay phase. Pip walks to the middle, pats the drooping flowers, a petal falls anyway, Pip sighs and stays close with eyes closed. Recorded on day 7.</p>
-  <dl><dt>Trigger</dt><dd><code>hourly</code></dd><dt>Condition</dt><dd>morning, even-hour, garden-decay, not xmas</dd><dt>Length</dt><dd>9.4 s</dd></dl>
-</article>
-<article class="card">
-  <img src="gifs/garden-gift-grow.gif" alt="garden-gift-grow" width="576" height="128" loading="lazy">
-  <h3><code>garden-gift-grow</code></h3>
-  <p>Start pressed during a garden visit while the garden is growing. A watering can falls, Pip runs the length of the garden watering, stars rise behind, and the garden ages by one day. Once a day. Recorded on day 2: the garden is a day older when the scenario ends.</p>
-  <dl><dt>Trigger</dt><dd><code>button:start</code></dd><dt>Condition</dt><dd>gardening, garden-boost</dd><dt>Length</dt><dd>11.1 s</dd></dl>
-</article>
-<article class="card">
-  <img src="gifs/garden-gift.gif" alt="garden-gift" width="576" height="128" loading="lazy">
-  <h3><code>garden-gift</code></h3>
-  <p>Start pressed during a garden visit at any other time. A bag of seeds lands, Pip opens it and is pleased. The garden does not change. Recorded on day 5.</p>
-  <dl><dt>Trigger</dt><dd><code>button:start</code></dd><dt>Condition</dt><dd>gardening, not garden-boost</dd><dt>Length</dt><dd>3.1 s</dd></dl>
-</article></div>
-<h2>Launch</h2>
-<div class="cards"><article class="card">
-  <img src="gifs/birth.gif" alt="birth" width="576" height="128" loading="lazy">
-  <h3><code>birth</code></h3>
-  <p>The app starts. A bird flies in and crashes into the clock: a part of the first digit breaks off in three pieces, which land on the floor. The dazed bird leaves an egg and fades away. The egg wobbles, cracks and opens. Pip rises out, looks left, right and all around, hops and cheers. Then Pip sees the broken clock, picks the pieces up one by one, carries each on its head to the clock and fits it back. With the last piece in, the clock changes colour and Pip celebrates, walks home and waves.</p>
-  <dl><dt>Trigger</dt><dd><code>launch</code></dd><dt>Condition</dt><dd>not night</dd><dt>Length</dt><dd>28.0 s</dd></dl>
-</article></div>
 <h2>Idle, by day</h2>
 <p>Played whenever nothing else is, with the rest in between.</p>
 <div class="cards"><article class="card">
@@ -236,6 +229,20 @@
   <p>Pip ducks below the stage, peeks out, ducks again and jumps up.</p>
   <dl><dt>Trigger</dt><dd><code>idle</code></dd><dt>Condition</dt><dd>not night, not party, not xmas</dd><dt>Length</dt><dd>4.1 s</dd><dt>Chance</dt><dd>1 of 5 (20%)</dd></dl>
 </article></div>
+<h2>Wheel button</h2>
+<div class="cards"><article class="card">
+  <img src="gifs/say-hi.gif" alt="say-hi" width="576" height="128" loading="lazy">
+  <h3><code>say-hi</code></h3>
+  <p>The wheel&#x27;s button. Pip waves back and winks.</p>
+  <dl><dt>Trigger</dt><dd><code>button:ok</code></dd><dt>Condition</dt><dd>not night</dd><dt>Length</dt><dd>2.5 s</dd></dl>
+</article></div>
+<h2>Launch</h2>
+<div class="cards"><article class="card">
+  <img src="gifs/birth.gif" alt="birth" width="576" height="128" loading="lazy">
+  <h3><code>birth</code></h3>
+  <p>The app starts. A bird flies in and crashes into the clock: a part of the first digit breaks off in three pieces, which land on the floor. The dazed bird leaves an egg and fades away. The egg wobbles, cracks and opens. Pip rises out, looks left, right and all around, hops and cheers. Then Pip sees the broken clock, picks the pieces up one by one, carries each on its head to the clock and fits it back. With the last piece in, the clock changes colour and Pip celebrates, walks home and waves.</p>
+  <dl><dt>Trigger</dt><dd><code>launch</code></dd><dt>Condition</dt><dd>not night</dd><dt>Length</dt><dd>28.0 s</dd></dl>
+</article></div>
 <h2>Time</h2>
 <p>Started by the BUSY Bar&#x27;s clock.</p>
 <div class="cards"><article class="card">
@@ -267,6 +274,26 @@
   <h3><code>good-morning</code></h3>
   <p>Wakes with half-closed eyes, yawns with both arms stretched, waves. The clock turns yellow. Replaces the hour cheer at 07:00.</p>
   <dl><dt>Trigger</dt><dd><code>time:07:00</code></dd><dt>Condition</dt><dd>not xmas</dd><dt>Length</dt><dd>6.1 s</dd><dt>Clock colour</dt><dd><span class="sw" style="background:#FFD966"></span><code>#FFD966</code></dd></dl>
+</article></div>
+<h2>With the companion</h2>
+<p>These need the optional companion program. Without it they never play.</p>
+<div class="cards"><article class="card">
+  <img src="gifs/disco.gif" alt="disco" width="576" height="128" loading="lazy">
+  <h3><code>disco</code></h3>
+  <p>Companion only. While the companion&#x27;s party flag is set, the dancing repeats instead of the daytime idle scenarios.</p>
+  <dl><dt>Trigger</dt><dd><code>idle</code></dd><dt>Condition</dt><dd>party, not night</dd><dt>Length</dt><dd>4.2 s</dd></dl>
+</article>
+<article class="card">
+  <img src="gifs/welcome-back.gif" alt="welcome-back" width="576" height="128" loading="lazy">
+  <h3><code>welcome-back</code></h3>
+  <p>Companion only. Played when the owner returns to the computer: a jump, both arms waving, a heart.</p>
+  <dl><dt>Trigger</dt><dd><code>cue</code></dd><dt>Condition</dt><dd>not night</dd><dt>Length</dt><dd>2.9 s</dd><dt>Chance</dt><dd>1 of 2 (50%)</dd></dl>
+</article>
+<article class="card">
+  <img src="gifs/focus-done.gif" alt="focus-done" width="576" height="128" loading="lazy">
+  <h3><code>focus-done</code></h3>
+  <p>Companion only. Played when the app is next opened after a BUSY session ended: a cheer with stars.</p>
+  <dl><dt>Trigger</dt><dd><code>cue</code></dd><dt>Condition</dt><dd>not night</dd><dt>Length</dt><dd>2.3 s</dd><dt>Chance</dt><dd>1 of 2 (50%)</dd><dt>Clock colour</dt><dd><span class="sw" style="background:#7CE38B"></span><code>#7CE38B</code></dd></dl>
 </article></div>
 <h2>Start button: a gift from the sky</h2>
 <p>By day one of three gifts is drawn by weight. At night one of four reactions is drawn.</p>
@@ -311,33 +338,6 @@
   <h3><code>gift-asleep-take</code></h3>
   <p>Pip wakes, takes the gift, celebrates with a heart, yawns and goes back to sleep.</p>
   <dl><dt>Trigger</dt><dd><code>button:start</code></dd><dt>Condition</dt><dd>night</dd><dt>Length</dt><dd>3.6 s</dd><dt>Chance</dt><dd>1 of 8 (12%)</dd><dt>Clock colour</dt><dd><span class="sw" style="background:#5F7FB0"></span><code>#5F7FB0</code></dd></dl>
-</article></div>
-<h2>Wheel button</h2>
-<div class="cards"><article class="card">
-  <img src="gifs/say-hi.gif" alt="say-hi" width="576" height="128" loading="lazy">
-  <h3><code>say-hi</code></h3>
-  <p>The wheel&#x27;s button. Pip waves back and winks.</p>
-  <dl><dt>Trigger</dt><dd><code>button:ok</code></dd><dt>Condition</dt><dd>not night</dd><dt>Length</dt><dd>2.5 s</dd></dl>
-</article></div>
-<h2>With the companion</h2>
-<p>These need the optional companion program. Without it they never play.</p>
-<div class="cards"><article class="card">
-  <img src="gifs/disco.gif" alt="disco" width="576" height="128" loading="lazy">
-  <h3><code>disco</code></h3>
-  <p>Companion only. While the companion&#x27;s party flag is set, the dancing repeats instead of the daytime idle scenarios.</p>
-  <dl><dt>Trigger</dt><dd><code>idle</code></dd><dt>Condition</dt><dd>party, not night</dd><dt>Length</dt><dd>4.2 s</dd></dl>
-</article>
-<article class="card">
-  <img src="gifs/welcome-back.gif" alt="welcome-back" width="576" height="128" loading="lazy">
-  <h3><code>welcome-back</code></h3>
-  <p>Companion only. Played when the owner returns to the computer: a jump, both arms waving, a heart.</p>
-  <dl><dt>Trigger</dt><dd><code>cue</code></dd><dt>Condition</dt><dd>not night</dd><dt>Length</dt><dd>2.9 s</dd><dt>Chance</dt><dd>1 of 2 (50%)</dd></dl>
-</article>
-<article class="card">
-  <img src="gifs/focus-done.gif" alt="focus-done" width="576" height="128" loading="lazy">
-  <h3><code>focus-done</code></h3>
-  <p>Companion only. Played when the app is next opened after a BUSY session ended: a cheer with stars.</p>
-  <dl><dt>Trigger</dt><dd><code>cue</code></dd><dt>Condition</dt><dd>not night</dd><dt>Length</dt><dd>2.3 s</dd><dt>Chance</dt><dd>1 of 2 (50%)</dd><dt>Clock colour</dt><dd><span class="sw" style="background:#7CE38B"></span><code>#7CE38B</code></dd></dl>
 </article></div>
 
 

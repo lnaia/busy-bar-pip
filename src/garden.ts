@@ -3,6 +3,7 @@
 // three days growing, three in bloom, three decaying, and then it starts over.
 
 import type { Prop } from "./engine";
+import type { SpriteName } from "./sprites";
 
 /** The day the garden was planted and the day a gift last sped it up, as day numbers. Null: not yet. */
 export type Garden = { start: number | null; boosted: number | null };
@@ -37,11 +38,11 @@ export function gardenDay(g: Garden, today: number): number {
 /** The garden as it is drawn all day: one small sprite at the left end of the floor. Empty before it is planted. */
 export function smallGarden(g: Garden, today: number): Prop[] {
   const day = gardenDay(g, today);
-  return day < 0 ? [] : [{ sprite: `garden-${day}`, x: 0, y: 10 }];
+  return day < 0 ? [] : [{ sprite: `garden-${day}` as SpriteName, x: 0, y: 10 }];
 }
 
-const HEADS = ["head-pink", "head-yellow", "head-red"];
-const BUDS = ["petal", "spark", "bud-red"];
+const HEADS: SpriteName[] = ["head-pink", "head-yellow", "head-red"];
+const BUDS: SpriteName[] = ["petal", "spark", "bud-red"];
 /** The plants of the wide garden: this many, this far apart, and from this x on they stand under the clock. */
 const PLANTS = 14;
 const PLANT_STEP = 5;
@@ -65,22 +66,22 @@ export function wideGarden(g: Garden, today: number): Prop[] {
     if (day === 0) {
       out.push({ sprite: "seed", x, y: FLOOR });
     } else if (day === 1) {
-      out.push({ sprite: `stem-${2 - low}`, x, y: FLOOR - 1 + low });
+      out.push({ sprite: `stem-${2 - low}` as SpriteName, x, y: FLOOR - 1 + low });
     } else if (day === 2) {
       const h = 3 + (kind === 0 ? 1 : 0) - low;
-      out.push({ sprite: `stem-${h}`, x, y: FLOOR + 1 - h }, { sprite: BUDS[kind], x, y: FLOOR - h });
+      out.push({ sprite: `stem-${h}` as SpriteName, x, y: FLOOR + 1 - h }, { sprite: BUDS[kind], x, y: FLOOR - h });
     } else if (day <= 6) {
       // In bloom: the first day a pixel shorter. Day 6, the first of decay: the head hangs to one side.
       const tall = 6 + kind - low - (day === 3 ? 1 : 0) - (day === 6 ? 1 : 0);
       const h = low === 1 ? Math.min(tall, UNDER_CLOCK_MAX) : tall;
       const top = FLOOR + 1 - h;
-      out.push({ sprite: `stem-${h - 3}`, x, y: top + 3 }, { sprite: HEADS[kind], x: day === 6 ? x : x - 1, y: day === 6 ? top + 1 : top });
+      out.push({ sprite: `stem-${h - 3}` as SpriteName, x, y: top + 3 }, { sprite: HEADS[kind], x: day === 6 ? x : x - 1, y: day === 6 ? top + 1 : top });
     } else if (day === 7) {
       const h = 3 + kind - low;
-      out.push({ sprite: `dry-${h}`, x, y: FLOOR + 1 - h }, { sprite: "husk", x: x + (i % 2 === 0 ? 1 : -1), y: FLOOR + 1 - h });
+      out.push({ sprite: `dry-${h}` as SpriteName, x, y: FLOOR + 1 - h }, { sprite: "husk", x: x + (i % 2 === 0 ? 1 : -1), y: FLOOR + 1 - h });
     } else {
       const h = 2 + (kind === 0 ? 1 : 0) - low;
-      out.push({ sprite: `dry-${h}`, x, y: FLOOR + 1 - h });
+      out.push({ sprite: `dry-${h}` as SpriteName, x, y: FLOOR + 1 - h });
     }
   }
   return out;

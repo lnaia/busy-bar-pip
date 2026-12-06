@@ -10,7 +10,7 @@
 - [ ] The time stays readable, and nothing touches the black around the corner clock.
 - [ ] It plays no sound and keeps the buttons' meaning.
 - [ ] I watched it on BUSY Bar Emulator or a BUSY Bar, start to end, with no error in the log.
-- [ ] `typecheck` and `build` pass. Heap peak from the log: <!-- e.g. 232 of 384 KiB -->
+- [ ] `typecheck`, `python3 tools/check.py` and `build` pass. Heap peak from the log: <!-- e.g. 232 of 384 KiB -->
 - [ ] The manual in `docs/` is regenerated, or I ask the maintainer to do it.
 
 ## AI use

@@ -34,3 +34,6 @@ submission/
 Thumbs.db
 desktop.ini
 /.npmrc
+
+# Python caches of the tools
+__pycache__/

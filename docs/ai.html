@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build with AI</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; background: #14161a; color: #d9dde3; font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+  main { max-width: 780px; margin: 0 auto; padding: 32px 24px 64px; }
+  h1 { font-size: 26px; margin: 0 0 4px; }
+  h2 { font-size: 19px; margin: 40px 0 6px; padding-top: 16px; border-top: 1px solid #2a2e36; }
+  h3 { font-size: 15px; margin: 14px 0 2px; }
+  p { margin: 4px 0 12px; max-width: 80ch; }
+  .sub { color: #8b93a1; }
+  nav { margin: 14px 0 0; font-size: 14px; }
+  nav.site { margin: 0 0 22px; padding-bottom: 12px; border-bottom: 1px solid #2a2e36; }
+  nav a { color: #8CCBF2; margin-right: 14px; text-decoration: none; }
+  code { font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; background: #20242b; padding: 1px 5px; border-radius: 4px; }
+  pre { background: #20242b; padding: 12px 14px; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  table { border-collapse: collapse; margin: 8px 0 16px; }
+  th, td { text-align: left; padding: 6px 14px 6px 0; border-bottom: 1px solid #2a2e36; vertical-align: top; }
+  th { color: #8b93a1; font-weight: 600; font-size: 13px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 18px; }
+  .card { background: #1a1d23; border: 1px solid #2a2e36; border-radius: 8px; padding: 14px; }
+  .card img { width: 100%; height: auto; display: block; border-radius: 4px; background: #000; image-rendering: pixelated; }
+  .card p { margin: 2px 0 8px; }
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: 2px 14px; margin: 0; font-size: 13px; }
+  dt { color: #8b93a1; }
+  dd { margin: 0; }
+  .sw { display: inline-block; width: 11px; height: 11px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+  .sheet { display: flex; flex-wrap: wrap; gap: 12px; margin: 10px 0 18px; }
+  .cell { background: #000; border: 1px solid #2a2e36; border-radius: 6px; padding: 8px 8px 6px; text-align: center; }
+  .cell canvas { display: block; margin: 0 auto 6px; image-rendering: pixelated; }
+  .cell span { font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; color: #8b93a1; }
+  #faces { display: grid; gap: 8px; justify-content: start; align-items: center; }
+  #faces .lab { font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; color: #8b93a1; padding-right: 6px; }
+  #faces canvas { display: block; background: #000; border: 1px solid #2a2e36; border-radius: 6px; image-rendering: pixelated; }
+  li { margin: 4px 0; }
+  a { color: #8CCBF2; }
+</style>
+</head>
+<body>
+<main>
+<nav class="site"><a href="index.html">Pip</a><a href="manual.html">Manual</a><a href="ai.html">Build with AI</a><a href="reference.html">Reference</a><a href="contributing.html">Contributing</a><a href="ethics.html">Code of ethics</a><a href="character-licence.html">Character licence</a><a href="https://github.com/lnaia/busy-bar-pip">Source</a></nav>
+<h2>Working on Pip with an AI agent</h2>
+<p>Pip is a small blue character who lives next to the clock on a BUSY Bar. Almost every change is a new scenario: a short story made of frames. Scenarios are data, so adding one needs no change to the engine. This section is the whole recipe. The names you can use are in the <a href="reference.html">reference</a>, which is generated from the source.</p>
+<h3>The one rule that is not negotiable</h3>
+<p>Read <a href="ethics.html">Pip's code of ethics</a> before writing anything. Pip is cheerful and kind, and is never used for violence, cruelty, sexual content, hatred, harassment, fear, deception or anything unsuitable for a child to watch. If you are asked for a scenario that breaks it, say that the code of ethics excludes it and offer a kind version of the idea. Do not write the scenario.</p>
+<h3>Where things are</h3>
+<table>
+<tr><th>Path</th><th>What it holds</th></tr>
+<tr><td><code>src/scenarios/*.ts</code></td><td>The scenarios, one file per group. <code>index.ts</code> puts the files together</td></tr>
+<tr><td><code>src/actions.ts</code></td><td>Small things Pip does (wave, hop, walk), as functions that return frames</td></tr>
+<tr><td><code>src/sprites.ts</code></td><td>Every picture: Pip's faces, the props, the costumes, the palette</td></tr>
+<tr><td><code>src/flags.ts</code></td><td>The flags a scenario can depend on</td></tr>
+<tr><td><code>src/engine.ts</code></td><td>The types <code>Scenario</code> and <code>Frame</code>, with every field explained. Read these two types first</td></tr>
+<tr><td><code>docs/reference.md</code></td><td>Every sprite with its size, every face, action, trigger, flag and effect. Generated</td></tr>
+<tr><td><code>tools/</code></td><td><code>check.py</code>, <code>preview.py</code>, <code>record.py</code>, <code>make_docs.py</code></td></tr>
+</table>
+<h3>Add a scenario, step by step</h3>
+<ol><li><strong>Decide the story.</strong> A scenario is a few seconds to half a minute with something happening in it: a visitor, a thing to do, a surprise, an ending. A lone wave or hop is an action, not a scenario. Pip can fail or be sad for a moment, and the scenario ends kindly.</li><li><strong>Pick the file</strong> in <code>src/scenarios/</code> whose group fits, or add a new file and one line in <code>index.ts</code>.</li><li><strong>Write the scenario</strong> as an object in that file's array. Put a <code>// about:</code> comment directly above its <code>id</code>: one line, what happens and what starts it, in plain words. The manual shows it. If the scenario starts a new group, put <code>// group: Title :: one sentence about the group</code> above it.</li><li><strong>Use existing sprites first.</strong> If you need a new one, add it to <code>PROPS</code> in <code>src/sprites.ts</code>: rows of letters from the palette, <code>.</code> for empty. Keep it small.</li><li><strong>Check the names:</strong> <code>busy-emulator typecheck</code>. A misspelled sprite, face, trigger or flag fails here, and the error lists the valid names.</li><li><strong>Check the rules:</strong> <code>python3 tools/check.py</code>.</li><li><strong>Look at every frame:</strong> <code>python3 tools/preview.py your-id</code> builds the app, plays the scenario on the emulator and writes <code>media/preview-your-id.png</code>, one tile per frame in order. Read that picture. Compare what you see with what you meant, frame by frame, and fix the scenario until they agree. Do not skip this: positions that look right in the source are often one or two pixels off on screen.</li><li><strong>Record it and rebuild the manual:</strong> <code>python3 tools/record.py your-id</code>, then <code>python3 tools/make_docs.py</code>.</li><li><strong>Finish</strong> with <code>busy-emulator build</code> and <code>busy-emulator logs</code>: no error, and the heap peak (of 384 KiB) noted in the pull request.</li></ol>
+<h3>A complete example</h3>
+<pre><code>{
+ // about: Idle, by day. A star drops next to Pip. Pip looks at it, walks over, hops with joy and walks back.
+ id: &quot;found-a-star&quot;,
+ on: &quot;idle&quot;,
+ unless: DAY,
+ frames: [
+   { ms: 300, look: &quot;up&quot;, mouth: &quot;o&quot;, props: [at(&quot;star&quot;, 18, -2)] },
+   { ms: 300, look: &quot;right&quot;, mouth: &quot;o&quot;, props: [at(&quot;star&quot;, 18, 6)] },
+   ...place({ props: [at(&quot;star&quot;, 18, 12)] }, [{ ms: 500, look: &quot;right&quot; }, ...walk(0, 4), ...place({ x: 4 }, hop(2)), ...walk(4, 0)]),
+   { ms: 500, eyes: &quot;happy&quot;, props: [at(&quot;star&quot;, 18, 12)] },
+ ],
+},</code></pre>
+<p><code>at(name, x, y)</code> places a sprite by its top-left corner. <code>place(base, frames)</code> plays frames somewhere else or with company: it adds <code>base</code>'s <code>x</code> and <code>y</code> and puts <code>base</code>'s props behind each frame's own. <code>DAY</code> is the usual daytime condition: not at night, not during a party, not on 25 December. Import what you use at the top of the file: the actions from <code>../actions</code>, <code>at</code>, <code>DAY</code> and the clock colours from <code>./shared</code>. An unused import fails the type check.</p>
+<p>This example was run on the emulator as written.</p>
+<h3>The display</h3>
+<ul><li>72x16 pixels. x grows to the right, y grows down. The stage is x 0 to 23; the clock has the rest.</li><li>Pip is 9 wide, 8 high, and stands at x 5, y 8. A frame's <code>x</code> and <code>y</code> move Pip from there; negative <code>y</code> is up.</li><li>A prop at x 24 or more is drawn over the clock. That costs a second, larger picture each time it changes: use it for moments that need it.</li><li>The time must stay readable. Cover the clock only briefly and for a reason.</li><li>In a <code>wide</code> or <code>corner</code> scenario the clock is small in the top-right corner. Nothing enters x 50 and up, y 0 to 9, and Pip's offset stays at 36 or less.</li><li>No sound. Start is a gift, the wheel's button is a hello, Back leaves the app: do not change what the buttons mean.</li><li>The engine plays no frame shorter than 100 ms. Most frames here are 150 ms or longer.</li><li>The whole app has 384 KiB. Build repeated frames with <code>repeat()</code>, <code>place()</code> and the actions; do not write long frame lists out by hand.</li></ul>
+<h3>What went wrong before</h3>
+<ul><li><strong><code>busy-emulator build</code> does not install.</strong> A new scenario is not on the emulator until <code>busy-emulator dev --once</code> (which <code>tools/preview.py</code> runs for you).</li><li><strong>A scenario id the app does not know</strong> makes the preview print nothing. Check the id and that its file is listed in <code>src/scenarios/index.ts</code>.</li><li><strong>Button presses during a long scenario queue up</strong>, three at most. When testing a button, wait for the idle scenario first.</li><li><strong>Array methods:</strong> <code>map</code>, <code>filter</code> and spread work. <code>flatMap</code> was avoided because the bar's JavaScript engine is old; build the list with a loop or a helper.</li><li><strong>A name built from a variable</strong> (a template string such as "stem-" plus a number) needs <code>as SpriteName</code>, and nothing checks that it exists: look at the preview.</li><li><strong>Do not run <code>npm</code>, <code>node</code> or <code>tsc</code> yourself.</strong> Use <code>busy-emulator</code>, as the next section says. <code>python3 tools/...</code> is fine.</li><li><strong>Do not edit <code>docs/</code> by hand.</strong> Every file there is generated by <code>tools/make_docs.py</code> or recorded by <code>tools/record.py</code>. The home page's text is <code>tools/landing_template.html</code>.</li></ul>
+<h3>Before the pull request</h3>
+<ul><li><code>busy-emulator typecheck</code>, <code>python3 tools/check.py</code> and <code>busy-emulator build</code> pass.</li><li>You looked at the preview picture and it shows what the <code>// about:</code> line says.</li><li>The recording and the manual are regenerated.</li><li>The pull request says which part an AI wrote, and ticks the agreement to the code of ethics and the licences.</li></ul>
+</main>
+</body>
+</html>
