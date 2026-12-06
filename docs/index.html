@@ -3,475 +3,306 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pip: the manual</title>
+<title>Pip, the small blue someone next to your clock</title>
+<meta name="description" content="Pip is a small, cheerful character who lives next to the clock on a BUSY Bar. Awake when you are, asleep when you should be.">
 <style>
-  :root { color-scheme: dark; }
-  body { margin: 0; background: #14161a; color: #d9dde3; font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
-  main { max-width: 1240px; margin: 0 auto; padding: 32px 24px 64px; }
-  h1 { font-size: 26px; margin: 0 0 4px; }
-  h2 { font-size: 19px; margin: 40px 0 6px; padding-top: 16px; border-top: 1px solid #2a2e36; }
-  h3 { font-size: 15px; margin: 14px 0 2px; }
-  p { margin: 4px 0 12px; max-width: 80ch; }
-  .sub { color: #8b93a1; }
-  nav { margin: 14px 0 0; font-size: 14px; }
-  nav.site { margin: 0 0 22px; padding-bottom: 12px; border-bottom: 1px solid #2a2e36; }
-  nav a { color: #8CCBF2; margin-right: 14px; text-decoration: none; }
-  code { font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; background: #20242b; padding: 1px 5px; border-radius: 4px; }
-  pre { background: #20242b; padding: 12px 14px; border-radius: 6px; overflow-x: auto; }
-  pre code { background: none; padding: 0; }
-  table { border-collapse: collapse; margin: 8px 0 16px; }
-  th, td { text-align: left; padding: 6px 14px 6px 0; border-bottom: 1px solid #2a2e36; vertical-align: top; }
-  th { color: #8b93a1; font-weight: 600; font-size: 13px; }
-  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 18px; }
-  .card { background: #1a1d23; border: 1px solid #2a2e36; border-radius: 8px; padding: 14px; }
-  .card img { width: 100%; height: auto; display: block; border-radius: 4px; background: #000; image-rendering: pixelated; }
-  .card p { margin: 2px 0 8px; }
-  dl { display: grid; grid-template-columns: max-content 1fr; gap: 2px 14px; margin: 0; font-size: 13px; }
-  dt { color: #8b93a1; }
-  dd { margin: 0; }
-  .sw { display: inline-block; width: 11px; height: 11px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
-  .sheet { display: flex; flex-wrap: wrap; gap: 12px; margin: 10px 0 18px; }
-  .cell { background: #000; border: 1px solid #2a2e36; border-radius: 6px; padding: 8px 8px 6px; text-align: center; }
-  .cell canvas { display: block; margin: 0 auto 6px; image-rendering: pixelated; }
-  .cell span { font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; color: #8b93a1; }
-  #faces { display: grid; gap: 8px; justify-content: start; align-items: center; }
-  #faces .lab { font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; color: #8b93a1; padding-right: 6px; }
-  #faces canvas { display: block; background: #000; border: 1px solid #2a2e36; border-radius: 6px; image-rendering: pixelated; }
+  :root {
+    --night: #121733; --night-soft: #1c2348; --ink: #1b2140; --pip: #8CCBF2; --sun: #FFD966; --heart: #FF5A8A; --leaf: #7CE38B;
+    --dawn: #FFE3CF; --day: #EAF6FF; --dusk: #FFDCE6;
+    --display: ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", "Nunito", "Varela Round", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --round: ui-rounded, "SF Pro Rounded", "Hiragino Maru Gothic ProN", "Nunito", "Varela Round", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; overflow-x: hidden; font: 19px/1.6 var(--round); color: var(--ink); background: var(--night); -webkit-font-smoothing: antialiased; }
+  a { color: inherit; }
+  a:focus-visible, .button:focus-visible { outline: 3px solid var(--sun); outline-offset: 3px; border-radius: 6px; }
+
+  /* The bands of the day. Each is a flat tone; the blend into the next is its own strip. */
+  .band { padding: 72px 24px; }
+  .band.night { background: var(--night); color: #E9EDFF; }
+  .band.dawn { background: var(--dawn); }
+  .band.day { background: var(--day); }
+  .band.dusk { background: var(--dusk); }
+  .blend { height: 140px; }
+  .night-dawn { background: linear-gradient(var(--night), #4a3f6b 45%, #f2a98f 80%, var(--dawn)); }
+  .dawn-day { background: linear-gradient(var(--dawn), var(--day)); }
+  .day-dusk { background: linear-gradient(var(--day), var(--dusk)); }
+  .dusk-night { background: linear-gradient(var(--dusk), #b07aa6 35%, #3a3566 70%, var(--night)); }
+
+  .column { max-width: 760px; margin: 0 auto; }
+  .text { max-width: 34em; }
+  h1, h2, h3, .faces strong, .keys strong, .button, .promise { font-family: var(--display); }
+  h1 { font-size: clamp(44px, 8.5vw, 84px); line-height: 1.02; letter-spacing: -0.02em; font-weight: 800; margin: 0 0 20px; }
+  h2 { font-size: clamp(30px, 5vw, 44px); line-height: 1.1; letter-spacing: -0.01em; font-weight: 800; margin: 0 0 16px; }
+  h3 { font-size: 24px; line-height: 1.2; font-weight: 800; margin: 0 0 6px; }
+  p { margin: 0 0 16px; }
+  .lead { font-size: clamp(20px, 2.6vw, 24px); line-height: 1.45; }
+  .quiet { opacity: 0.78; }
+
+  /* Site links */
+  .site { display: flex; flex-wrap: wrap; gap: 6px 22px; align-items: center; max-width: 760px; margin: 0 auto; padding: 22px 24px 0; font-size: 16px; font-weight: 600; color: #C9D2FF; }
+  .site a { text-decoration: none; padding: 4px 0; }
+  .site a:hover { color: #fff; text-decoration: underline; text-underline-offset: 4px; }
+  .site a[aria-current] { color: var(--sun); }
+
+  /* The display: every animation sits in a black bar, the way Pip does on the device. */
+  .bar { background: #000; border-radius: 18px; padding: 14px 18px; margin: 28px 0 22px; box-shadow: 0 0 0 2px #2a3157, 0 18px 50px rgba(8, 10, 30, 0.45); }
+  .band.night .bar { box-shadow: 0 0 0 2px #2a3157, 0 0 70px rgba(140, 203, 242, 0.16); }
+  .bar img { display: block; width: 100%; height: auto; aspect-ratio: 576 / 128; image-rendering: pixelated; border-radius: 4px; }
+  .bar.small { max-width: 520px; }
+
+  /* Hero */
+  .hero { position: relative; padding-top: 56px; padding-bottom: 40px; overflow: hidden; }
+  .hero::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0.9;
+    background-image: radial-gradient(#fff 1px, transparent 1.5px), radial-gradient(#cfe0ff 1px, transparent 1.5px), radial-gradient(var(--sun) 1.2px, transparent 1.8px);
+    background-size: 233px 197px, 311px 269px, 457px 389px; background-position: 20px 30px, 131px 97px, 67px 149px; }
+  .hero .column { position: relative; }
+  .hero .bar { margin-top: 40px; }
+  .buttons { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+  .button { display: inline-block; text-decoration: none; font-weight: 700; font-size: 18px; padding: 13px 24px; border-radius: 999px; background: var(--pip); color: var(--ink); }
+  .button:hover { background: #a9d9f7; }
+  .button.plain { background: transparent; color: #E9EDFF; box-shadow: inset 0 0 0 2px #56609a; }
+  .button.plain:hover { box-shadow: inset 0 0 0 2px var(--pip); background: transparent; }
+  .band.day .button.plain, .band.dawn .button.plain { color: var(--ink); box-shadow: inset 0 0 0 2px #9db4cf; }
+
+  /* Faces */
+  .faces { display: grid; grid-template-columns: repeat(5, 1fr); gap: 22px 18px; margin: 34px 0 6px; padding: 0; list-style: none; }
+  .faces li { text-align: left; }
+  .faces canvas { display: block; width: 100%; max-width: 110px; height: auto; image-rendering: pixelated; margin-bottom: 10px; }
+  .faces strong { display: block; font-size: 21px; font-weight: 800; }
+  .faces span { font-size: 17px; line-height: 1.4; display: block; }
+
+  /* A day with Pip: a real sequence, so each moment carries its time. */
+  .moment { margin: 64px 0 0; }
+  .moment:first-of-type { margin-top: 36px; }
+  .when { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; margin-bottom: 10px; }
+  .when canvas { display: block; height: 30px; width: auto; image-rendering: pixelated; background: #000; border-radius: 7px; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .pair .bar { margin: 12px 0 8px; padding: 10px 12px; border-radius: 14px; }
+  .pair p { font-size: 17px; margin: 0; }
+
+  /* Buttons of the bar */
+  .keys { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; margin-top: 28px; padding: 0; list-style: none; }
+  .keys li { background: var(--night-soft); border-radius: 18px; padding: 20px 22px; }
+  .keys strong { display: block; font-size: 21px; font-weight: 800; color: var(--sun); }
+  .keys span { font-size: 17px; line-height: 1.45; display: block; margin-top: 4px; }
+
+  .promise { border-left: 6px solid var(--heart); padding: 4px 0 4px 22px; margin: 26px 0; font-size: clamp(22px, 3vw, 28px); line-height: 1.35; font-weight: 700; }
+  footer { background: #0c1026; color: #AEB8E6; font-size: 16px; padding: 34px 24px 48px; }
+  footer .column { display: flex; flex-wrap: wrap; gap: 8px 22px; }
+  footer a { text-underline-offset: 4px; }
+
+  @media (max-width: 620px) {
+    body { font-size: 18px; }
+    .band { padding: 52px 20px; }
+    .bar { padding: 9px 11px; border-radius: 13px; }
+    .pair { grid-template-columns: 1fr; }
+    .faces { grid-template-columns: repeat(2, 1fr); }
+    .blend { height: 100px; }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 </style>
 </head>
 <body>
-<main>
-<nav class="site"><a href="index.html">Manual</a><a href="contributing.html">Contributing</a><a href="ethics.html">Code of ethics</a><a href="character-licence.html">Character licence</a><a href="https://github.com/lnaia/busy-bar-pip">Source</a></nav>
-<h1>Pip: the manual</h1>
-<p class="sub">A clock for the BUSY Bar with a character living next to the time. 43 scenarios, recorded on BUSY Bar Emulator 0.1.0-beta.8 (firmware 1.5.1) on 6 December 2026. Each recording is one pass of the scenario, looped. The app makes no sound.</p>
-<nav><a href="#holiday">Holiday</a><a href="#garden">Garden</a><a href="#triggers">Triggers</a><a href="#faces-h">Faces</a><a href="#companion">Companion</a><a href="#replay">Replay on the emulator</a><a href="#left-out">Not verified</a></nav>
 
-<h2>Screen layout</h2>
-<p>The front display is 72x16 pixels. The left 24x16 is the stage, drawn as one bitmap and sent only when a frame changes. The rest is the clock, a text element the firmware renders, sent once a minute or when its colour changes. Pip is 9x8 and stands at x 5, y 8. When Pip or a prop goes past x 24, that part is drawn in a second picture over the clock, sent only when it changes. The birth uses it for the bird, the hole in the clock and the repair.</p>
+<header class="band night hero">
+  <nav class="site" aria-label="Site" style="padding: 0 0 44px;"><a href="index.html" aria-current="page">Pip</a><a href="manual.html">Manual</a><a href="contributing.html">Contributing</a><a href="ethics.html">Code of ethics</a><a href="character-licence.html">Character licence</a><a href="https://github.com/lnaia/busy-bar-pip">Source</a></nav>
+  <div class="column">
+    <h1>Pip keeps you company.</h1>
+    <p class="lead text">A small blue someone who lives next to the clock on your BUSY Bar. Awake when you are, asleep when you should be, and always glad you looked over.</p>
+    <div class="bar"><img src="gifs/say-hi.gif" alt="Pip, a small round blue character, waves from beside a clock" width="576" height="128"></div>
+    <div class="buttons">
+      <a class="button" href="#story">Meet Pip</a>
+      <a class="button plain" href="manual.html">See everything Pip does</a>
+    </div>
+  </div>
+</header>
 
-<h2>Actions and scenarios</h2>
-<p>An action is a small thing Pip does: breathe, blink, glance, look around, wave, hop, cheer, munch, walk. Actions are in <code>src/actions.ts</code> and are not played by themselves. A scenario is a small story with something happening in it, built out of actions and frames of its own. <a href="contributing.html">Contributing</a> says what makes a good one, and <a href="ethics.html">Pip's code of ethics</a> says who Pip is.</p>
+<section class="band night" id="story">
+  <div class="column">
+    <h2>Where Pip comes from</h2>
+    <div class="text">
+      <p>It starts with a clock, minding its own business, and a bird who was not looking where it was going.</p>
+      <p>The bird flies straight into the clock and knocks a piece clean off. Dizzy, it leaves an egg on the floor and wanders away. The egg wobbles. It cracks. And out comes Pip, blinking, looking left, looking right, delighted to be here.</p>
+    </div>
+    <div class="bar"><img src="gifs/birth.gif" alt="A bird crashes into the clock and leaves an egg. Pip hatches, picks up the broken pieces of the clock one by one, and puts them back" width="576" height="128" loading="lazy"></div>
+    <div class="text">
+      <p>The first thing Pip does with his new life is notice the broken clock, pick up the pieces one at a time, carry each on his head, and put the clock back together. Then he celebrates.</p>
+      <p class="quiet">That is Pip in one story. Something was broken, so he mended it, and he was happy about it.</p>
+    </div>
+  </div>
+</section>
 
-<h2 id="triggers">Triggers</h2>
-<table>
-  <tr><th>Trigger</th><th>Starts when</th></tr>
-  <tr><td><code>idle</code></td><td>Nothing else is playing. One of the scenarios that fit the flags is drawn by weight</td></tr>
-  <tr><td><code>rest</code></td><td>Between two idle scenarios</td></tr>
-  <tr><td><code>launch</code></td><td>The app starts</td></tr>
-  <tr><td><code>hour</code></td><td>The minute becomes :00</td></tr>
-  <tr><td><code>hourly</code></td><td>Once an hour, at a minute drawn at random from :05 to :55</td></tr>
-  <tr><td><code>ask</code>, <code>ask:start</code>, <code>ask:ok</code></td><td>While the app waits for the holiday answer: in place of idle, and for the two buttons</td></tr>
-  <tr><td><code>time:HH:MM</code></td><td>That minute begins. Replaces <code>hour</code> for that minute</td></tr>
-  <tr><td><code>button:start</code></td><td>Short press on Start. One of the scenarios that fit is drawn by weight</td></tr>
-  <tr><td><code>button:ok</code></td><td>Short press on the wheel</td></tr>
-  <tr><td><code>wheel</code></td><td>The wheel turns. No scenario uses it yet</td></tr>
-  <tr><td><code>cue</code></td><td>Only when the companion names the scenario</td></tr>
-  <tr><td>Back</td><td>Short press leaves the app. Not a scenario trigger</td></tr>
-</table>
-<p>Flags limit a scenario through <code>if</code> (must be set) and <code>unless</code> (must be clear). <code>night</code> is set by the clock from 22:00 to 07:00, <code>morning</code> from 07:00 to 12:00, and <code>camping</code> on Friday and Saturday nights. <code>party</code> is set only by the companion, which can also set <code>camping</code> on other nights.</p>
+<div class="blend night-dawn" aria-hidden="true"></div>
 
-<h2 id="holiday">The holiday season</h2>
-<p>From 1 to 25 December, and only after the owner says yes. On the first launch in that period the app asks on screen; the answer is saved on the bar. The "Holiday season" setting (Ask me, On, Off) overrides it. From 1 to 24 December Pip wears one of eight things and the stage has one of eight decorations, paired so that no two days are alike. Both are drawn over every scenario, so the look carries into the garden, the gifts and the rest. On the 25th Pip is Santa all day. Drawn here from the pixel rows in the source; the day number is the date in December.</p>
-<div class="sheet" id="advent"></div>
+<section class="band dawn">
+  <div class="column">
+    <h2>Who Pip is</h2>
+    <p class="lead text">Pip is nine pixels wide and has a lot of feelings. He is not a pet to look after or a game to win. He is company.</p>
+    <ul class="faces">
+      <li><canvas data-face="happy,smile" width="110" height="100" role="img" aria-label="Pip with happy closed eyes"></canvas><strong>Cheerful</strong><span>Glad to be here, and glad you are too.</span></li>
+      <li><canvas data-face="open,o" width="110" height="100" role="img" aria-label="Pip looking curious, mouth a small o"></canvas><strong>Curious</strong><span>A butterfly, a sprout, the clock itself: everything is worth a look.</span></li>
+      <li><canvas data-face="wink,smile" width="110" height="100" role="img" aria-label="Pip winking"></canvas><strong>Playful</strong><span>His mischief is the kind that ends in a surprise for someone.</span></li>
+      <li><canvas data-face="sleepy,smile" width="110" height="100" role="img" aria-label="Pip with half-closed eyes"></canvas><strong>Gentle</strong><span>Sad for a wilting flower, careful with small things.</span></li>
+      <li><canvas data-face="closed,flat" width="110" height="100" role="img" aria-label="Pip asleep"></canvas><strong>Sleepy, on time</strong><span>In bed at ten. A good example.</span></li>
+    </ul>
+  </div>
+</section>
 
-<h2 id="garden">The garden's state</h2>
-<p>The app saves the day the garden was planted. From that day it runs a nine-day cycle by the calendar, whether the app is open or not: three days growing, three in bloom, three decaying, then it starts over from seeds. All day and night the garden is the left six pixels of the floor, behind Pip (below), except in the birth, the party, the campfire and the dig, which need that floor. During a visit the same garden covers the whole display as fourteen plants, and the clock is drawn small in the top-right corner with at least a pixel of black around it. Plants under the clock stand one pixel lower than the others. A gift during a visit in the growing phase moves it one day ahead, once a day.</p>
-<div class="sheet" id="gardendays"></div>
+<div class="blend dawn-day" aria-hidden="true"></div>
 
-<h2>The holiday season: the question</h2>
-<div class="cards"><article class="card">
-  <img src="gifs/holiday-ask.gif" alt="holiday-ask" width="576" height="128" loading="lazy">
-  <h3><code>holiday-ask</code></h3>
-  <p>The question, in place of everything idle, from 1 to 25 December until it is answered. Pip stands by a small tree with a question mark over it, looks at it, looks at you and waves. Start says yes, the wheel&#x27;s button says no. Back leaves the app as always, and the question comes again next time.</p>
-  <dl><dt>Trigger</dt><dd><code>ask</code></dd><dt>Condition</dt><dd>none</dd><dt>Length</dt><dd>3.7 s</dd></dl>
-</article>
-<article class="card">
-  <img src="gifs/holiday-yes.gif" alt="holiday-yes" width="576" height="128" loading="lazy">
-  <h3><code>holiday-yes</code></h3>
-  <p>Start pressed at the question. A Santa hat falls onto Pip, the tree sparkles, Pip hops and cheers. The answer is saved and the season begins.</p>
-  <dl><dt>Trigger</dt><dd><code>ask:start</code></dd><dt>Condition</dt><dd>none</dd><dt>Length</dt><dd>2.9 s</dd></dl>
-</article>
-<article class="card">
-  <img src="gifs/holiday-no.gif" alt="holiday-no" width="576" height="128" loading="lazy">
-  <h3><code>holiday-no</code></h3>
-  <p>The wheel&#x27;s button pressed at the question. Pip shrugs, the tree goes away, Pip smiles and waves. The answer is saved and nothing festive is shown.</p>
-  <dl><dt>Trigger</dt><dd><code>ask:ok</code></dd><dt>Condition</dt><dd>none</dd><dt>Length</dt><dd>2.6 s</dd></dl>
-</article></div>
-<h2>The holiday season: the 25th</h2>
-<p>The night scenario plays once at 00:00, then cookies and milk loop until 07:00, then the gift loop runs all day with a friend coming by four times in seven on average. The garden visits and the 17:00 party step aside on the 25th. Recorded with the date pretended to be 25 December.</p>
-<div class="cards"><article class="card">
-  <img src="gifs/santa-eve.gif" alt="santa-eve" width="576" height="128" loading="lazy">
-  <h3><code>santa-eve</code></h3>
-  <p>The 25th at 00:00. Pip, without a costume, narrows its eyes, tiptoes to the left edge, looks back with a wink and slips out of sight. Sparks. Two reindeer and a sleigh cross the display and climb away into the sky. Pip walks back in as Santa and cheers. The clock is small in the corner for this one.</p>
-  <dl><dt>Trigger</dt><dd><code>time:00:00</code></dd><dt>Condition</dt><dd>xmas</dd><dt>Length</dt><dd>9.8 s</dd></dl>
-</article>
-<article class="card">
-  <img src="gifs/santa-cookies.gif" alt="santa-cookies" width="576" height="128" loading="lazy">
-  <h3><code>santa-cookies</code></h3>
-  <p>The 25th until 07:00, in place of sleep. Santa Pip sits with a plate of cookies and a glass of milk: takes a cookie, munches, takes a sip, rests.</p>
-  <dl><dt>Trigger</dt><dd><code>idle</code></dd><dt>Condition</dt><dd>xmas, night</dd><dt>Length</dt><dd>7.3 s</dd><dt>Clock colour</dt><dd><span class="sw" style="background:#C9925A"></span><code>#C9925A</code></dd></dl>
-</article>
-<article class="card">
-  <img src="gifs/santa-morning.gif" alt="santa-morning" width="576" height="128" loading="lazy">
-  <h3><code>santa-morning</code></h3>
-  <p>The 25th at 07:00, in place of the usual wake-up. Santa Pip yawns and stretches, a sack drops in, Pip hops and cheers.</p>
-  <dl><dt>Trigger</dt><dd><code>time:07:00</code></dd><dt>Condition</dt><dd>xmas</dd><dt>Length</dt><dd>4.4 s</dd><dt>Clock colour</dt><dd><span class="sw" style="background:#FFD966"></span><code>#FFD966</code></dd></dl>
-</article>
-<article class="card">
-  <img src="gifs/santa-gifts.gif" alt="santa-gifts" width="576" height="128" loading="lazy">
-  <h3><code>santa-gifts</code></h3>
-  <p>The 25th from 07:00 to 22:00, in place of the daytime rotation. Santa Pip walks right and sets a gift down, walks back and sets one down on the left, cheers, and the gifts turn into hearts.</p>
-  <dl><dt>Trigger</dt><dd><code>idle</code></dd><dt>Condition</dt><dd>xmas, not night</dd><dt>Length</dt><dd>5.4 s</dd><dt>Chance</dt><dd>3 of 7 (43%)</dd></dl>
-</article>
-<article class="card">
-  <img src="gifs/santa-friend-green.gif" alt="santa-friend-green" width="576" height="128" loading="lazy">
-  <h3><code>santa-friend-green</code></h3>
-  <p>The 25th, mixed into the gift loop. The green friend walks in from the right. Santa Pip holds out a gift, the friend takes it on its head, hops twice, and leaves with it. Pip waves.</p>
-  <dl><dt>Trigger</dt><dd><code>idle</code></dd><dt>Condition</dt><dd>xmas, not night</dd><dt>Length</dt><dd>5.6 s</dd><dt>Chance</dt><dd>1 of 7 (14%)</dd></dl>
-</article>
-<article class="card">
-  <img src="gifs/santa-friend-pink.gif" alt="santa-friend-pink" width="576" height="128" loading="lazy">
-  <h3><code>santa-friend-pink</code></h3>
-  <p>The same from the left, with the pink friend.</p>
-  <dl><dt>Trigger</dt><dd><code>idle</code></dd><dt>Condition</dt><dd>xmas, not night</dd><dt>Length</dt><dd>5.6 s</dd><dt>Chance</dt><dd>1 of 7 (14%)</dd></dl>
-</article>
-<article class="card">
-  <img src="gifs/santa-friend-yellow.gif" alt="santa-friend-yellow" width="576" height="128" loading="lazy">
-  <h3><code>santa-friend-yellow</code></h3>
-  <p>The same from the right, with the yellow friend.</p>
-  <dl><dt>Trigger</dt><dd><code>idle</code></dd><dt>Condition</dt><dd>xmas, not night</dd><dt>Length</dt><dd>5.6 s</dd><dt>Chance</dt><dd>1 of 7 (14%)</dd></dl>
-</article>
-<article class="card">
-  <img src="gifs/santa-friend-elf.gif" alt="santa-friend-elf" width="576" height="128" loading="lazy">
-  <h3><code>santa-friend-elf</code></h3>
-  <p>The same from the left, with the elf.</p>
-  <dl><dt>Trigger</dt><dd><code>idle</code></dd><dt>Condition</dt><dd>xmas, not night</dd><dt>Length</dt><dd>5.6 s</dd><dt>Chance</dt><dd>1 of 7 (14%)</dd></dl>
-</article></div>
-<h2>The garden</h2>
-<p>Morning visits, 07:00 to 12:00, once an hour at a minute drawn at random from :05 to :55. Odd hours (07, 09, 11) Pip tends the garden, even hours (08, 10) Pip keeps it company. Each has one variant per phase of the garden. During a visit the garden covers the whole display and the clock is small, in the top-right corner.</p>
-<div class="cards"><article class="card">
-  <img src="gifs/garden-plant.gif" alt="garden-plant" width="576" height="128" loading="lazy">
-  <h3><code>garden-plant</code></h3>
-  <p>Before there is a garden, at the first morning visit, whatever the hour. Pip walks the length of the display, digging and sowing at three stops; the seeds stay in the ground behind. Then Pip waters twice on the way back and cheers. The garden starts its cycle today. Recorded with no garden.</p>
-  <dl><dt>Trigger</dt><dd><code>hourly</code></dd><dt>Condition</dt><dd>morning, garden-new, not xmas</dd><dt>Length</dt><dd>14.8 s</dd></dl>
-</article>
-<article class="card">
-  <img src="gifs/garden-tend-growing.gif" alt="garden-tend-growing" width="576" height="128" loading="lazy">
-  <h3><code>garden-tend-growing</code></h3>
-  <p>Odd hours, growing phase. Pip walks along the garden and waters at three stops, wipes its brow at the far end, and cheers as the sprouts sparkle. Recorded on day 2 of the cycle.</p>
-  <dl><dt>Trigger</dt><dd><code>hourly</code></dd><dt>Condition</dt><dd>morning, odd-hour, garden-growing, not xmas</dd><dt>Length</dt><dd>11.9 s</dd></dl>
-</article>
-<article class="card">
-  <img src="gifs/garden-tend-bloom.gif" alt="garden-tend-bloom" width="576" height="128" loading="lazy">
-  <h3><code>garden-tend-bloom</code></h3>
-  <p>Odd hours, bloom phase. Pip waters at three stops; the flowers sparkle and hearts rise along the garden. Pip hops and cheers in the middle. Recorded on day 5.</p>
-  <dl><dt>Trigger</dt><dd><code>hourly</code></dd><dt>Condition</dt><dd>morning, odd-hour, garden-bloom, not xmas</dd><dt>Length</dt><dd>11.8 s</dd></dl>
-</article>
-<article class="card">
-  <img src="gifs/garden-tend-decay.gif" alt="garden-tend-decay" width="576" height="128" loading="lazy">
-  <h3><code>garden-tend-decay</code></h3>
-  <p>Odd hours, decay phase. Twice along the garden Pip tugs a dry stalk out and throws it away, then puts a seed in for the next garden and sighs. Recorded on day 8.</p>
-  <dl><dt>Trigger</dt><dd><code>hourly</code></dd><dt>Condition</dt><dd>morning, odd-hour, garden-decay, not xmas</dd><dt>Length</dt><dd>11.0 s</dd></dl>
-</article>
-<article class="card">
-  <img src="gifs/garden-enjoy-growing.gif" alt="garden-enjoy-growing" width="576" height="128" loading="lazy">
-  <h3><code>garden-enjoy-growing</code></h3>
-  <p>Even hours, growing phase. Pip crouches in the middle and watches. Nothing happens, Pip gets drowsy, then a sprout far to the right moves: Pip jumps, runs over, measures it against an arm, hops and cheers. Recorded on day 3.</p>
-  <dl><dt>Trigger</dt><dd><code>hourly</code></dd><dt>Condition</dt><dd>morning, even-hour, garden-growing, not xmas</dd><dt>Length</dt><dd>11.1 s</dd></dl>
-</article>
-<article class="card">
-  <img src="gifs/garden-enjoy-bloom.gif" alt="garden-enjoy-bloom" width="576" height="128" loading="lazy">
-  <h3><code>garden-enjoy-bloom</code></h3>
-  <p>Even hours, bloom phase. Pip smells the flowers. A butterfly comes along the garden and lands on Pip&#x27;s head, then flies off; Pip runs after it, a second one joins, and both leave over the flowers. Pip waves. Recorded on day 6.</p>
-  <dl><dt>Trigger</dt><dd><code>hourly</code></dd><dt>Condition</dt><dd>morning, even-hour, garden-bloom, not xmas</dd><dt>Length</dt><dd>12.0 s</dd></dl>
-</article>
-<article class="card">
-  <img src="gifs/garden-enjoy-decay.gif" alt="garden-enjoy-decay" width="576" height="128" loading="lazy">
-  <h3><code>garden-enjoy-decay</code></h3>
-  <p>Even hours, decay phase. Pip walks to the middle, pats the drooping flowers, a petal falls anyway, Pip sighs and stays close with eyes closed. Recorded on day 7.</p>
-  <dl><dt>Trigger</dt><dd><code>hourly</code></dd><dt>Condition</dt><dd>morning, even-hour, garden-decay, not xmas</dd><dt>Length</dt><dd>9.4 s</dd></dl>
-</article>
-<article class="card">
-  <img src="gifs/garden-gift-grow.gif" alt="garden-gift-grow" width="576" height="128" loading="lazy">
-  <h3><code>garden-gift-grow</code></h3>
-  <p>Start pressed during a garden visit while the garden is growing. A watering can falls, Pip runs the length of the garden watering, stars rise behind, and the garden ages by one day. Once a day. Recorded on day 2: the garden is a day older when the scenario ends.</p>
-  <dl><dt>Trigger</dt><dd><code>button:start</code></dd><dt>Condition</dt><dd>gardening, garden-boost</dd><dt>Length</dt><dd>11.1 s</dd></dl>
-</article>
-<article class="card">
-  <img src="gifs/garden-gift.gif" alt="garden-gift" width="576" height="128" loading="lazy">
-  <h3><code>garden-gift</code></h3>
-  <p>Start pressed during a garden visit at any other time. A bag of seeds lands, Pip opens it and is pleased. The garden does not change. Recorded on day 5.</p>
-  <dl><dt>Trigger</dt><dd><code>button:start</code></dd><dt>Condition</dt><dd>gardening, not garden-boost</dd><dt>Length</dt><dd>3.1 s</dd></dl>
-</article></div>
-<h2>Launch</h2>
-<div class="cards"><article class="card">
-  <img src="gifs/birth.gif" alt="birth" width="576" height="128" loading="lazy">
-  <h3><code>birth</code></h3>
-  <p>The app starts. A bird flies in and crashes into the clock: a part of the first digit breaks off in three pieces, which land on the floor. The dazed bird leaves an egg and fades away. The egg wobbles, cracks and opens. Pip rises out, looks left, right and all around, hops and cheers. Then Pip sees the broken clock, picks the pieces up one by one, carries each on its head to the clock and fits it back. With the last piece in, the clock changes colour and Pip celebrates, walks home and waves.</p>
-  <dl><dt>Trigger</dt><dd><code>launch</code></dd><dt>Condition</dt><dd>not night</dd><dt>Length</dt><dd>28.0 s</dd></dl>
-</article></div>
-<h2>Idle, by day</h2>
-<p>Played whenever nothing else is, with the rest in between.</p>
-<div class="cards"><article class="card">
-  <img src="gifs/rest.gif" alt="rest" width="576" height="128" loading="lazy">
-  <h3><code>rest</code></h3>
-  <p>The pause between two idle scenarios: one slow breath and a blink. Built from the breathe and blink actions.</p>
-  <dl><dt>Trigger</dt><dd><code>rest</code></dd><dt>Condition</dt><dd>not night, not party, not xmas</dd><dt>Length</dt><dd>2.5 s</dd></dl>
-</article>
-<article class="card">
-  <img src="gifs/nibble-the-clock.gif" alt="nibble-the-clock" width="576" height="128" loading="lazy">
-  <h3><code>nibble-the-clock</code></h3>
-  <p>Pip walks to the clock, opens wide and bites it twice. The clock flashes and does not give. Pip frowns, shakes its head and walks back.</p>
-  <dl><dt>Trigger</dt><dd><code>idle</code></dd><dt>Condition</dt><dd>not night, not party, not xmas</dd><dt>Length</dt><dd>4.6 s</dd><dt>Chance</dt><dd>1 of 5 (20%)</dd></dl>
-</article>
-<article class="card">
-  <img src="gifs/dig.gif" alt="dig" width="576" height="128" loading="lazy">
-  <h3><code>dig</code></h3>
-  <p>Pip digs at the ground, a root comes up, Pip eats it and is content.</p>
-  <dl><dt>Trigger</dt><dd><code>idle</code></dd><dt>Condition</dt><dd>not night, not party, not xmas</dd><dt>Length</dt><dd>4.5 s</dd><dt>Chance</dt><dd>1 of 5 (20%)</dd></dl>
-</article>
-<article class="card">
-  <img src="gifs/little-clock.gif" alt="little-clock" width="576" height="128" loading="lazy">
-  <h3><code>little-clock</code></h3>
-  <p>A small clock appears. Pip pushes it across the stage, hops beside it, winks, and it sparkles away.</p>
-  <dl><dt>Trigger</dt><dd><code>idle</code></dd><dt>Condition</dt><dd>not night, not party, not xmas</dd><dt>Length</dt><dd>5.3 s</dd><dt>Chance</dt><dd>1 of 5 (20%)</dd></dl>
-</article>
-<article class="card">
-  <img src="gifs/juggle.gif" alt="juggle" width="576" height="128" loading="lazy">
-  <h3><code>juggle</code></h3>
-  <p>Pip juggles three stars and drops them.</p>
-  <dl><dt>Trigger</dt><dd><code>idle</code></dd><dt>Condition</dt><dd>not night, not party, not xmas</dd><dt>Length</dt><dd>3.0 s</dd><dt>Chance</dt><dd>1 of 5 (20%)</dd></dl>
-</article>
-<article class="card">
-  <img src="gifs/peekaboo.gif" alt="peekaboo" width="576" height="128" loading="lazy">
-  <h3><code>peekaboo</code></h3>
-  <p>Pip ducks below the stage, peeks out, ducks again and jumps up.</p>
-  <dl><dt>Trigger</dt><dd><code>idle</code></dd><dt>Condition</dt><dd>not night, not party, not xmas</dd><dt>Length</dt><dd>4.1 s</dd><dt>Chance</dt><dd>1 of 5 (20%)</dd></dl>
-</article></div>
-<h2>Time</h2>
-<p>Started by the BUSY Bar&#x27;s clock.</p>
-<div class="cards"><article class="card">
-  <img src="gifs/hour-cheer.gif" alt="hour-cheer" width="576" height="128" loading="lazy">
-  <h3><code>hour-cheer</code></h3>
-  <p>The minute becomes :00. Three hops with both arms up and stars. The clock turns Pip&#x27;s blue.</p>
-  <dl><dt>Trigger</dt><dd><code>hour</code></dd><dt>Condition</dt><dd>not night, not party</dd><dt>Length</dt><dd>3.2 s</dd><dt>Clock colour</dt><dd><span class="sw" style="background:#8CCBF2"></span><code>#8CCBF2</code></dd></dl>
-</article>
-<article class="card">
-  <img src="gifs/party-time.gif" alt="party-time" width="576" height="128" loading="lazy">
-  <h3><code>party-time</code></h3>
-  <p>A speaker drops in. Pip paces while the friends it invited arrive: a green one walks in, a pink one lands on the speaker, a yellow one floats in, and eyes appear in the dark. Then everybody dances while the clock changes colour on the beat.</p>
-  <dl><dt>Trigger</dt><dd><code>time:17:00</code></dd><dt>Condition</dt><dd>not xmas</dd><dt>Length</dt><dd>16.0 s</dd></dl>
-</article>
-<article class="card">
-  <img src="gifs/asleep.gif" alt="asleep" width="576" height="128" loading="lazy">
-  <h3><code>asleep</code></h3>
-  <p>Replaces every daytime idle scenario. Eyes closed, slow breathing, the mouth opens on the out-breath, z&#x27;s rise. The clock dims.</p>
-  <dl><dt>Trigger</dt><dd><code>idle</code></dd><dt>Condition</dt><dd>night, not camping, not xmas</dd><dt>Length</dt><dd>5.1 s</dd><dt>Clock colour</dt><dd><span class="sw" style="background:#5F7FB0"></span><code>#5F7FB0</code></dd></dl>
-</article>
-<article class="card">
-  <img src="gifs/campfire.gif" alt="campfire" width="576" height="128" loading="lazy">
-  <h3><code>campfire</code></h3>
-  <p>Friday and Saturday nights. Pip sits by a fire with a tent, the moon and stars, eyes half closed, and dozes off.</p>
-  <dl><dt>Trigger</dt><dd><code>idle</code></dd><dt>Condition</dt><dd>night, camping, not xmas</dd><dt>Length</dt><dd>4.5 s</dd><dt>Clock colour</dt><dd><span class="sw" style="background:#C9925A"></span><code>#C9925A</code></dd></dl>
-</article>
-<article class="card">
-  <img src="gifs/good-morning.gif" alt="good-morning" width="576" height="128" loading="lazy">
-  <h3><code>good-morning</code></h3>
-  <p>Wakes with half-closed eyes, yawns with both arms stretched, waves. The clock turns yellow. Replaces the hour cheer at 07:00.</p>
-  <dl><dt>Trigger</dt><dd><code>time:07:00</code></dd><dt>Condition</dt><dd>not xmas</dd><dt>Length</dt><dd>6.1 s</dd><dt>Clock colour</dt><dd><span class="sw" style="background:#FFD966"></span><code>#FFD966</code></dd></dl>
-</article></div>
-<h2>Start button: a gift from the sky</h2>
-<p>By day one of three gifts is drawn by weight. At night one of four reactions is drawn.</p>
-<div class="cards"><article class="card">
-  <img src="gifs/gift.gif" alt="gift" width="576" height="128" loading="lazy">
-  <h3><code>gift</code></h3>
-  <p>A gift box falls. Pip reaches up, catches it on the head, hops with it, and it turns into a heart.</p>
-  <dl><dt>Trigger</dt><dd><code>button:start</code></dd><dt>Condition</dt><dd>not night, not gardening</dd><dt>Length</dt><dd>3.6 s</dd><dt>Chance</dt><dd>2 of 5 (40%)</dd></dl>
-</article>
-<article class="card">
-  <img src="gifs/gift-apple.gif" alt="gift-apple" width="576" height="128" loading="lazy">
-  <h3><code>gift-apple</code></h3>
-  <p>An apple lands on the floor. Pip walks over, opens wide, eats it and is content.</p>
-  <dl><dt>Trigger</dt><dd><code>button:start</code></dd><dt>Condition</dt><dd>not night, not gardening</dd><dt>Length</dt><dd>4.1 s</dd><dt>Chance</dt><dd>2 of 5 (40%)</dd></dl>
-</article>
-<article class="card">
-  <img src="gifs/gift-stars.gif" alt="gift-stars" width="576" height="128" loading="lazy">
-  <h3><code>gift-stars</code></h3>
-  <p>A shower of stars. Pip watches with an open mouth, then cheers with both arms.</p>
-  <dl><dt>Trigger</dt><dd><code>button:start</code></dd><dt>Condition</dt><dd>not night, not gardening</dd><dt>Length</dt><dd>2.5 s</dd><dt>Chance</dt><dd>1 of 5 (20%)</dd></dl>
-</article>
-<article class="card">
-  <img src="gifs/gift-asleep-snore.gif" alt="gift-asleep-snore" width="576" height="128" loading="lazy">
-  <h3><code>gift-asleep-snore</code></h3>
-  <p>The gift lands on sleeping Pip and rolls off. Pip frowns in its sleep and keeps sleeping.</p>
-  <dl><dt>Trigger</dt><dd><code>button:start</code></dd><dt>Condition</dt><dd>night</dd><dt>Length</dt><dd>2.8 s</dd><dt>Chance</dt><dd>3 of 8 (38%)</dd><dt>Clock colour</dt><dd><span class="sw" style="background:#5F7FB0"></span><code>#5F7FB0</code></dd></dl>
-</article>
-<article class="card">
-  <img src="gifs/gift-asleep-peek.gif" alt="gift-asleep-peek" width="576" height="128" loading="lazy">
-  <h3><code>gift-asleep-peek</code></h3>
-  <p>The gift rolls off. One eye opens, looks at it, and closes again.</p>
-  <dl><dt>Trigger</dt><dd><code>button:start</code></dd><dt>Condition</dt><dd>night</dd><dt>Length</dt><dd>3.1 s</dd><dt>Chance</dt><dd>2 of 8 (25%)</dd><dt>Clock colour</dt><dd><span class="sw" style="background:#5F7FB0"></span><code>#5F7FB0</code></dd></dl>
-</article>
-<article class="card">
-  <img src="gifs/gift-asleep-look.gif" alt="gift-asleep-look" width="576" height="128" loading="lazy">
-  <h3><code>gift-asleep-look</code></h3>
-  <p>The gift rolls off. Both eyes half open, Pip looks at it, frowns, yawns and goes back to sleep.</p>
-  <dl><dt>Trigger</dt><dd><code>button:start</code></dd><dt>Condition</dt><dd>night</dd><dt>Length</dt><dd>3.3 s</dd><dt>Chance</dt><dd>2 of 8 (25%)</dd><dt>Clock colour</dt><dd><span class="sw" style="background:#5F7FB0"></span><code>#5F7FB0</code></dd></dl>
-</article>
-<article class="card">
-  <img src="gifs/gift-asleep-take.gif" alt="gift-asleep-take" width="576" height="128" loading="lazy">
-  <h3><code>gift-asleep-take</code></h3>
-  <p>Pip wakes, takes the gift, celebrates with a heart, yawns and goes back to sleep.</p>
-  <dl><dt>Trigger</dt><dd><code>button:start</code></dd><dt>Condition</dt><dd>night</dd><dt>Length</dt><dd>3.6 s</dd><dt>Chance</dt><dd>1 of 8 (12%)</dd><dt>Clock colour</dt><dd><span class="sw" style="background:#5F7FB0"></span><code>#5F7FB0</code></dd></dl>
-</article></div>
-<h2>Wheel button</h2>
-<div class="cards"><article class="card">
-  <img src="gifs/say-hi.gif" alt="say-hi" width="576" height="128" loading="lazy">
-  <h3><code>say-hi</code></h3>
-  <p>The wheel&#x27;s button. Pip waves back and winks.</p>
-  <dl><dt>Trigger</dt><dd><code>button:ok</code></dd><dt>Condition</dt><dd>not night</dd><dt>Length</dt><dd>2.5 s</dd></dl>
-</article></div>
-<h2>With the companion</h2>
-<p>These need the optional companion program. Without it they never play.</p>
-<div class="cards"><article class="card">
-  <img src="gifs/disco.gif" alt="disco" width="576" height="128" loading="lazy">
-  <h3><code>disco</code></h3>
-  <p>Companion only. While the companion&#x27;s party flag is set, the dancing repeats instead of the daytime idle scenarios.</p>
-  <dl><dt>Trigger</dt><dd><code>idle</code></dd><dt>Condition</dt><dd>party, not night</dd><dt>Length</dt><dd>4.2 s</dd></dl>
-</article>
-<article class="card">
-  <img src="gifs/welcome-back.gif" alt="welcome-back" width="576" height="128" loading="lazy">
-  <h3><code>welcome-back</code></h3>
-  <p>Companion only. Played when the owner returns to the computer: a jump, both arms waving, a heart.</p>
-  <dl><dt>Trigger</dt><dd><code>cue</code></dd><dt>Condition</dt><dd>not night</dd><dt>Length</dt><dd>2.9 s</dd><dt>Chance</dt><dd>1 of 2 (50%)</dd></dl>
-</article>
-<article class="card">
-  <img src="gifs/focus-done.gif" alt="focus-done" width="576" height="128" loading="lazy">
-  <h3><code>focus-done</code></h3>
-  <p>Companion only. Played when the app is next opened after a BUSY session ended: a cheer with stars.</p>
-  <dl><dt>Trigger</dt><dd><code>cue</code></dd><dt>Condition</dt><dd>not night</dd><dt>Length</dt><dd>2.3 s</dd><dt>Chance</dt><dd>1 of 2 (50%)</dd><dt>Clock colour</dt><dd><span class="sw" style="background:#7CE38B"></span><code>#7CE38B</code></dd></dl>
-</article></div>
+<section class="band day">
+  <div class="column">
+    <h2>A day with Pip</h2>
+    <p class="lead text">Pip follows the clock he lives beside. You do not have to do anything. Glance over now and then, and something is going on.</p>
 
+    <div class="moment">
+      <div class="when"><canvas data-led="07:00" aria-hidden="true"></canvas><span>Seven in the morning</span></div>
+      <h3>Good morning</h3>
+      <div class="bar"><img src="gifs/good-morning.gif" alt="Pip wakes up, yawns, stretches both arms and waves while the clock turns yellow" width="576" height="128" loading="lazy"></div>
+      <p class="text">Pip wakes with his eyes half open, yawns as wide as he is, stretches, and waves. The clock turns sunrise yellow for him.</p>
+    </div>
 
-<h2 id="faces-h">Faces</h2>
-<p>A frame picks Pip's eyes and mouth separately, so every pair below is available: 5 eyes by 6 mouths. Drawn here from the pixel rows in <code>src/sprites.ts</code>.</p>
-<div id="faces"></div>
-<h3>Eye directions (for eyes with pupils)</h3>
-<div class="sheet" id="looks"></div>
-<h3>Arms: <code>arm</code> is the right one (next to the clock), <code>armLeft</code> the left</h3>
-<div class="sheet" id="arms"></div>
-<h3>Props</h3>
-<div class="sheet" id="props"></div>
-<h3>Palette</h3>
-<table id="palette"><tr><th>Character</th><th>Colour</th><th>Used for</th></tr></table>
+    <div class="moment">
+      <div class="when"><span>Every morning, some time in each hour</span></div>
+      <h3>The garden</h3>
+      <div class="bar"><img src="gifs/garden-enjoy-bloom.gif" alt="A row of flowers fills the whole display. Pip smells them, a butterfly lands on his head, and he chases it along the garden" width="576" height="128" loading="lazy"></div>
+      <p class="text">Pip keeps a garden, and it is real in the one way that matters: it takes time. Three days to grow, three days in full bloom, three days to fade, and then he plants it again. Some hours he waters it. Other hours he just sits with it.</p>
+      <div class="pair">
+        <div><div class="bar"><img src="gifs/garden-tend-growing.gif" alt="Pip waters a row of small green sprouts" width="576" height="128" loading="lazy"></div><p>Day two: sprouts, and a lot of watering.</p></div>
+        <div><div class="bar"><img src="gifs/garden-enjoy-decay.gif" alt="Pip pats drooping flowers and sits close to them" width="576" height="128" loading="lazy"></div><p>Day seven: he stays close anyway.</p></div>
+      </div>
+    </div>
 
-<h2 id="companion">Companion</h2>
-<p>An optional program on the owner's computer: <code>node companion/server.mjs</code>. The app's "Companion address" setting points at it. Every 15 seconds the app asks it one question and gets back the flags that apply and, at most, the id of one scenario to play. It never sends a scenario: all 43 are inside the app. With no companion, or when it stops answering, Pip behaves as described above and asks less and less often.</p>
-<table>
-  <tr><th>The companion knows</th><th>How</th><th>Effect on Pip</th></tr>
-  <tr><td>The owner came back</td><td>Idle time resets</td><td>Plays <code>welcome-back</code></td></tr>
-  <tr><td>A BUSY session ended</td><td>Reads the bar's own HTTP API. The app is closed during a session</td><td>Plays <code>focus-done</code> at the app's next ask</td></tr>
-  <tr><td>A party is on</td><td>Fridays 17:00 to 17:05, or on request: <code>curl localhost:8642/party?minutes=5</code></td><td>Flag <code>party</code>: <code>disco</code> replaces the daytime idle scenarios</td></tr>
-  <tr><td>Camping on request</td><td><code>curl localhost:8642/camping?mode=on</code></td><td>Flag <code>camping</code> on any night: <code>campfire</code> replaces <code>asleep</code>. Without the companion the app camps on Friday and Saturday nights</td></tr>
-  <tr><td>Anything, by hand</td><td><code>curl localhost:8642/play?id=yay</code></td><td>Plays that scenario</td></tr>
-</table>
+    <div class="moment">
+      <div class="when"><canvas data-led=":00" aria-hidden="true"></canvas><span>Every hour, on the hour</span></div>
+      <h3>A small cheer</h3>
+      <div class="bar"><img src="gifs/hour-cheer.gif" alt="Pip jumps three times with both arms up and stars around him, and the clock turns blue" width="576" height="128" loading="lazy"></div>
+      <p class="text">Another hour done. Pip thinks that deserves three jumps and some stars, and the clock turns his shade of blue to agree.</p>
+    </div>
 
-<h2 id="replay">Replay on the emulator</h2>
-<p>The app's "Preview scenario" setting loops one scenario alone. An empty value returns to normal behaviour.</p>
-<pre><code>busy-emulator settings set preview=party-time --restart
-busy-emulator settings set preview= --restart</code></pre>
-<p>Triggers can also be fired directly:</p>
-<pre><code>busy-emulator press start           # a gift
-busy-emulator press ok              # say-hi
-busy-emulator time set 16:59:55     # party-time five seconds later
-busy-emulator time set 14:59:55     # hour-cheer five seconds later
-busy-emulator time set 22:00:00     # asleep
-busy-emulator time set 06:59:55     # good-morning five seconds later
-busy-emulator time reset</code></pre>
-<p>With the companion:</p>
-<pre><code>node companion/server.mjs
-busy-emulator allow-local 8642
-busy-emulator settings set companion=127.0.0.1:8642 --restart
-curl "localhost:8642/party?minutes=2"
-curl "localhost:8642/play?id=welcome-back"</code></pre>
+    <div class="moment">
+      <div class="when"><span>In between</span></div>
+      <h3>Keeping busy</h3>
+      <p class="text">Left to himself, Pip finds things to do. Not all of them work.</p>
+      <div class="pair">
+        <div><div class="bar"><img src="gifs/juggle.gif" alt="Pip juggles three stars and drops them" width="576" height="128" loading="lazy"></div><p>Juggling. Nearly.</p></div>
+        <div><div class="bar"><img src="gifs/nibble-the-clock.gif" alt="Pip walks to the clock and tries to take a bite of it" width="576" height="128" loading="lazy"></div><p>Finding out whether the clock is food. It is not.</p></div>
+        <div><div class="bar"><img src="gifs/little-clock.gif" alt="Pip pushes a tiny clock across the floor" width="576" height="128" loading="lazy"></div><p>Taking a clock of his own for a walk.</p></div>
+        <div><div class="bar"><img src="gifs/peekaboo.gif" alt="Pip ducks out of sight and pops back up" width="576" height="128" loading="lazy"></div><p>Checking whether you are still there.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
 
-<h2 id="left-out">Not verified</h2>
-<p>Everything here was recorded on BUSY Bar Emulator. Nothing has run on a physical BUSY Bar yet. Frame timing there is expected to be slower for the shortest frames and for frames that draw over the clock, since each frame change is one request to the bar's own server. Whether a bar reaches the companion over Wi-Fi is untested; on the emulator it does.</p>
-</main>
+<div class="blend day-dusk" aria-hidden="true"></div>
+
+<section class="band dusk">
+  <div class="column">
+    <div class="moment" style="margin-top: 0;">
+      <div class="when"><canvas data-led="17:00" aria-hidden="true"></canvas><span>Five o'clock</span></div>
+      <h2>The party</h2>
+      <div class="bar"><img src="gifs/party-time.gif" alt="A speaker drops in, three small friends arrive one by one, and everybody dances while the clock changes colour" width="576" height="128" loading="lazy"></div>
+      <p class="text">At five a speaker drops out of the sky. Pip paces, a little nervous, until the friends he invited turn up: one walks in, one lands on the speaker, one floats down. Then everybody dances and the clock keeps the beat in colours.</p>
+      <p class="text quiet">It is a silent party. Pip never makes a sound, so he will not interrupt a call or wake anyone.</p>
+    </div>
+  </div>
+</section>
+
+<div class="blend dusk-night" aria-hidden="true"></div>
+
+<section class="band night">
+  <div class="column">
+    <div class="when"><canvas data-led="22:00" aria-hidden="true"></canvas><span>Ten at night</span></div>
+    <h2>Your late-night companion</h2>
+    <div class="bar"><img src="gifs/asleep.gif" alt="Pip sleeps beside a dimmed clock, breathing slowly, with small z's rising" width="576" height="128" loading="lazy"></div>
+    <div class="text">
+      <p>At ten Pip goes to sleep and the clock dims to a soft blue, easy on tired eyes. If you are still up, you are not quite alone: there is someone breathing slowly next to the time, and the time is quietly suggesting bed.</p>
+      <p>On Friday and Saturday nights he camps out instead, by a small fire, under a moon.</p>
+    </div>
+    <div class="pair">
+      <div><div class="bar"><img src="gifs/campfire.gif" alt="Pip sits by a campfire with a tent and a moon, eyes half closed" width="576" height="128" loading="lazy"></div><p>Weekend nights by the fire.</p></div>
+      <div><div class="bar"><img src="gifs/gift-asleep-peek.gif" alt="A gift lands on sleeping Pip. One eye opens, looks at it, and closes again" width="576" height="128" loading="lazy"></div><p>Send a gift at night and one eye might open.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band night" style="padding-top: 24px;">
+  <div class="column">
+    <h2>Say hello</h2>
+    <p class="lead text">Three buttons, and you never have to press any of them.</p>
+    <div class="bar small"><img src="gifs/gift.gif" alt="A gift box falls from above, Pip catches it on his head and it turns into a heart" width="576" height="128" loading="lazy"></div>
+    <ul class="keys">
+      <li><strong>Start: send a gift</strong><span>A box, an apple or a shower of stars falls from the sky. During a garden visit it is a watering can, and a growing garden grows a day faster.</span></li>
+      <li><strong>The wheel: say hi</strong><span>Press it and Pip waves back, with a wink.</span></li>
+      <li><strong>Back: let him be</strong><span>Leaves the app. Pip does not mind.</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band night" style="padding-top: 24px;">
+  <div class="column">
+    <div class="when"><span>From the first of December, if you say yes</span></div>
+    <h2>December</h2>
+    <div class="bar"><img src="gifs/holiday-yes.gif" alt="A Santa hat drops onto Pip next to a small tree, and he cheers" width="576" height="128" loading="lazy"></div>
+    <div class="text">
+      <p>In December Pip asks, once, whether you would like the holidays. Say yes and he dresses a little differently every day: a hat, antlers, a scarf, a red nose, with a tree or a snowman or a string of lights for company.</p>
+      <p>On the night of the 25th he tiptoes away with a grin. Reindeer pass. He comes back as Santa, has cookies and milk until morning, and spends the day handing gifts to friends.</p>
+    </div>
+    <div class="pair">
+      <div><div class="bar"><img src="gifs/santa-eve.gif" alt="Pip sneaks off, reindeer and a sleigh fly past, and Pip returns dressed as Santa" width="576" height="128" loading="lazy"></div><p>Midnight on the 25th.</p></div>
+      <div><div class="bar"><img src="gifs/santa-friend-elf.gif" alt="Santa Pip hands a gift to a small elf, who hops with it" width="576" height="128" loading="lazy"></div><p>A gift for everyone who comes by.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band night" style="padding-top: 24px;">
+  <div class="column">
+    <h2>Pip's promise</h2>
+    <p class="promise text">Pip is kind. He is never used for anything violent, cruel, hateful or unsuitable for a child to watch. Not by us, and not by anyone who builds on him.</p>
+    <p class="text">That is written down, and it is a condition of using Pip anywhere. Anyone can add a new little story for Pip, as long as it is one a parent would be happy to see.</p>
+    <div class="buttons">
+      <a class="button" href="manual.html">See everything Pip does</a>
+      <a class="button plain" href="ethics.html">Read Pip's code of ethics</a>
+      <a class="button plain" href="contributing.html">Write a story for Pip</a>
+    </div>
+    <p class="text quiet" style="margin-top: 40px;">Pip is an app for the BUSY Bar, a small display that sits on a desk. He is free, he works without the internet, and he is on his way to the BUSY Bar app catalog.</p>
+  </div>
+</section>
+
+<footer>
+  <div class="column">
+    <span>Pip, by Luis Naia.</span>
+    <a href="manual.html">Manual</a>
+    <a href="character-licence.html">How Pip may be used</a>
+    <a href="https://github.com/lnaia/busy-bar-pip">Source</a>
+  </div>
+</footer>
+
 <script>
-const D = {"PALETTE": {"B": "#8CCBF2", "W": "#FFFFFF", "P": "#111111", "D": "#2E5F8A", "R": "#E5484D", "Y": "#FFD966", "H": "#FF5A8A", "Z": "#6FA8DC", "G": "#D99A1E", "O": "#FF7A3D", "E": "#222222", "S": "#F3EAD8", "T": "#C9B48A", "C": "#5A4A30", "N": "#7CE38B", "K": "#000000"}, "EYES": {"open": ["BBWWBWWBB", "BBWWBWWBB"], "closed": ["BBBBBBBBB", "BBPPBPPBB"], "happy": ["BBPPBPPBB", "BBBBBBBBB"], "sleepy": ["BBBBBBBBB", "BBWWBWWBB"], "wink": ["BBWWBBBBB", "BBWWBPPBB"]}, "PUPILS": {"open": {"left": true, "right": true}, "sleepy": {"left": true, "right": true, "low": true}, "wink": {"left": true, "right": false}}, "MOUTHS": {"smile": ["BBDBBBDBB", "BBBDDDBBB"], "flat": ["BBBBBBBBB", "BBBDDDBBB"], "o": ["BBBBDBBBB", "BBBBDBBBB"], "open": ["BBBDDDBBB", "BBBDDDBBB"], "frown": ["BBBDDDBBB", "BBDBBBDBB"], "yawn": ["BBDDDDDBB", "BBDDDDDBB"]}, "LOOK": {"forward": [[1, 1], [0, 1]], "left": [[0, 1], [0, 1]], "right": [[1, 1], [1, 1]], "up": [[1, 0], [0, 0]], "upleft": [[0, 0], [0, 0]], "upright": [[1, 0], [1, 0]]}, "ARMS": {"down": [[9, 4], [10, 5]], "up1": [[9, 3], [10, 2], [10, 1]], "up2": [[9, 3], [10, 3], [11, 2]]}, "PROPS": {"gift": [".Y.Y.", "RRYRR", "RRYRR", "RRYRR"], "heart": [".H.H.", "HHHHH", ".HHH.", "..H.."], "star": [".Y.", "YYY", ".Y."], "spark": ["Y"], "z": ["ZZZ", ".Z.", "ZZZ"], "zz": ["ZZZZ", "..Z.", ".Z..", "ZZZZ"], "apple": [".G.", "RRR", "RRR"], "root": ["..G", ".GG", "GG."], "dirt": ["T.T", ".T."], "mini-clock": [".WWW.", "WWPWW", "WWPPW", "WWWWW", ".WWW."], "speaker": ["DDDDD", "DZZZD", "DZDZD", "DZZZD", "DDDDD", "DDZDD", "DDDDD"], "note": [".YY", ".Y.", "YY."], "note-pink": [".HH", ".H.", "HH."], "guest": ["WW.WW", "PW.WP"], "friend-pink": [".HHH.", "HPHPH", "HHHHH", "H.H.H"], "friend-green": [".NNN.", "NPNPN", "NNNNN", "N.N.N"], "friend-yellow": [".YYY.", "YPYPY", "YYYYY", "Y.Y.Y"], "tent": ["....G....", "...GGG...", "..GGKGG..", ".GGKKKGG.", "GGGKKKGGG"], "fire-a": [".O.", "OYO", "OYO", "GGG"], "fire-b": ["O..", ".OO", "OYO", "GGG"], "moon": [".SS", "SS.", "SS.", ".SS"], "bird-up": ["..G....", "...GYY.", "YYYYYEO", ".YYYYY.", "......."], "bird-down": [".......", "....YY.", "YYYYYEO", ".YYGYY.", "...G..."], "bird-dive": [".......", ".......", "YYYYYEO", ".YYYYY.", "......."], "bird-dazed": [".......", ".......", "....YYE", "YYYYYYO", ".YYYYY."], "bird-tumble": [".YYYYY.", "YYYYYYO", "....YYE", ".......", "......."], "egg": ["..S..", ".SSS.", "SSTSS", "SSSSS", "STSSS", ".SSS."], "egg-crack1": ["..S..", ".SSS.", "SSCSS", "SCSCS", "STSSS", ".SSS."], "egg-crack2": ["..S..", ".SCS.", "SCCSS", "CSCSC", "STSSS", ".SSS."], "shell-top": ["..S..", ".SCS.", "SCCSS"], "shell-bottom": ["CSCSC", "STSSS", ".SSS."], "garden-0": ["......", "......", "......", "......", "......", "TCTTCT"], "garden-1": ["......", "......", "......", "......", ".N..N.", ".N..N."], "garden-2": ["......", "......", "....H.", ".Y..N.", "NN..NN", ".N..N."], "garden-3": ["....Y.", ".H.YRY", "HYH.Y.", ".H..N.", ".NN.N.", ".N.NN."], "garden-4": [".H..Y.", "HYHYRY", ".H..Y.", ".N..N.", ".NN.N.", ".N.NN."], "garden-5": [".H..Y.", "HYHYRY", ".H..Y.", ".N.RN.", ".NN.N.", ".N.NN."], "garden-6": ["......", "....Y.", ".H.YRY", "HYH.N.", ".N..N.", ".N.HN."], "garden-7": ["......", "......", "......", ".G..G.", "GT..TG", ".T..T."], "garden-8": ["......", "......", "......", "......", ".T....", ".T..T."], "stem-1": ["N"], "stem-2": ["N.", "N."], "stem-3": ["N.", "NN", "N."], "stem-4": ["N.", "N.", "NN", "N."], "stem-5": ["N.", "N.", "N.", "NN", "N."], "dry-1": ["T"], "dry-2": ["T", "T"], "dry-3": ["T", "T", "T"], "dry-4": ["T", "T", "T", "T"], "dry-5": ["T", "T", "T", "T", "T"], "head-pink": [".H.", "HYH", ".H."], "head-yellow": [".Y.", "YRY", ".Y."], "head-red": [".R.", "RYR", ".R."], "bud-red": ["R"], "husk": ["G"], "can": ["..ZZZ", ".ZZZZ", "Z.ZZZ"], "drop": ["Z"], "seed": ["C"], "bag": ["TTT", "TCT", "TTT"], "stalk": ["G", "T", "T"], "petal": ["H"], "fly-a": ["H.H", ".Y."], "fly-b": [".Y.", "H.H"], "tree": ["..Y..", "..N..", ".NNN.", ".NRN.", "NNNNN", "NYNNN", "..G.."], "snowman": [".SS.", ".SO.", "SSSS", "SSSS", "SSSS", ".SS."], "lights": ["R.Y.N.H.Z.R.Y.N.H.Z.R.Y."], "snow": ["...S.........S.......S..", "........................", ".S.......S.......S......", "........................", ".....S........S.......S."], "wreath": [".NNN.", "NR.NN", "N...N", "NN.RN", ".NNN."], "elf": ["..Y..", ".RRR.", ".NNN.", "NPNPN", "NNNNN", "N.N.N"], "stocking": ["SS.", "RR.", "RRR", "RRR"], "ask": ["YY.", "..Y", ".Y.", "...", ".Y."], "hat": [".....RS..", "...RRRR..", "..SSSSS.."], "reindeer-a": [".....G.G", "......GG", "TTTTTTTR", "TTTTTT..", "T.T.T.T."], "reindeer-b": [".....G.G", "......GG", "TTTTTTTR", "TTTTTT..", ".T.T.T.."], "sleigh": ["R....R", "RRRRRR", ".RRRR.", "Y....Y", ".YYYY."], "cookies": [".G.G.", "SSSSS"], "milk": ["SS", "SS", "SS", "SS"], "sack": [".GG..", "RRRRR", "RRRRR", "RRRRR", ".RRR."], "chunk": ["WW", "WW"], "damage-3": ["KKKK...", "KKKKKK.", "KKKKKKK", "KKKKKK.", "KKKK...", "K.K...."], "damage-2": [".......", "KKKK...", "KKKKK..", "KKKK...", "KK....."], "damage-1": [".......", "KK.....", "KKK....", "K......"]}, "WEAR": {"santa-hat": {"dx": 0, "dy": -3, "rows": [".....RS..", "...RRRR..", "..SSSSS.."]}, "elf-hat": {"dx": 0, "dy": -3, "rows": [".....NY..", "...NNNN..", "..RRRRR.."]}, "antlers": {"dx": 0, "dy": -3, "rows": ["G.G...G.G", ".GG...GG.", "..G...G.."]}, "red-nose": {"dx": 4, "dy": 3, "rows": ["R"]}, "scarf": {"dx": 0, "dy": 6, "rows": [".RSRSRSR.", ".......R."]}, "bell-collar": {"dx": 0, "dy": 6, "rows": [".NNNYNNN."]}, "earmuffs": {"dx": 0, "dy": -1, "rows": ["..RRRRR..", ".........", ".........", "R.......R", "R.......R"]}, "star-top": {"dx": 0, "dy": -3, "rows": ["....Y....", "...YYY...", "....Y...."]}, "santa": {"dx": 0, "dy": -3, "rows": [".....RS..", "...RRRR..", "..SSSSS..", ".........", ".........", ".........", ".........", "SS.....SS", "SSS...SSS", ".RRRSRRR.", ".RR...RR."]}}, "WEARS": ["santa-hat", "antlers", "scarf", "elf-hat", "red-nose", "earmuffs", "bell-collar", "star-top"], "DECOR": [["tree", 18, 9], ["lights", 0, 0], ["snowman", 19, 10], ["wreath", 18, 1], ["gift", 18, 12], ["snow", 0, 1], ["elf", 18, 10], ["stocking", 20, 2]], "HEAD": ["..BBBBB..", ".BBBBBBB."], "FEET": [".BBBBBBB.", ".BB...BB."]};
-const USES = {"B": "Pip's body", "W": "eye whites", "P": "pupils and closed eyes", "D": "mouth", "R": "gift box, apple", "Y": "ribbon, stars, the bird's body", "H": "heart", "Z": "sleep \"z\", speaker cone", "G": "the bird's wing, roots, the tent, firewood", "O": "the bird's beak, flames", "E": "the bird's eye", "S": "eggshell, the moon", "T": "eggshell speck, dirt", "C": "eggshell crack", "N": "a green friend, stems and leaves", "K": "black: covers what is behind it, such as the clock"};
-const S = 8;
-
-function canvas(w, h, paint) {
-  const c = document.createElement("canvas");
-  c.width = w * S; c.height = h * S;
-  const ctx = c.getContext("2d");
-  paint((x, y, ch) => { if (ch === "." || !D.PALETTE[ch]) return; ctx.fillStyle = D.PALETTE[ch]; ctx.fillRect(x * S, y * S, S - 1, S - 1); });
-  return c;
+// Pip's faces and the small LED clocks, drawn from the same pixels the app uses.
+const C = { B: "#8CCBF2", W: "#FFFFFF", P: "#111111", D: "#2E5F8A" };
+const HEAD = ["..BBBBB..", ".BBBBBBB."], FEET = [".BBBBBBB.", ".BB...BB."];
+const EYES = { open: ["BBWPBPWBB", "BBWWBWWBB"], closed: ["BBBBBBBBB", "BBPPBPPBB"], happy: ["BBPPBPPBB", "BBBBBBBBB"], sleepy: ["BBBBBBBBB", "BBWPBPWBB"], wink: ["BBWWBBBBB", "BBWPBPPBB"] };
+const MOUTHS = { smile: ["BBDBBBDBB", "BBBDDDBBB"], flat: ["BBBBBBBBB", "BBBDDDBBB"], o: ["BBBBDBBBB", "BBBBDBBBB"] };
+for (const c of document.querySelectorAll("canvas[data-face]")) {
+  const [eyes, mouth] = c.dataset.face.split(","), s = 10, ctx = c.getContext("2d");
+  c.width = 11 * s; c.height = 10 * s;
+  const rows = [...HEAD, ...EYES[eyes], ...MOUTHS[mouth], ...FEET];
+  rows.forEach((r, y) => [...r].forEach((ch, x) => { if (ch !== ".") { ctx.fillStyle = C[ch]; ctx.fillRect((x + 1) * s, (y + 1) * s, s, s); } }));
+  ctx.fillStyle = C.B; ctx.fillRect(0, 5 * s, s, s); ctx.fillRect(10 * s, 5 * s, s, s);
 }
-function cell(parent, w, h, label, paint) {
-  const div = document.createElement("div");
-  div.className = "cell";
-  const span = document.createElement("span");
-  span.textContent = label;
-  div.append(canvas(w, h, paint), span);
-  parent.append(div);
-}
-const rows = (px, sprite, ox, oy) => sprite.forEach((r, y) => [...r].forEach((ch, x) => px(ox + x, oy + y, ch)));
-
-// Pip on a 15x10 cell: 3 columns each side for the arms, 2 rows above for a raised arm. The same steps as engine.ts.
-function pip(px, f) {
-  const ox = 3, oy = 2, eyes = f.eyes || "open", mouth = f.mouth || "smile";
-  rows(px, D.HEAD, ox, oy);
-  rows(px, D.EYES[eyes], ox, oy + 2);
-  rows(px, D.MOUTHS[mouth], ox, oy + 4);
-  rows(px, D.FEET, ox, oy + 6);
-  const p = D.PUPILS[eyes];
-  if (p) {
-    const l = D.LOOK[f.look || "forward"];
-    if (p.left) px(ox + 2 + l[0][0], oy + 2 + (p.low ? 1 : l[0][1]), "P");
-    if (p.right) px(ox + 5 + l[1][0], oy + 2 + (p.low ? 1 : l[1][1]), "P");
+const DIGITS = { "0": ["111", "101", "101", "101", "111"], "1": ["010", "110", "010", "010", "111"], "2": ["111", "001", "111", "100", "111"], "7": ["111", "001", "010", "010", "010"], ":": ["0", "1", "0", "1", "0"] };
+for (const c of document.querySelectorAll("canvas[data-led]")) {
+  const text = c.dataset.led, s = 6, ctx = c.getContext("2d");
+  let w = 2; for (const ch of text) w += DIGITS[ch][0].length + 1;
+  c.width = (w + 1) * s; c.height = 9 * s;
+  let x = 2;
+  for (const ch of text) {
+    DIGITS[ch].forEach((r, y) => [...r].forEach((b, i) => { if (b === "1") { ctx.fillStyle = "#FFD966"; ctx.fillRect((x + i) * s, (y + 2) * s, s - 1, s - 1); } }));
+    x += DIGITS[ch][0].length + 1;
   }
-  for (const [x, y] of D.ARMS[f.arm || "down"]) px(ox + x, oy + y, "B");
-  for (const [x, y] of D.ARMS[f.armLeft || "down"]) px(ox + 8 - x, oy + y, "B");
-}
-
-// Pip at home next to the garden: the garden's top row is y 10 and Pip's is y 8, so Pip starts two rows higher.
-function pipAt(px, ox, oy) { pip((x, y, ch) => px(x + ox - 3, y + oy - 2, ch), {}); }
-const $ = (id) => document.getElementById(id);
-const eyes = Object.keys(D.EYES), mouths = Object.keys(D.MOUTHS);
-$("faces").style.gridTemplateColumns = `max-content repeat(${mouths.length}, max-content)`;
-const lab = (text) => { const d = document.createElement("div"); d.className = "lab"; d.textContent = text; return d; };
-$("faces").append(lab(""), ...mouths.map((m) => lab("mouth " + m)));
-for (const e of eyes) {
-  $("faces").append(lab("eyes " + e));
-  for (const m of mouths) $("faces").append(canvas(15, 10, (px) => pip(px, { eyes: e, mouth: m })));
-}
-["growing", "growing", "growing", "bloom", "bloom", "bloom", "decay", "decay", "decay"].forEach((phase, d) =>
-  cell($("gardendays"), 17, 8, `day ${d + 1}: ${phase}`, (px) => { rows(px, D.PROPS["garden-" + d], 1, 1); pipAt(px, 6, -1); }));
-for (let day = 1; day <= 25; day++) {
-  const wear = day === 25 ? "santa" : D.WEARS[(day - 1) % 8];
-  const decor = day === 25 ? null : D.DECOR[(day - 1 + 3 * Math.floor((day - 1) / 8)) % 8];
-  cell($("advent"), 26, 17, day === 25 ? "25: santa" : `${day}: ${wear}, ${decor[0]}`, (px) => {
-    const at = (x, y, ch) => px(x + 1, y + 1, ch);
-    if (decor) rows(at, D.PROPS[decor[0]], decor[1], decor[2]);
-    pip((x, y, ch) => at(x + 5 - 3, y + 8 - 2, ch), {});
-    const w = D.WEAR[wear];
-    rows(at, w.rows, 5 + w.dx, 8 + w.dy);
-  });
-}
-for (const look of Object.keys(D.LOOK)) cell($("looks"), 15, 10, look, (px) => pip(px, { look }));
-for (const [arm, armLeft] of [["down", "down"], ["up1", "down"], ["up2", "down"], ["down", "up1"], ["down", "up2"], ["up1", "up1"], ["up2", "up2"], ["up1", "up2"]])
-  cell($("arms"), 15, 10, `arm ${arm}, armLeft ${armLeft}`, (px) => pip(px, { arm, armLeft }));
-for (const name of Object.keys(D.PROPS)) {
-  const sprite = D.PROPS[name];
-  cell($("props"), Math.max(...sprite.map((r) => r.length)) + 2, sprite.length + 2, name, (px) => rows(px, sprite, 1, 1));
-}
-for (const ch of Object.keys(D.PALETTE)) {
-  const tr = document.createElement("tr");
-  tr.innerHTML = `<td><code>${ch}</code></td><td><span class="sw" style="background:${D.PALETTE[ch]}"></span><code>${D.PALETTE[ch]}</code></td><td>${USES[ch] || ""}</td>`;
-  $("palette").append(tr);
 }
 </script>
 </body>

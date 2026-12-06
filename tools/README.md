@@ -5,7 +5,7 @@ Two scripts that build the manual in [`docs/`](../docs), which GitHub Pages serv
 | Script | Does | Needs |
 | --- | --- | --- |
 | `python3 tools/record.py [id ...]` | Records one looping GIF per scenario into `docs/gifs/` and its length into `tools/durations.txt`. With ids, only those | BUSY Bar Emulator running with the app installed (`busy-emulator dev --once`), ImageMagick |
-| `python3 tools/make_docs.py` | Writes `docs/index.html` (the manual: every scenario, read from `src/`, with its recording) and the contribution guide, code of ethics and character licence as pages | Python 3 |
+| `python3 tools/make_docs.py` | Writes `docs/index.html` (the home page, from `tools/landing_template.html`), `docs/manual.html` (every scenario, read from `src/`, with its recording) and the contribution guide, code of ethics and character licence as pages | Python 3 |
 
 After adding or changing a scenario:
 

@@ -183,7 +183,7 @@ The build writes `dist/io.github.lnaia.pip.tgz`.
 
 New scenarios are welcome: [CONTRIBUTING.md](./CONTRIBUTING.md) says what makes one and how to check it. Every contribution is accepted under [Pip's code of ethics](./CODE_OF_ETHICS.md): Pip is cheerful and kind, and is never used for violent, sexual, hateful or deceptive content.
 
-The manual, with a recording of every scenario, is at <https://lnaia.github.io/busy-bar-pip/>. It is built from this repository by the scripts in [`tools/`](./tools).
+Pip's story is at <https://lnaia.github.io/busy-bar-pip/>, and the manual, with a recording of every scenario, at <https://lnaia.github.io/busy-bar-pip/manual.html>. It is built from this repository by the scripts in [`tools/`](./tools).
 
 ## Licence
 

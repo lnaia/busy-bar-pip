@@ -1,5 +1,5 @@
-"""Builds the pages in docs/: the manual (every scenario with its recording, read from the source) and the
-contribution guide, the code of ethics and the character licence, from their Markdown files.
+"""Builds the pages in docs/: the home page (Pip's story, from landing_template.html), the manual (every scenario
+with its recording, read from the source) and the contribution guide, the code of ethics and the character licence, from their Markdown files.
 
     python3 tools/make_docs.py
 
@@ -9,7 +9,7 @@ import html, json, os, re
 
 project = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 tools = f"{project}/tools"
-out = f"{project}/docs/index.html"
+out = f"{project}/docs/manual.html"
 dur = dict(line.split() for line in open(f"{tools}/durations.txt"))
 src = open(f"{project}/src/scenarios.ts").read()
 sprites = open(f"{project}/src/sprites.ts").read()
@@ -152,12 +152,19 @@ data["HEAD"] = json.loads(re.search(r"export const HEAD = (\[[^\]]+\])", sprites
 data["FEET"] = json.loads(re.search(r"export const FEET = (\[[^\]]+\])", sprites).group(1))
 uses = dict(re.findall(r'^\s+([A-Z]): "#[0-9A-F]{6}", // (.+)$', sprites, re.M))
 
-NAV = '<a href="index.html">Manual</a><a href="contributing.html">Contributing</a><a href="ethics.html">Code of ethics</a><a href="character-licence.html">Character licence</a><a href="https://github.com/lnaia/busy-bar-pip">Source</a>'
+NAV = '<a href="index.html">Pip</a><a href="manual.html">Manual</a><a href="contributing.html">Contributing</a><a href="ethics.html">Code of ethics</a><a href="character-licence.html">Character licence</a><a href="https://github.com/lnaia/busy-bar-pip">Source</a>'
 PAGE = open(f"{tools}/manual_template.html").read()
 page = (PAGE.replace("__COUNT__", str(len(meta))).replace("__SECTIONS__", sections).replace("__NAV__", NAV)
         .replace("__DATA__", json.dumps(data)).replace("__USES__", json.dumps(uses)))
 open(out, "w").write(page)
 print(out, len(meta), "scenarios", len(page) // 1024, "KiB")
+
+# ---- The home page: Pip's story, hand-written in landing_template.html ----
+landing = open(f"{tools}/landing_template.html").read().replace("__NAV__", NAV.replace('<a href="index.html">', '<a href="index.html" aria-current="page">'))
+for gif in re.findall(r'src="gifs/([a-z0-9-]+)\.gif"', landing):
+    assert os.path.exists(f"{project}/docs/gifs/{gif}.gif"), f"the home page shows {gif}.gif, which is not recorded"
+open(f"{project}/docs/index.html", "w").write(landing)
+print("docs/index.html")
 
 
 # ---- The Markdown documents, as pages. A small converter: headings, paragraphs, lists, code, bold, links ----
