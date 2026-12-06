@@ -5,7 +5,7 @@ import manifest from "./appmeta/manifest.json";
 import { compose, EMPTY_OVER, pick, STAGE_W, timeFlags, type Flags, type Frame, type Prop, type Scenario } from "./engine";
 import { CLOCK_COLOR, FLAGS, SCENARIOS } from "./scenarios";
 import { dayNumber, gardenEffect, gardenFlags, loadGarden, smallGarden, wideGarden } from "./garden";
-import { answerSeason, loadSeason, seasonDecor, seasonFlags, seasonWear } from "./season";
+import { dressSeason, loadSeason, seasonDecor, seasonFlags, seasonWear } from "./season";
 
 /** The name the app draws under. */
 const APP = manifest.id;
@@ -55,9 +55,10 @@ function main(): void {
   const garden = loadGarden();
   let backdrop: Prop[] = [];
   let backdropWide: Prop[] = [];
-  /** The holiday season: the owner's answer, and what Pip wears today. */
+  /** The holiday season: what Pip wears now (nothing until the day's costume is on), and the day's costume. */
   const season = loadSeason();
   let wear: string | null = null;
+  let dayWear: string | null = null;
   /** A date to pretend it is, for a preview: [month, day]. */
   let pretend: number[] | null = null;
   /** The hour and the minute of this hour's "hourly" scenarios. -1: none left this hour. */
@@ -86,10 +87,11 @@ function main(): void {
     flags = timeFlags(FLAGS, now.getHours() * 60 + now.getMinutes(), now.getDay());
     flags[now.getHours() % 2 === 0 ? "even-hour" : "odd-hour"] = true;
     for (const name of gardenFlags(garden, today)) flags[name] = true;
-    for (const name of seasonFlags(season, month, day)) flags[name] = true;
+    for (const name of seasonFlags(season, month, day, today)) flags[name] = true;
     for (const name of companionFlags) flags[name] = true;
 
-    wear = flags.holiday ? seasonWear(day) : null;
+    dayWear = flags.holiday ? seasonWear(day) : null;
+    wear = flags["dress-up"] ? null : dayWear;
     backdrop = smallGarden(garden, today);
     if (flags.holiday) for (const p of seasonDecor(day)) backdrop.push(p);
     backdropWide = wideGarden(garden, today);
@@ -107,7 +109,7 @@ function main(): void {
     const color = frame.clock ?? scenario.clock ?? CLOCK_COLOR;
     const wide = scenario.wide === true;
     const corner = wide || scenario.corner === true;
-    const { stage, over } = compose(frame, scenario.bare ? NONE : wide ? backdropWide : backdrop, wear);
+    const { stage, over } = compose(frame, scenario.bare ? NONE : wide ? backdropWide : backdrop, frame.wear === "today" ? dayWear : wear);
     const clock = `${color}|${minuteText}|${corner ? "corner" : "full"}`;
     const elements: unknown[] = [];
     if (stage !== shownStage) elements.push({ id: "stage", type: "xpmbitmap", x: 0, y: 0, z_index: 1, data: stage });
@@ -169,7 +171,7 @@ function main(): void {
     if (scenario.effect !== undefined) {
       // A preview shows the effect and does not keep it.
       const keep = preview === null;
-      if (scenario.effect === "holiday:yes" || scenario.effect === "holiday:no") answerSeason(season, scenario.effect === "holiday:yes", keep);
+      if (scenario.effect === "holiday:dressed") dressSeason(season, dayNumber(new Date()), keep);
       else gardenEffect(garden, scenario.effect, dayNumber(new Date()), keep);
       readFlags();
     }
@@ -178,10 +180,15 @@ function main(): void {
       play(queued);
       return;
     }
+    // In the holiday season, the day's costume goes on once, after whatever was playing.
+    const dress = flags["dress-up"] ? pick(SCENARIOS, "dress", flags) : null;
+    if (dress !== null) {
+      play(dress);
+      return;
+    }
     // A short rest, then the next idle scenario.
-    // While the app waits for the holiday answer, the question plays in place of everything idle.
-    const rest = scenario.on === "rest" || flags.asking ? null : pick(SCENARIOS, "rest", flags);
-    const next = rest ?? pick(SCENARIOS, flags.asking ? "ask" : "idle", flags, lastIdle) ?? STAND;
+    const rest = scenario.on === "rest" ? null : pick(SCENARIOS, "rest", flags);
+    const next = rest ?? pick(SCENARIOS, "idle", flags, lastIdle) ?? STAND;
     if (next.on === "idle") lastIdle = next.id;
     play(next);
   };
@@ -189,7 +196,7 @@ function main(): void {
   /** Plays an event's scenario: at once over an idle one, otherwise after the one an earlier event started. */
   const start = (next: Scenario, why: string) => {
     console.log(`${APP}: ${why} -> ${next.id}`);
-    if (scenario.on === "idle" || scenario.on === "rest" || scenario.on === "ask") play(next);
+    if (scenario.on === "idle" || scenario.on === "rest") play(next);
     else if (next !== scenario && pending.indexOf(next) < 0 && pending.length < MAX_PENDING) pending.push(next);
   };
 
@@ -259,7 +266,7 @@ function main(): void {
   };
 
   readClock();
-  play((flags.asking ? pick(SCENARIOS, "ask", flags) : null) ?? pick(SCENARIOS, "launch", flags) ?? pick(SCENARIOS, "idle", flags) ?? STAND);
+  play(pick(SCENARIOS, "launch", flags) ?? pick(SCENARIOS, "idle", flags) ?? STAND);
 
   const clockTimer = setInterval(readClock, CLOCK_MS);
 
@@ -271,7 +278,7 @@ function main(): void {
     }
 
     if (typeof values.holiday === "string") {
-      season.setting = values.holiday;
+      season.on = values.holiday !== "off";
       readFlags();
     }
 
@@ -285,7 +292,8 @@ function main(): void {
     if (found === undefined) return;
     if (date.length > 1) {
       pretend = [Number(date[1].slice(0, 2)) || 1, Number(date[1].slice(3, 5)) || 1];
-      season.setting = "on";
+      season.on = true;
+      season.dressed = dayNumber(new Date());
       readFlags();
     }
     if (asked.length > 1) {
@@ -317,7 +325,7 @@ function main(): void {
     }
 
     if (event.key === "encoder") fire("wheel");
-    else if (event.action === "short") fire(`${flags.asking ? "ask" : "button"}:${event.key}`);
+    else if (event.action === "short") fire(`button:${event.key}`);
   });
 }
 

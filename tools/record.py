@@ -22,7 +22,7 @@ if only:
 NIGHT = {"asleep", "campfire", "gift-asleep-snore", "gift-asleep-peek", "gift-asleep-look", "gift-asleep-take"}
 DAYS = {"garden-plant": "new", "garden-tend-growing": 1, "garden-tend-bloom": 4, "garden-tend-decay": 7, "garden-enjoy-growing": 2,
         "garden-enjoy-bloom": 5, "garden-enjoy-decay": 6, "garden-gift-grow": 1, "garden-gift": 4}
-DATES = {k: "12-25" for k in ["santa-eve", "santa-cookies", "santa-morning", "santa-gifts", "santa-friend-green", "santa-friend-pink", "santa-friend-yellow", "santa-friend-elf"]}
+DATES = {"holiday-dress": "12-01", **{k: "12-25" for k in ["santa-eve", "santa-cookies", "santa-morning", "santa-gifts", "santa-friend-green", "santa-friend-pink", "santa-friend-yellow", "santa-friend-elf"]}}
 TIMES = {"good-morning": "07:00:20", "hour-cheer": "15:00:20", "party-time": "17:00:20", "disco": "17:02:20"}
 
 
