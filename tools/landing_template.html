@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pip, the small blue someone next to your clock</title>
+<meta name="description" content="Pip is a small, cheerful character who lives next to the clock on a BUSY Bar. Awake when you are, asleep when you should be.">
+<style>
+  :root {
+    --night: #121733; --night-soft: #1c2348; --ink: #1b2140; --pip: #8CCBF2; --sun: #FFD966; --heart: #FF5A8A; --leaf: #7CE38B;
+    --dawn: #FFE3CF; --day: #EAF6FF; --dusk: #FFDCE6;
+    --display: ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", "Nunito", "Varela Round", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --round: ui-rounded, "SF Pro Rounded", "Hiragino Maru Gothic ProN", "Nunito", "Varela Round", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; overflow-x: hidden; font: 19px/1.6 var(--round); color: var(--ink); background: var(--night); -webkit-font-smoothing: antialiased; }
+  a { color: inherit; }
+  a:focus-visible, .button:focus-visible { outline: 3px solid var(--sun); outline-offset: 3px; border-radius: 6px; }
+
+  /* The bands of the day. Each is a flat tone; the blend into the next is its own strip. */
+  .band { padding: 72px 24px; }
+  .band.night { background: var(--night); color: #E9EDFF; }
+  .band.dawn { background: var(--dawn); }
+  .band.day { background: var(--day); }
+  .band.dusk { background: var(--dusk); }
+  .blend { height: 140px; }
+  .night-dawn { background: linear-gradient(var(--night), #4a3f6b 45%, #f2a98f 80%, var(--dawn)); }
+  .dawn-day { background: linear-gradient(var(--dawn), var(--day)); }
+  .day-dusk { background: linear-gradient(var(--day), var(--dusk)); }
+  .dusk-night { background: linear-gradient(var(--dusk), #b07aa6 35%, #3a3566 70%, var(--night)); }
+
+  .column { max-width: 760px; margin: 0 auto; }
+  .text { max-width: 34em; }
+  h1, h2, h3, .faces strong, .keys strong, .button, .promise { font-family: var(--display); }
+  h1 { font-size: clamp(44px, 8.5vw, 84px); line-height: 1.02; letter-spacing: -0.02em; font-weight: 800; margin: 0 0 20px; }
+  h2 { font-size: clamp(30px, 5vw, 44px); line-height: 1.1; letter-spacing: -0.01em; font-weight: 800; margin: 0 0 16px; }
+  h3 { font-size: 24px; line-height: 1.2; font-weight: 800; margin: 0 0 6px; }
+  p { margin: 0 0 16px; }
+  .lead { font-size: clamp(20px, 2.6vw, 24px); line-height: 1.45; }
+  .quiet { opacity: 0.78; }
+
+  /* Site links */
+  .site { display: flex; flex-wrap: wrap; gap: 6px 22px; align-items: center; max-width: 760px; margin: 0 auto; padding: 22px 24px 0; font-size: 16px; font-weight: 600; color: #C9D2FF; }
+  .site a { text-decoration: none; padding: 4px 0; }
+  .site a:hover { color: #fff; text-decoration: underline; text-underline-offset: 4px; }
+  .site a[aria-current] { color: var(--sun); }
+
+  /* The display: every animation sits in a black bar, the way Pip does on the device. */
+  .bar { background: #000; border-radius: 18px; padding: 14px 18px; margin: 28px 0 22px; box-shadow: 0 0 0 2px #2a3157, 0 18px 50px rgba(8, 10, 30, 0.45); }
+  .band.night .bar { box-shadow: 0 0 0 2px #2a3157, 0 0 70px rgba(140, 203, 242, 0.16); }
+  .bar img { display: block; width: 100%; height: auto; aspect-ratio: 576 / 128; image-rendering: pixelated; border-radius: 4px; }
+  .bar.small { max-width: 520px; }
+
+  /* Hero */
+  .hero { position: relative; padding-top: 56px; padding-bottom: 40px; overflow: hidden; }
+  .hero::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0.9;
+    background-image: radial-gradient(#fff 1px, transparent 1.5px), radial-gradient(#cfe0ff 1px, transparent 1.5px), radial-gradient(var(--sun) 1.2px, transparent 1.8px);
+    background-size: 233px 197px, 311px 269px, 457px 389px; background-position: 20px 30px, 131px 97px, 67px 149px; }
+  .hero .column { position: relative; }
+  .hero .bar { margin-top: 40px; }
+  .buttons { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+  .button { display: inline-block; text-decoration: none; font-weight: 700; font-size: 18px; padding: 13px 24px; border-radius: 999px; background: var(--pip); color: var(--ink); }
+  .button:hover { background: #a9d9f7; }
+  .button.plain { background: transparent; color: #E9EDFF; box-shadow: inset 0 0 0 2px #56609a; }
+  .button.plain:hover { box-shadow: inset 0 0 0 2px var(--pip); background: transparent; }
+  .band.day .button.plain, .band.dawn .button.plain { color: var(--ink); box-shadow: inset 0 0 0 2px #9db4cf; }
+
+  /* Faces */
+  .faces { display: grid; grid-template-columns: repeat(5, 1fr); gap: 22px 18px; margin: 34px 0 6px; padding: 0; list-style: none; }
+  .faces li { text-align: left; }
+  .faces canvas { display: block; width: 100%; max-width: 110px; height: auto; image-rendering: pixelated; margin-bottom: 10px; }
+  .faces strong { display: block; font-size: 21px; font-weight: 800; }
+  .faces span { font-size: 17px; line-height: 1.4; display: block; }
+
+  /* A day with Pip: a real sequence, so each moment carries its time. */
+  .moment { margin: 64px 0 0; }
+  .moment:first-of-type { margin-top: 36px; }
+  .when { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; margin-bottom: 10px; }
+  .when canvas { display: block; height: 30px; width: auto; image-rendering: pixelated; background: #000; border-radius: 7px; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .pair .bar { margin: 12px 0 8px; padding: 10px 12px; border-radius: 14px; }
+  .pair p { font-size: 17px; margin: 0; }
+
+  /* Buttons of the bar */
+  .keys { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; margin-top: 28px; padding: 0; list-style: none; }
+  .keys li { background: var(--night-soft); border-radius: 18px; padding: 20px 22px; }
+  .keys strong { display: block; font-size: 21px; font-weight: 800; color: var(--sun); }
+  .keys span { font-size: 17px; line-height: 1.45; display: block; margin-top: 4px; }
+
+  .promise { border-left: 6px solid var(--heart); padding: 4px 0 4px 22px; margin: 26px 0; font-size: clamp(22px, 3vw, 28px); line-height: 1.35; font-weight: 700; }
+  footer { background: #0c1026; color: #AEB8E6; font-size: 16px; padding: 34px 24px 48px; }
+  footer .column { display: flex; flex-wrap: wrap; gap: 8px 22px; }
+  footer a { text-underline-offset: 4px; }
+
+  @media (max-width: 620px) {
+    body { font-size: 18px; }
+    .band { padding: 52px 20px; }
+    .bar { padding: 9px 11px; border-radius: 13px; }
+    .pair { grid-template-columns: 1fr; }
+    .faces { grid-template-columns: repeat(2, 1fr); }
+    .blend { height: 100px; }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+
+<header class="band night hero">
+  <nav class="site" aria-label="Site" style="padding: 0 0 44px;">__NAV__</nav>
+  <div class="column">
+    <h1>Pip keeps you company.</h1>
+    <p class="lead text">A small blue someone who lives next to the clock on your BUSY Bar. Awake when you are, asleep when you should be, and always glad you looked over.</p>
+    <div class="bar"><img src="gifs/say-hi.gif" alt="Pip, a small round blue character, waves from beside a clock" width="576" height="128"></div>
+    <div class="buttons">
+      <a class="button" href="#story">Meet Pip</a>
+      <a class="button plain" href="manual.html">See everything Pip does</a>
+    </div>
+  </div>
+</header>
+
+<section class="band night" id="story">
+  <div class="column">
+    <h2>Where Pip comes from</h2>
+    <div class="text">
+      <p>It starts with a clock, minding its own business, and a bird who was not looking where it was going.</p>
+      <p>The bird flies straight into the clock and knocks a piece clean off. Dizzy, it leaves an egg on the floor and wanders away. The egg wobbles. It cracks. And out comes Pip, blinking, looking left, looking right, delighted to be here.</p>
+    </div>
+    <div class="bar"><img src="gifs/birth.gif" alt="A bird crashes into the clock and leaves an egg. Pip hatches, picks up the broken pieces of the clock one by one, and puts them back" width="576" height="128" loading="lazy"></div>
+    <div class="text">
+      <p>The first thing Pip does with his new life is notice the broken clock, pick up the pieces one at a time, carry each on his head, and put the clock back together. Then he celebrates.</p>
+      <p class="quiet">That is Pip in one story. Something was broken, so he mended it, and he was happy about it.</p>
+    </div>
+  </div>
+</section>
+
+<div class="blend night-dawn" aria-hidden="true"></div>
+
+<section class="band dawn">
+  <div class="column">
+    <h2>Who Pip is</h2>
+    <p class="lead text">Pip is nine pixels wide and has a lot of feelings. He is not a pet to look after or a game to win. He is company.</p>
+    <ul class="faces">
+      <li><canvas data-face="happy,smile" width="110" height="100" role="img" aria-label="Pip with happy closed eyes"></canvas><strong>Cheerful</strong><span>Glad to be here, and glad you are too.</span></li>
+      <li><canvas data-face="open,o" width="110" height="100" role="img" aria-label="Pip looking curious, mouth a small o"></canvas><strong>Curious</strong><span>A butterfly, a sprout, the clock itself: everything is worth a look.</span></li>
+      <li><canvas data-face="wink,smile" width="110" height="100" role="img" aria-label="Pip winking"></canvas><strong>Playful</strong><span>His mischief is the kind that ends in a surprise for someone.</span></li>
+      <li><canvas data-face="sleepy,smile" width="110" height="100" role="img" aria-label="Pip with half-closed eyes"></canvas><strong>Gentle</strong><span>Sad for a wilting flower, careful with small things.</span></li>
+      <li><canvas data-face="closed,flat" width="110" height="100" role="img" aria-label="Pip asleep"></canvas><strong>Sleepy, on time</strong><span>In bed at ten. A good example.</span></li>
+    </ul>
+  </div>
+</section>
+
+<div class="blend dawn-day" aria-hidden="true"></div>
+
+<section class="band day">
+  <div class="column">
+    <h2>A day with Pip</h2>
+    <p class="lead text">Pip follows the clock he lives beside. You do not have to do anything. Glance over now and then, and something is going on.</p>
+
+    <div class="moment">
+      <div class="when"><canvas data-led="07:00" aria-hidden="true"></canvas><span>Seven in the morning</span></div>
+      <h3>Good morning</h3>
+      <div class="bar"><img src="gifs/good-morning.gif" alt="Pip wakes up, yawns, stretches both arms and waves while the clock turns yellow" width="576" height="128" loading="lazy"></div>
+      <p class="text">Pip wakes with his eyes half open, yawns as wide as he is, stretches, and waves. The clock turns sunrise yellow for him.</p>
+    </div>
+
+    <div class="moment">
+      <div class="when"><span>Every morning, some time in each hour</span></div>
+      <h3>The garden</h3>
+      <div class="bar"><img src="gifs/garden-enjoy-bloom.gif" alt="A row of flowers fills the whole display. Pip smells them, a butterfly lands on his head, and he chases it along the garden" width="576" height="128" loading="lazy"></div>
+      <p class="text">Pip keeps a garden, and it is real in the one way that matters: it takes time. Three days to grow, three days in full bloom, three days to fade, and then he plants it again. Some hours he waters it. Other hours he just sits with it.</p>
+      <div class="pair">
+        <div><div class="bar"><img src="gifs/garden-tend-growing.gif" alt="Pip waters a row of small green sprouts" width="576" height="128" loading="lazy"></div><p>Day two: sprouts, and a lot of watering.</p></div>
+        <div><div class="bar"><img src="gifs/garden-enjoy-decay.gif" alt="Pip pats drooping flowers and sits close to them" width="576" height="128" loading="lazy"></div><p>Day seven: he stays close anyway.</p></div>
+      </div>
+    </div>
+
+    <div class="moment">
+      <div class="when"><canvas data-led=":00" aria-hidden="true"></canvas><span>Every hour, on the hour</span></div>
+      <h3>A small cheer</h3>
+      <div class="bar"><img src="gifs/hour-cheer.gif" alt="Pip jumps three times with both arms up and stars around him, and the clock turns blue" width="576" height="128" loading="lazy"></div>
+      <p class="text">Another hour done. Pip thinks that deserves three jumps and some stars, and the clock turns his shade of blue to agree.</p>
+    </div>
+
+    <div class="moment">
+      <div class="when"><span>Any time of day</span></div>
+      <h3>Friends drop by</h3>
+      <div class="bar"><img src="gifs/picnic.gif" alt="Pip carries in a rolled blanket, spreads it out, sets down a basket, and a pink friend and a green friend sit down on either side for a picnic" width="576" height="128" loading="lazy"></div>
+      <p class="text">Pip is rarely alone for long. He turns up with a blanket on his head, spreads it out, finds a basket, and two friends hop in for a picnic. Send a gift while they are there and all three of them celebrate it.</p>
+      <div class="pair">
+        <div><div class="bar"><img src="gifs/bunny-ball.gif" alt="Pip and a white bunny pass a ball back and forth" width="576" height="128" loading="lazy"></div><p>A ball game with a bunny. Pip misses one.</p></div>
+        <div><div class="bar"><img src="gifs/chase-the-frog.gif" alt="A green frog leaps over Pip and ends up sitting on his head" width="576" height="128" loading="lazy"></div><p>Chasing a frog, who wins.</p></div>
+      </div>
+    </div>
+
+    <div class="moment">
+      <div class="when"><span>In between</span></div>
+      <h3>Keeping busy</h3>
+      <p class="text">Left to himself, Pip finds things to do. Not all of them work.</p>
+      <div class="pair">
+        <div><div class="bar"><img src="gifs/juggle.gif" alt="Pip juggles three stars and drops them" width="576" height="128" loading="lazy"></div><p>Juggling. Nearly.</p></div>
+        <div><div class="bar"><img src="gifs/nibble-the-clock.gif" alt="Pip walks to the clock and tries to take a bite of it" width="576" height="128" loading="lazy"></div><p>Finding out whether the clock is food. It is not.</p></div>
+        <div><div class="bar"><img src="gifs/little-clock.gif" alt="Pip pushes a tiny clock across the floor" width="576" height="128" loading="lazy"></div><p>Taking a clock of his own for a walk.</p></div>
+        <div><div class="bar"><img src="gifs/peekaboo.gif" alt="Pip ducks out of sight and pops back up" width="576" height="128" loading="lazy"></div><p>Checking whether you are still there.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="blend day-dusk" aria-hidden="true"></div>
+
+<section class="band dusk">
+  <div class="column">
+    <div class="moment" style="margin-top: 0;">
+      <div class="when"><canvas data-led="17:00" aria-hidden="true"></canvas><span>Five o'clock</span></div>
+      <h2>The party</h2>
+      <div class="bar"><img src="gifs/party-time.gif" alt="A speaker drops in, three small friends arrive one by one, and everybody dances while the clock changes colour" width="576" height="128" loading="lazy"></div>
+      <p class="text">At five a speaker drops out of the sky. Pip paces, a little nervous, until the friends he invited turn up: one walks in, one lands on the speaker, one floats down. Then everybody dances and the clock keeps the beat in colours.</p>
+      <p class="text quiet">It is a silent party. Pip never makes a sound, so he will not interrupt a call or wake anyone.</p>
+    </div>
+  </div>
+</section>
+
+<div class="blend dusk-night" aria-hidden="true"></div>
+
+<section class="band night">
+  <div class="column">
+    <div class="when"><canvas data-led="22:00" aria-hidden="true"></canvas><span>Ten at night</span></div>
+    <h2>Your late-night companion</h2>
+    <div class="bar"><img src="gifs/asleep.gif" alt="Pip sleeps beside a dimmed clock, breathing slowly, with small z's rising" width="576" height="128" loading="lazy"></div>
+    <div class="text">
+      <p>At ten Pip goes to sleep and the clock dims to a soft blue, easy on tired eyes. If you are still up, you are not quite alone: there is someone breathing slowly next to the time, and the time is quietly suggesting bed.</p>
+      <p>On Friday and Saturday nights he camps out instead, by a small fire, under a moon.</p>
+    </div>
+    <div class="pair">
+      <div><div class="bar"><img src="gifs/campfire.gif" alt="Pip sits by a campfire with a tent and a moon, eyes half closed" width="576" height="128" loading="lazy"></div><p>Weekend nights by the fire.</p></div>
+      <div><div class="bar"><img src="gifs/gift-asleep-peek.gif" alt="A gift lands on sleeping Pip. One eye opens, looks at it, and closes again" width="576" height="128" loading="lazy"></div><p>Send a gift at night and one eye might open.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band night" style="padding-top: 24px;">
+  <div class="column">
+    <h2>Say hello</h2>
+    <p class="lead text">Three buttons, and you never have to press any of them.</p>
+    <div class="bar small"><img src="gifs/gift.gif" alt="A gift box falls from above, Pip catches it on his head and it turns into a heart" width="576" height="128" loading="lazy"></div>
+    <ul class="keys">
+      <li><strong>Start: send a gift</strong><span>A box, an apple or a shower of stars falls from the sky. During a garden visit it is a watering can, and a growing garden grows a day faster.</span></li>
+      <li><strong>The wheel: say hi</strong><span>Press it and Pip waves back, with a wink.</span></li>
+      <li><strong>Back: let him be</strong><span>Leaves the app. Pip does not mind.</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band night" style="padding-top: 24px;">
+  <div class="column">
+    <div class="when"><span>From the first of December</span></div>
+    <h2>December</h2>
+    <div class="bar"><img src="gifs/holiday-dress.gif" alt="A parcel drops onto Pip next to a small tree, and he comes out of it in a Santa hat, cheering" width="576" height="128" loading="lazy"></div>
+    <div class="text">
+      <p>In December a parcel drops in each morning, and Pip comes out of it dressed a little differently every day: a hat, antlers, a scarf, a red nose, with a tree or a snowman or a string of lights for company.</p>
+      <p>On the night of the 25th he tiptoes away with a grin. Reindeer pass. He comes back as Santa, has cookies and milk until morning, and spends the day handing gifts to friends.</p>
+      <p class="quiet">Not your season? One setting turns it off.</p>
+    </div>
+    <div class="pair">
+      <div><div class="bar"><img src="gifs/santa-eve.gif" alt="Pip sneaks off, reindeer and a sleigh fly past, and Pip returns dressed as Santa" width="576" height="128" loading="lazy"></div><p>Midnight on the 25th.</p></div>
+      <div><div class="bar"><img src="gifs/santa-friend-elf.gif" alt="Santa Pip hands a gift to a small elf, who hops with it" width="576" height="128" loading="lazy"></div><p>A gift for everyone who comes by.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band night" style="padding-top: 24px;">
+  <div class="column">
+    <div class="when"><span>31 December, one minute to midnight</span></div>
+    <h2>New Year's Eve</h2>
+    <div class="bar"><img src="gifs/new-year.gif" alt="The clock is dark. Fireworks burst across the whole display in yellow, pink, green and blue while Pip and three friends jump beside a table of food with their glasses of juice raised" width="576" height="128" loading="lazy"></div>
+    <div class="text">
+      <p>For two minutes a year, Pip switches the clock off. At 23:59 a table arrives with cookies, an apple and juice, three friends hop in, and everybody eats until it is nearly time. They look up. The last ten seconds are counted down above the table.</p>
+      <p>At midnight the fireworks start, across the whole display, and nobody sits still. At 00:01 the friends go home, the clock comes quietly back, and Pip goes to sleep in a new year.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band night" style="padding-top: 24px;">
+  <div class="column">
+    <h2>Pip's promise</h2>
+    <p class="promise text">Pip is kind. He is never used for anything violent, cruel, hateful or unsuitable for a child to watch. Not by us, and not by anyone who builds on him.</p>
+    <p class="text">That is written down, and it is a condition of using Pip anywhere. Anyone can add a new little story for Pip, as long as it is one a parent would be happy to see.</p>
+    <div class="buttons">
+      <a class="button" href="manual.html">See everything Pip does</a>
+      <a class="button plain" href="ethics.html">Read Pip's code of ethics</a>
+      <a class="button plain" href="contributing.html">Write a story for Pip</a>
+    </div>
+    <p class="text quiet" style="margin-top: 40px;">Pip is an app for the BUSY Bar, a small display that sits on a desk. He is free, he works without the internet, and he is on his way to the BUSY Bar app catalog.</p>
+  </div>
+</section>
+
+<footer>
+  <div class="column">
+    <span>Pip, by Luis Naia.</span>
+    <a href="manual.html">Manual</a>
+    <a href="character-licence.html">How Pip may be used</a>
+    <a href="https://github.com/lnaia/busy-bar-pip">Source</a>
+  </div>
+</footer>
+
+<script>
+// Pip's faces and the small LED clocks, drawn from the same pixels the app uses.
+const C = { B: "#8CCBF2", W: "#FFFFFF", P: "#111111", D: "#2E5F8A" };
+const HEAD = ["..BBBBB..", ".BBBBBBB."], FEET = [".BBBBBBB.", ".BB...BB."];
+const EYES = { open: ["BBWPBPWBB", "BBWWBWWBB"], closed: ["BBBBBBBBB", "BBPPBPPBB"], happy: ["BBPPBPPBB", "BBBBBBBBB"], sleepy: ["BBBBBBBBB", "BBWPBPWBB"], wink: ["BBWWBBBBB", "BBWPBPPBB"] };
+const MOUTHS = { smile: ["BBDBBBDBB", "BBBDDDBBB"], flat: ["BBBBBBBBB", "BBBDDDBBB"], o: ["BBBBDBBBB", "BBBBDBBBB"] };
+for (const c of document.querySelectorAll("canvas[data-face]")) {
+  const [eyes, mouth] = c.dataset.face.split(","), s = 10, ctx = c.getContext("2d");
+  c.width = 11 * s; c.height = 10 * s;
+  const rows = [...HEAD, ...EYES[eyes], ...MOUTHS[mouth], ...FEET];
+  rows.forEach((r, y) => [...r].forEach((ch, x) => { if (ch !== ".") { ctx.fillStyle = C[ch]; ctx.fillRect((x + 1) * s, (y + 1) * s, s, s); } }));
+  ctx.fillStyle = C.B; ctx.fillRect(0, 5 * s, s, s); ctx.fillRect(10 * s, 5 * s, s, s);
+}
+const DIGITS = { "0": ["111", "101", "101", "101", "111"], "1": ["010", "110", "010", "010", "111"], "2": ["111", "001", "111", "100", "111"], "7": ["111", "001", "010", "010", "010"], ":": ["0", "1", "0", "1", "0"] };
+for (const c of document.querySelectorAll("canvas[data-led]")) {
+  const text = c.dataset.led, s = 6, ctx = c.getContext("2d");
+  let w = 2; for (const ch of text) w += DIGITS[ch][0].length + 1;
+  c.width = (w + 1) * s; c.height = 9 * s;
+  let x = 2;
+  for (const ch of text) {
+    DIGITS[ch].forEach((r, y) => [...r].forEach((b, i) => { if (b === "1") { ctx.fillStyle = "#FFD966"; ctx.fillRect((x + i) * s, (y + 2) * s, s - 1, s - 1); } }));
+    x += DIGITS[ch][0].length + 1;
+  }
+}
+</script>
+</body>
+</html>

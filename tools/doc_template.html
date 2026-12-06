@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; background: #14161a; color: #d9dde3; font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+  main { max-width: 780px; margin: 0 auto; padding: 32px 24px 64px; }
+  h1 { font-size: 26px; margin: 0 0 4px; }
+  h2 { font-size: 19px; margin: 40px 0 6px; padding-top: 16px; border-top: 1px solid #2a2e36; }
+  h3 { font-size: 15px; margin: 14px 0 2px; }
+  p { margin: 4px 0 12px; max-width: 80ch; }
+  .sub { color: #8b93a1; }
+  nav { margin: 14px 0 0; font-size: 14px; }
+  nav.site { margin: 0 0 22px; padding-bottom: 12px; border-bottom: 1px solid #2a2e36; }
+  nav a { color: #8CCBF2; margin-right: 14px; text-decoration: none; }
+  code { font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; background: #20242b; padding: 1px 5px; border-radius: 4px; }
+  pre { background: #20242b; padding: 12px 14px; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  table { border-collapse: collapse; margin: 8px 0 16px; }
+  th, td { text-align: left; padding: 6px 14px 6px 0; border-bottom: 1px solid #2a2e36; vertical-align: top; }
+  th { color: #8b93a1; font-weight: 600; font-size: 13px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 18px; }
+  .card { background: #1a1d23; border: 1px solid #2a2e36; border-radius: 8px; padding: 14px; }
+  .card img { width: 100%; height: auto; display: block; border-radius: 4px; background: #000; image-rendering: pixelated; }
+  .card p { margin: 2px 0 8px; }
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: 2px 14px; margin: 0; font-size: 13px; }
+  dt { color: #8b93a1; }
+  dd { margin: 0; }
+  .sw { display: inline-block; width: 11px; height: 11px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+  .sheet { display: flex; flex-wrap: wrap; gap: 12px; margin: 10px 0 18px; }
+  .cell { background: #000; border: 1px solid #2a2e36; border-radius: 6px; padding: 8px 8px 6px; text-align: center; }
+  .cell canvas { display: block; margin: 0 auto 6px; image-rendering: pixelated; }
+  .cell span { font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; color: #8b93a1; }
+  #faces { display: grid; gap: 8px; justify-content: start; align-items: center; }
+  #faces .lab { font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; color: #8b93a1; padding-right: 6px; }
+  #faces canvas { display: block; background: #000; border: 1px solid #2a2e36; border-radius: 6px; image-rendering: pixelated; }
+  li { margin: 4px 0; }
+  a { color: #8CCBF2; }
+</style>
+</head>
+<body>
+<main>
+<nav class="site">__NAV__</nav>
+__BODY__
+</main>
+</body>
+</html>
