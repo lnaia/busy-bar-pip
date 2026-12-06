@@ -43,6 +43,7 @@ Every name a scenario can use. Generated from `src/` by `tools/make_docs.py`: do
 | `clock` | The clock's colour for this frame, "#RRGGBBAA". Default: the scenario's, then white. |
 | `hidden` | Pip is not drawn: before hatching, or off stage. |
 | `wear` | A name from WEAR that Pip wears in this frame in place of the season's costume, or "none". |
+| `sink` | How far what stands behind Pip (the garden, the season's decoration) is on its way out, in pixels: down into the floor, or up if it hangs high. Set by the transitions between scenarios. |
 | `y` | Pip's vertical offset. Negative is up |
 
 ## Triggers (`on`)
@@ -283,6 +284,8 @@ A sprite row is a string, one letter per pixel; `.` is empty.
 | `santa-friend-yellow` | `idle` | xmas, not night | `src/scenarios/holiday.ts` | The same from the right, with the yellow friend. |
 | `santa-friend-elf` | `idle` | xmas, not night | `src/scenarios/holiday.ts` | The same from the left, with the elf. |
 | `rest` | `rest` | not night, not party, not xmas | `src/scenarios/day.ts` | The pause between two idle scenarios: one slow breath and a blink. Built from the breathe and blink actions. |
+| `rest-glance` | `rest` | not night, not party, not xmas | `src/scenarios/day.ts` | The pause between two idle scenarios, second variant: Pip glances left and right, then blinks. |
+| `rest-stretch` | `rest` | not night, not party, not xmas | `src/scenarios/day.ts` | The pause between two idle scenarios, third variant: Pip settles, stretches both arms with a small yawn, and blinks. |
 | `nibble-the-clock` | `idle` | not night, not party, not xmas | `src/scenarios/day.ts` | Pip walks to the clock, opens wide and bites it twice. The clock flashes and does not give. Pip frowns, shakes its head and walks back. |
 | `dig` | `idle` | not night, not party, not xmas | `src/scenarios/day.ts` | Pip digs at the ground, a root comes up, Pip eats it and is content. |
 | `little-clock` | `idle` | not night, not party, not xmas | `src/scenarios/day.ts` | A small clock appears. Pip pushes it across the stage, hops beside it, winks, and it sparkles away. |

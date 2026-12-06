@@ -40,6 +40,8 @@ play-gift-bunny 3330
 play-gift-frog 3330
 play-gift-picnic 3330
 rest 2550
+rest-glance 2350
+rest-stretch 2050
 santa-cookies 7330
 santa-eve 9800
 santa-friend-elf 5600

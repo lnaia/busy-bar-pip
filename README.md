@@ -20,6 +20,8 @@ Pip is always doing something: a picnic on a blanket with two friends, a ball ga
 
 The time is always on screen, in 24-hour form, from the BUSY Bar's own clock. The app makes no sound.
 
+Between two scenarios nothing jumps: what is left on the stage slides off, Pip walks to where the next scenario starts, the clock's colour blends from one to the other, and the garden sinks into the floor or rises out of it. Where the clock changes size, it dims to black and brightens again. The pause between two daytime scenarios is one of three: a breath, a glance around, or a stretch.
+
 ## Settings
 
 | Setting | Meaning | Default |

@@ -1,7 +1,7 @@
 // Daytime: the rest between idle scenarios, what Pip does to keep busy, and the hello for the wheel's button.
 
 import type { Scenario } from "../engine";
-import { blink, breathe, munch, repeat, wave } from "../actions";
+import { blink, breathe, glance, munch, repeat, wave } from "../actions";
 import { SUNRISE, at, DAY } from "./shared";
 
 export const DAY_SCENARIOS: Scenario[] = [
@@ -9,6 +9,15 @@ export const DAY_SCENARIOS: Scenario[] = [
   // group: Idle, by day :: Played whenever nothing else is, with the rest in between.
   // about: The pause between two idle scenarios: one slow breath and a blink. Built from the breathe and blink actions.
   { id: "rest", on: "rest", unless: DAY, frames: [...breathe(), ...blink()] },
+  // about: The pause between two idle scenarios, second variant: Pip glances left and right, then blinks.
+  { id: "rest-glance", on: "rest", unless: DAY, frames: [{ ms: 500 }, ...glance(), { ms: 400 }, ...blink(), { ms: 300 }] },
+  // about: The pause between two idle scenarios, third variant: Pip settles, stretches both arms with a small yawn, and blinks.
+  {
+    id: "rest-stretch",
+    on: "rest",
+    unless: DAY,
+    frames: [{ ms: 500, y: 1 }, { ms: 600, eyes: "closed", mouth: "yawn", arm: "up2", armLeft: "up2" }, { ms: 400, eyes: "happy" }, ...blink(), { ms: 400 }],
+  },
 
   // ---- Day: Pip keeps busy -------------------------------------------------------------------
   // Hunger: Pip tries to eat the clock.

@@ -65,6 +65,7 @@ This example was run on the emulator as written.
 - A prop at x 24 or more is drawn over the clock. That costs a second, larger picture each time it changes: use it for moments that need it.
 - The time must stay readable. Cover the clock only briefly and for a reason. The New Year's Eve scenarios (`src/scenarios/newyear.ts`) are the single exception; do not add another.
 - In a `wide` or `corner` scenario the clock is small in the top-right corner. Nothing enters x 50 and up, y 0 to 9, and Pip's offset stays at 36 or less.
+- The engine joins scenarios by itself: between two of them, leftover props slide off the stage, Pip walks to where the next one starts, the clock's colour blends, and the garden and the day's decoration slide out or in. Do not write frames for that. A scenario still reads best when its own story ends with the stage tidy.
 - No sound. Start is a gift, the wheel's button is a hello, Back leaves the app: do not change what the buttons mean.
 - The engine plays no frame shorter than 100 ms. Most frames here are 150 ms or longer.
 - The whole app has 384 KiB. Build repeated frames with `repeat()`, `place()` and the actions; do not write long frame lists out by hand.

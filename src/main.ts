@@ -2,7 +2,7 @@ import { device } from "@shared/device";
 import { loadValues } from "@shared/settings";
 import { formatHM } from "@shared/datetime";
 import manifest from "./appmeta/manifest.json";
-import { compose, EMPTY_OVER, fitting, pick, shuffled, STAGE_W, timeFlags, type Flags, type Frame, type Prop, type Scenario } from "./engine";
+import { bridge, compose, EMPTY_OVER, fitting, pick, shuffled, STAGE_W, type Layout, timeFlags, type Flags, type Frame, type Prop, type Scenario } from "./engine";
 import { CLOCK_COLOR, FLAGS, SCENARIOS } from "./scenarios";
 import { dayNumber, gardenEffect, gardenFlags, loadGarden, smallGarden, wideGarden } from "./garden";
 import { dressSeason, loadSeason, seasonDecor, seasonFlags, seasonWear } from "./season";
@@ -51,6 +51,8 @@ function main(): void {
   let orderSavedAt = 0;
   /** Events that arrived while another event's scenario was playing: they play next, in order. */
   const pending: Scenario[] = [];
+  /** What plays after the transition now on screen: its second half, if it has one, and the scenario it leads to. */
+  const follow: Scenario[] = [];
   /** The "Preview scenario" setting: this one scenario plays over and over, and nothing else starts. */
   let preview: Scenario | null = null;
 
@@ -171,6 +173,32 @@ function main(): void {
     showFrame();
   };
 
+  const layoutOf = (s: Scenario, f: Frame): Layout => ({
+    bare: s.bare === true,
+    wide: s.wide === true,
+    corner: s.wide === true || s.corner === true,
+    color: f.clock ?? s.clock ?? CLOCK_COLOR,
+  });
+
+  /**
+   * Plays `next` after a transition from what is on screen now: leftover props leave, Pip walks over, the clock's
+   * colour blends, the garden sinks or rises. `quick` when an event cuts in. A scenario that hands over by design
+   * (`yields`) and a preview go straight on.
+   */
+  const go = (next: Scenario, quick: boolean) => {
+    follow.length = 0;
+    if (preview !== null || scenario.yields === true || next.frames.length === 0) {
+      play(next);
+      return;
+    }
+    const b = bridge(frame, layoutOf(scenario, frame), next.frames[0], layoutOf(next, next.frames[0]), quick);
+    // The steps count as part of what comes next: an event's transition is not cut by another event.
+    if (b.into.length > 0) follow.push({ id: "bridge", on: next.on, bare: next.bare, wide: next.wide, corner: next.corner, frames: b.into });
+    follow.push(next);
+    if (b.out.length > 0) play({ id: "bridge", on: next.on, bare: scenario.bare, wide: scenario.wide, corner: scenario.corner, frames: b.out });
+    else play(follow.shift() ?? next);
+  };
+
   /**
    * The next idle scenario. The ones that fit now play in a shuffled order, each once before any repeats, and a new
    * round is never in the order of the one before. Where the scenarios have weights, one is drawn by weight instead.
@@ -209,6 +237,11 @@ function main(): void {
       showFrame();
       return;
     }
+    const after = follow.shift();
+    if (after !== undefined) {
+      play(after);
+      return;
+    }
     if (scenario.effect !== undefined) {
       // A preview shows the effect and does not keep it.
       const keep = preview === null;
@@ -218,26 +251,26 @@ function main(): void {
     }
     const queued = pending.shift() ?? preview;
     if (queued !== null) {
-      play(queued);
+      go(queued, false);
       return;
     }
     // In the holiday season, the day's costume goes on once, after whatever was playing.
     const dress = flags["dress-up"] ? pick(SCENARIOS, "dress", flags) : null;
     if (dress !== null) {
-      play(dress);
+      go(dress, false);
       return;
     }
     // A short rest, then the next idle scenario.
     const rest = scenario.on === "rest" ? null : pick(SCENARIOS, "rest", flags);
     const next = rest ?? nextIdle() ?? STAND;
     if (next.on === "idle") lastIdle = next.id;
-    play(next);
+    go(next, false);
   };
 
   /** Plays an event's scenario: at once over an idle one, otherwise after the one an earlier event started. */
   const start = (next: Scenario, why: string) => {
     console.log(`${APP}: ${why} -> ${next.id}`);
-    if (scenario.on === "idle" || scenario.on === "rest" || (scenario.yields === true && next.on.indexOf("time:") === 0)) play(next);
+    if (scenario.on === "idle" || scenario.on === "rest" || (scenario.yields === true && next.on.indexOf("time:") === 0)) go(next, true);
     else if (next !== scenario && pending.indexOf(next) < 0 && pending.length < MAX_PENDING) pending.push(next);
   };
 

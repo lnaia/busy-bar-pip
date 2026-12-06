@@ -42,6 +42,8 @@ export type Frame = {
   hidden?: boolean;
   /** A name from WEAR that Pip wears in this frame in place of the season's costume, or "none". */
   wear?: WearName | "none" | "today";
+  /** How far what stands behind Pip (the garden, the season's decoration) is on its way out, in pixels: down into the floor, or up if it hangs high. Set by the transitions between scenarios. */
+  sink?: number;
 };
 
 export type Scenario = {
@@ -164,6 +166,98 @@ export function shuffled(ids: string[], previous: string[], last: string): strin
   return order;
 }
 
+/** How a scenario uses the display, and the clock's colour in one of its frames. */
+export type Layout = { bare: boolean; wide: boolean; corner: boolean; color: string };
+
+const BLACK = "#000000FF";
+
+/** A colour between two "#RRGGBBAA" colours: `t` 0 is `a`, 1 is `b`. */
+export function mix(a: string, b: string, t: number): string {
+  let out = "#";
+  for (let i = 1; i < 7; i += 2) {
+    const x = parseInt(a.slice(i, i + 2), 16);
+    const y = parseInt(b.slice(i, i + 2), 16);
+    const v = Math.round(x + (y - x) * t).toString(16);
+    out += v.length < 2 ? "0" + v : v;
+  }
+  return (out + "FF").toUpperCase();
+}
+
+/** A prop on its way out, `part` (0 to 1) of the way: off the nearer side of the stage, or up and away if it is over the clock. */
+function leaving(p: Prop, part: number): Prop {
+  const rows = PROPS[p.sprite];
+  const w = rows[0].length;
+  if (p.x >= 0 && p.x + w <= STAGE_W) {
+    const left = p.x + w / 2 < STAGE_W / 2;
+    return { sprite: p.sprite, x: p.x + Math.round((left ? -(p.x + w) : STAGE_W - p.x) * part), y: p.y };
+  }
+  return { sprite: p.sprite, x: p.x, y: p.y - Math.round((p.y + rows.length) * part) };
+}
+
+/**
+ * The frames that lead from one scenario's frame to the first frame of the next, so that nothing jumps:
+ * props the next one does not show leave the stage, Pip walks to where the next one starts, the clock's colour
+ * blends, and the garden sinks into the floor or rises out of it. Where the clock changes size it dims to black
+ * in `out`, in the old layout, and brightens again in `into`, in the new one. Both are empty when nothing differs.
+ * `quick` is for an event that cuts in: fewer and shorter steps.
+ */
+export function bridge(from: Frame, old: Layout, to: Frame, next: Layout, quick: boolean): { out: Frame[]; into: Frame[] } {
+  const steps = quick ? 2 : 3;
+  const ms = quick ? 100 : 120;
+  const keep: Prop[] = [];
+  const leave: Prop[] = [];
+  for (const p of from.props ?? []) {
+    let stays = false;
+    for (const q of to.props ?? []) if (q.sprite === p.sprite) stays = true;
+    (stays ? keep : leave).push(p);
+  }
+
+  const fx = from.x ?? 0;
+  const tx = to.x ?? 0;
+  const far = Math.abs(tx - fx);
+  const walks = from.hidden !== true && to.hidden !== true && far > 0;
+  const stride = Math.max(2, Math.ceil(far / (quick ? 3 : 6)));
+  const resizes = old.corner !== next.corner;
+  const target = resizes ? BLACK : next.color;
+  // Which garden is behind Pip: none, the small one, or the one across the display.
+  const gardenOld = old.wide ? 2 : old.bare ? 0 : 1;
+  const gardenNew = next.wide ? 2 : next.bare ? 0 : 1;
+  const sinks = gardenOld !== gardenNew && gardenOld !== 0;
+  const rises = gardenOld !== gardenNew && gardenNew !== 0;
+
+  const n = Math.max(leave.length > 0 ? steps : 0, walks ? Math.ceil(far / stride) : 0, old.color !== target ? 2 : 0, sinks ? 3 : 0);
+  const out: Frame[] = [];
+  for (let i = 1; i <= n; i++) {
+    const props = keep.slice();
+    if (i < steps) for (const p of leave) props.push(leaving(p, i / steps));
+    const moved = Math.min(far, stride * i);
+    out.push({
+      ms,
+      x: walks ? fx + (tx > fx ? moved : -moved) : fx,
+      y: walks && moved < far ? i % 2 : 0,
+      look: walks && moved < far ? (tx > fx ? "right" : "left") : "forward",
+      hidden: from.hidden,
+      props,
+      clock: mix(old.color, target, i / n),
+      sink: sinks ? Math.round(((gardenOld === 2 ? 12 : 6) * i) / n) : 0,
+    });
+  }
+
+  const into: Frame[] = [];
+  if (resizes || rises) {
+    for (let j = 1; j <= steps; j++) {
+      into.push({
+        ms,
+        x: tx,
+        hidden: to.hidden,
+        clock: resizes ? mix(BLACK, next.color, j / steps) : next.color,
+        sink: rises ? Math.round((gardenNew === 2 ? 12 : 6) * (1 - j / steps)) : 0,
+      });
+    }
+  }
+  return { out, into };
+}
+
 export function pick(all: Scenario[], on: string, flags: Flags, avoid?: string): Scenario | null {
   let fit = all.filter((s) => s.on === on && s.frames.length > 0 && allowed(s, flags));
   if (fit.length > 1 && avoid !== undefined) fit = fit.filter((s) => s.id !== avoid);
@@ -230,7 +324,8 @@ export function compose(f: Frame, backdrop: Prop[], wear: string | null): { stag
     grid.push(row);
   }
 
-  for (const p of backdrop) blit(grid, PROPS[p.sprite], p.x, p.y);
+  const sink = f.sink ?? 0;
+  for (const p of backdrop) blit(grid, PROPS[p.sprite], p.x, p.y + (sink === 0 ? 0 : p.y < 6 ? -sink : sink));
 
   if (!f.hidden) {
     const px = HOME_X + (f.x ?? 0);

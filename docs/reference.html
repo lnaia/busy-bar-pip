@@ -79,6 +79,7 @@
 <tr><td><code>clock</code></td><td>The clock's colour for this frame, "#RRGGBBAA". Default: the scenario's, then white.</td></tr>
 <tr><td><code>hidden</code></td><td>Pip is not drawn: before hatching, or off stage.</td></tr>
 <tr><td><code>wear</code></td><td>A name from WEAR that Pip wears in this frame in place of the season's costume, or "none".</td></tr>
+<tr><td><code>sink</code></td><td>How far what stands behind Pip (the garden, the season's decoration) is on its way out, in pixels: down into the floor, or up if it hangs high. Set by the transitions between scenarios.</td></tr>
 <tr><td><code>y</code></td><td>Pip's vertical offset. Negative is up</td></tr>
 </table>
 <h2>Triggers (<code>on</code>)</h2>
@@ -309,6 +310,8 @@
 <tr><td><code>santa-friend-yellow</code></td><td><code>idle</code></td><td>xmas, not night</td><td><code>src/scenarios/holiday.ts</code></td><td>The same from the right, with the yellow friend.</td></tr>
 <tr><td><code>santa-friend-elf</code></td><td><code>idle</code></td><td>xmas, not night</td><td><code>src/scenarios/holiday.ts</code></td><td>The same from the left, with the elf.</td></tr>
 <tr><td><code>rest</code></td><td><code>rest</code></td><td>not night, not party, not xmas</td><td><code>src/scenarios/day.ts</code></td><td>The pause between two idle scenarios: one slow breath and a blink. Built from the breathe and blink actions.</td></tr>
+<tr><td><code>rest-glance</code></td><td><code>rest</code></td><td>not night, not party, not xmas</td><td><code>src/scenarios/day.ts</code></td><td>The pause between two idle scenarios, second variant: Pip glances left and right, then blinks.</td></tr>
+<tr><td><code>rest-stretch</code></td><td><code>rest</code></td><td>not night, not party, not xmas</td><td><code>src/scenarios/day.ts</code></td><td>The pause between two idle scenarios, third variant: Pip settles, stretches both arms with a small yawn, and blinks.</td></tr>
 <tr><td><code>nibble-the-clock</code></td><td><code>idle</code></td><td>not night, not party, not xmas</td><td><code>src/scenarios/day.ts</code></td><td>Pip walks to the clock, opens wide and bites it twice. The clock flashes and does not give. Pip frowns, shakes its head and walks back.</td></tr>
 <tr><td><code>dig</code></td><td><code>idle</code></td><td>not night, not party, not xmas</td><td><code>src/scenarios/day.ts</code></td><td>Pip digs at the ground, a root comes up, Pip eats it and is content.</td></tr>
 <tr><td><code>little-clock</code></td><td><code>idle</code></td><td>not night, not party, not xmas</td><td><code>src/scenarios/day.ts</code></td><td>A small clock appears. Pip pushes it across the stage, hops beside it, winks, and it sparkles away.</td></tr>
