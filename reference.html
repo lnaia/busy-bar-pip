@@ -56,7 +56,7 @@
 <tr><td><code>weight</code></td><td>How often it is picked compared with the others that fit. Default 1.</td></tr>
 <tr><td><code>clock</code></td><td>The clock's colour while it plays.</td></tr>
 <tr><td><code>sets</code></td><td>Flags that are set while it plays, for what happens during it: a gift while "gardening".</td></tr>
-<tr><td><code>effect</code></td><td>What it changes when it ends: "garden:plant" plants the garden, "garden:grow" ages it by a day, "holiday:dressed" notes that Pip has put on the day's holiday costume.</td></tr>
+<tr><td><code>effect</code></td><td>What it changes when it ends: "garden:plant" plants the garden, "garden:grow" ages it by a day, "holiday:dressed" notes that Pip has put on the day's holiday costume; "birth:born" notes that Pip has hatched, so the birth does not play again.</td></tr>
 <tr><td><code>bare</code></td><td>The garden is not drawn behind it: the scenario needs the whole floor.</td></tr>
 <tr><td><code>wide</code></td><td>The garden covers the whole display while it plays, and the clock is small, in the top-right corner with a pixel of black around it: keep everything out of x 50 and up, y 0 to 9.</td></tr>
 <tr><td><code>corner</code></td><td>Only the clock in the corner, as in <code>wide</code>, for a scenario that uses the whole display.</td></tr>
@@ -114,6 +114,7 @@
 <tr><td><code>advent</code></td><td>1 to 24 December in the season</td></tr>
 <tr><td><code>xmas</code></td><td>25 December in the season</td></tr>
 <tr><td><code>dress-up</code></td><td>Pip has not yet put on today's holiday costume</td></tr>
+<tr><td><code>born</code></td><td>Pip has hatched: the birth has played once on this BUSY Bar</td></tr>
 <tr><td><code>playing</code></td><td>A play scenario with friends is running (set through <code>sets</code>)</td></tr>
 <tr><td><code>picnic</code></td><td>The picnic is running</td></tr>
 <tr><td><code>frog</code></td><td>The frog is on stage</td></tr>
@@ -130,6 +131,7 @@
 <tr><td><code>garden:plant</code></td><td>The garden is planted today</td></tr>
 <tr><td><code>garden:grow</code></td><td>A growing garden ages by a day, once a day</td></tr>
 <tr><td><code>holiday:dressed</code></td><td>Pip has today's holiday costume on</td></tr>
+<tr><td><code>birth:born</code></td><td>Pip has hatched, and the birth does not play again</td></tr>
 </table>
 <h2>Actions (<code>src/actions.ts</code>)</h2>
 <p>Each returns frames, to spread into a scenario's <code>frames</code>.</p>
@@ -221,6 +223,8 @@
 <tr><td><code>bloom-y</code></td><td>7</td><td>7</td></tr>
 <tr><td><code>bloom-h</code></td><td>7</td><td>7</td></tr>
 <tr><td><code>bloom-z</code></td><td>7</td><td>7</td></tr>
+<tr><td><code>what</code></td><td>3</td><td>5</td></tr>
+<tr><td><code>bang</code></td><td>1</td><td>5</td></tr>
 <tr><td><code>friend-pink</code></td><td>5</td><td>4</td></tr>
 <tr><td><code>friend-green</code></td><td>5</td><td>4</td></tr>
 <tr><td><code>friend-yellow</code></td><td>5</td><td>4</td></tr>
@@ -327,7 +331,7 @@
 <tr><td><code>new-year-eve</code></td><td><code>time:23:59</code></td><td>new-year-eve</td><td><code>src/scenarios/newyear.ts</code></td><td>31 December at 23:59. The clock goes dark. A table drops in with cookies, an apple and juice, three friends hop in, and everybody eats and drinks. In the last twenty seconds they look up and wait, and the last ten are counted down above the table.</td></tr>
 <tr><td><code>new-year</code></td><td><code>time:00:00</code></td><td>new-year-day</td><td><code>src/scenarios/newyear.ts</code></td><td>1 January at 00:00. Fireworks across the whole dark display: rockets climb, burst and bloom in yellow, pink, green and blue while Pip and the friends jump with their glasses raised. It goes on until 00:01.</td></tr>
 <tr><td><code>new-year-clock</code></td><td><code>time:00:01</code></td><td>new-year-day</td><td><code>src/scenarios/newyear.ts</code></td><td>1 January at 00:01. The last sparks fall, the friends hop off home, Pip waves, and the clock comes back in four steps, from nearly black to the night's blue. Then Pip yawns and goes back to sleep.</td></tr>
-<tr><td><code>birth</code></td><td><code>launch</code></td><td>not night</td><td><code>src/scenarios/birth.ts</code></td><td>The app starts. A bird flies in and crashes into the clock: a part of the first digit breaks off in three pieces, which land on the floor. The dazed bird leaves an egg and fades away. The egg wobbles, cracks and opens. Pip rises out, looks left, right and all around, hops and cheers. Then Pip sees the broken clock, picks the pieces up one by one, carries each on its head to the clock and fits it back. With the last piece in, the clock changes colour and Pip celebrates, walks home and waves.</td></tr>
+<tr><td><code>birth</code></td><td><code>launch</code></td><td>not night, not born</td><td><code>src/scenarios/birth.ts</code></td><td>The first time the app runs by day, and never again. A bird flies in and crashes into the clock: a part of the first digit breaks off in three pieces, which land on the floor. The dazed bird leaves an egg and fades away. The egg wobbles, cracks and opens. Pip rises out, looks left, right and all around, hops and cheers. Then Pip sees the broken clock, picks the pieces up one by one, carries each on its head to the clock and fits it back. With the last piece in, the clock changes colour and Pip celebrates, walks home and waves.</td></tr>
 <tr><td><code>hour-cheer</code></td><td><code>hour</code></td><td>not night, not party</td><td><code>src/scenarios/time.ts</code></td><td>The minute becomes :00. Three hops with both arms up and stars. The clock turns Pip's blue.</td></tr>
 <tr><td><code>party-time</code></td><td><code>time:17:00</code></td><td>not xmas</td><td><code>src/scenarios/time.ts</code></td><td>A speaker drops in. Pip paces while the friends it invited arrive: a green one walks in, a pink one lands on the speaker, a yellow one floats in, and eyes appear in the dark. Then everybody dances while the clock changes colour on the beat.</td></tr>
 <tr><td><code>disco</code></td><td><code>idle</code></td><td>party, not night</td><td><code>src/scenarios/time.ts</code></td><td>Companion only. While the companion's party flag is set, the dancing repeats instead of the daytime idle scenarios.</td></tr>
@@ -343,7 +347,9 @@
 <tr><td><code>gift-asleep-take</code></td><td><code>button:start</code></td><td>night</td><td><code>src/scenarios/gifts.ts</code></td><td>Pip wakes, takes the gift, celebrates with a heart, yawns and goes back to sleep.</td></tr>
 <tr><td><code>juggle</code></td><td><code>idle</code></td><td>not night, not party, not xmas</td><td><code>src/scenarios/companion.ts</code></td><td>Pip juggles three stars and drops them.</td></tr>
 <tr><td><code>peekaboo</code></td><td><code>idle</code></td><td>not night, not party, not xmas</td><td><code>src/scenarios/companion.ts</code></td><td>Pip ducks below the stage, peeks out, ducks again and jumps up.</td></tr>
-<tr><td><code>welcome-back</code></td><td><code>cue</code></td><td>not night</td><td><code>src/scenarios/companion.ts</code></td><td>Companion only. Played when the owner returns to the computer: a jump, both arms waving, a heart.</td></tr>
+<tr><td><code>welcome-back</code></td><td><code>cue</code></td><td>not night</td><td><code>src/scenarios/companion.ts</code></td><td>Companion only. Played when the owner returns to the computer: Pip, still looking left and right, spots them, jumps, waves both arms and sends a heart.</td></tr>
+<tr><td><code>where-are-you</code></td><td><code>idle</code></td><td>away, not night, not party, not xmas</td><td><code>src/scenarios/companion.ts</code></td><td>Companion only. Idle, by day, while nobody is at the computer. Pip looks around, wonders where the owner is, walks to the clock, calls out twice, wonders again, and walks home with a smile.</td></tr>
+<tr><td><code>knock-knock</code></td><td><code>idle</code></td><td>away, not night, not party, not xmas</td><td><code>src/scenarios/companion.ts</code></td><td>Companion only. Idle, by day, while nobody is at the computer. Pip leans in and knocks on the glass three times, listens left and right, knocks again, waves, and settles with a smile.</td></tr>
 <tr><td><code>focus-done</code></td><td><code>cue</code></td><td>not night</td><td><code>src/scenarios/companion.ts</code></td><td>Companion only. Played when the app is next opened after a BUSY session ended: a cheer with stars.</td></tr>
 </table>
 </main>
