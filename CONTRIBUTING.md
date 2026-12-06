@@ -20,7 +20,7 @@ By opening a pull request you agree to both, and the pull request template asks 
 
 ## The rules of the display
 
-1. **The time stays readable.** The clock is always on screen. A scenario may draw over it only briefly and for a reason, as the birth does.
+1. **The time stays readable.** The clock is always on screen. A scenario may draw over it only briefly and for a reason, as the birth does. There is one exception, and it is not a precedent: for the two minutes around midnight on New Year's Eve the clock is dark, and it comes back at 00:01.
 2. **A pixel of black around the clock, always.** In a `wide` or `corner` scenario the clock is small in the top-right corner: nothing goes into x 50 and up, y 0 to 9. Plants under it stand one pixel lower.
 3. **No sound.** The app plays none.
 4. **Stay on the stage when you can.** The left 24x16 pixels are cheap to draw. Anything right of x 24 costs a second, larger picture on every frame it changes: use it for moments that need it.

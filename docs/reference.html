@@ -60,6 +60,7 @@
 <tr><td><code>bare</code></td><td>The garden is not drawn behind it: the scenario needs the whole floor.</td></tr>
 <tr><td><code>wide</code></td><td>The garden covers the whole display while it plays, and the clock is small, in the top-right corner with a pixel of black around it: keep everything out of x 50 and up, y 0 to 9.</td></tr>
 <tr><td><code>corner</code></td><td>Only the clock in the corner, as in <code>wide</code>, for a scenario that uses the whole display.</td></tr>
+<tr><td><code>yields</code></td><td>A "time:" scenario may cut this one short: for a scenario that fills its minute and hands over to the next.</td></tr>
 <tr><td><code>id</code></td><td>A unique name, lower-case letters, digits and hyphens</td></tr>
 <tr><td><code>on</code></td><td>The trigger, below</td></tr>
 <tr><td><code>frames</code></td><td>The frames, in order</td></tr>
@@ -117,6 +118,8 @@
 <tr><td><code>frog</code></td><td>The frog is on stage</td></tr>
 <tr><td><code>bunny</code></td><td>The ball game is running</td></tr>
 <tr><td><code>bugs</code></td><td>The butterfly and the ladybird are on stage</td></tr>
+<tr><td><code>new-year-eve</code></td><td>31 December</td></tr>
+<tr><td><code>new-year-day</code></td><td>1 January</td></tr>
 <tr><td><code>party</code></td><td>The companion says a party is on</td></tr>
 <tr><td><code>away</code></td><td>The companion says nobody is at the computer</td></tr>
 </table>
@@ -199,6 +202,24 @@
 <tr><td><code>bunny</code></td><td>5</td><td>6</td></tr>
 <tr><td><code>ball</code></td><td>2</td><td>2</td></tr>
 <tr><td><code>ladybird</code></td><td>3</td><td>2</td></tr>
+<tr><td><code>table</code></td><td>13</td><td>4</td></tr>
+<tr><td><code>juice</code></td><td>2</td><td>3</td></tr>
+<tr><td><code>n0</code></td><td>3</td><td>5</td></tr>
+<tr><td><code>n1</code></td><td>3</td><td>5</td></tr>
+<tr><td><code>n2</code></td><td>3</td><td>5</td></tr>
+<tr><td><code>n3</code></td><td>3</td><td>5</td></tr>
+<tr><td><code>n4</code></td><td>3</td><td>5</td></tr>
+<tr><td><code>n5</code></td><td>3</td><td>5</td></tr>
+<tr><td><code>n6</code></td><td>3</td><td>5</td></tr>
+<tr><td><code>n7</code></td><td>3</td><td>5</td></tr>
+<tr><td><code>n8</code></td><td>3</td><td>5</td></tr>
+<tr><td><code>n9</code></td><td>3</td><td>5</td></tr>
+<tr><td><code>boom-y</code></td><td>5</td><td>5</td></tr>
+<tr><td><code>boom-h</code></td><td>5</td><td>5</td></tr>
+<tr><td><code>boom-n</code></td><td>5</td><td>5</td></tr>
+<tr><td><code>bloom-y</code></td><td>7</td><td>7</td></tr>
+<tr><td><code>bloom-h</code></td><td>7</td><td>7</td></tr>
+<tr><td><code>bloom-z</code></td><td>7</td><td>7</td></tr>
 <tr><td><code>friend-pink</code></td><td>5</td><td>4</td></tr>
 <tr><td><code>friend-green</code></td><td>5</td><td>4</td></tr>
 <tr><td><code>friend-yellow</code></td><td>5</td><td>4</td></tr>
@@ -300,6 +321,9 @@
 <tr><td><code>play-gift-frog</code></td><td><code>button:start</code></td><td>frog</td><td><code>src/scenarios/play.ts</code></td><td>Start pressed while the frog is about. The gift falls, Pip catches it, and the frog leaps along with every hop.</td></tr>
 <tr><td><code>play-gift-bunny</code></td><td><code>button:start</code></td><td>bunny</td><td><code>src/scenarios/play.ts</code></td><td>Start pressed during the ball game. The gift falls, Pip catches it, and the bunny and the ball bounce along.</td></tr>
 <tr><td><code>play-gift-bugs</code></td><td><code>button:start</code></td><td>bugs</td><td><code>src/scenarios/play.ts</code></td><td>Start pressed while the bugs are about. The gift falls, Pip catches it, and the butterfly and the ladybird flutter around the celebration.</td></tr>
+<tr><td><code>new-year-eve</code></td><td><code>time:23:59</code></td><td>new-year-eve</td><td><code>src/scenarios/newyear.ts</code></td><td>31 December at 23:59. The clock goes dark. A table drops in with cookies, an apple and juice, three friends hop in, and everybody eats and drinks. In the last twenty seconds they look up and wait, and the last ten are counted down above the table.</td></tr>
+<tr><td><code>new-year</code></td><td><code>time:00:00</code></td><td>new-year-day</td><td><code>src/scenarios/newyear.ts</code></td><td>1 January at 00:00. Fireworks across the whole dark display: rockets climb, burst and bloom in yellow, pink, green and blue while Pip and the friends jump with their glasses raised. It goes on until 00:01.</td></tr>
+<tr><td><code>new-year-clock</code></td><td><code>time:00:01</code></td><td>new-year-day</td><td><code>src/scenarios/newyear.ts</code></td><td>1 January at 00:01. The last sparks fall, the friends hop off home, Pip waves, and the clock comes back in four steps, from nearly black to the night's blue. Then Pip yawns and goes back to sleep.</td></tr>
 <tr><td><code>birth</code></td><td><code>launch</code></td><td>not night</td><td><code>src/scenarios/birth.ts</code></td><td>The app starts. A bird flies in and crashes into the clock: a part of the first digit breaks off in three pieces, which land on the floor. The dazed bird leaves an egg and fades away. The egg wobbles, cracks and opens. Pip rises out, looks left, right and all around, hops and cheers. Then Pip sees the broken clock, picks the pieces up one by one, carries each on its head to the clock and fits it back. With the last piece in, the clock changes colour and Pip celebrates, walks home and waves.</td></tr>
 <tr><td><code>hour-cheer</code></td><td><code>hour</code></td><td>not night, not party</td><td><code>src/scenarios/time.ts</code></td><td>The minute becomes :00. Three hops with both arms up and stars. The clock turns Pip's blue.</td></tr>
 <tr><td><code>party-time</code></td><td><code>time:17:00</code></td><td>not xmas</td><td><code>src/scenarios/time.ts</code></td><td>A speaker drops in. Pip paces while the friends it invited arrive: a green one walks in, a pink one lands on the speaker, a yellow one floats in, and eyes appear in the dark. Then everybody dances while the clock changes colour on the beat.</td></tr>

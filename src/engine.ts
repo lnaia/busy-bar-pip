@@ -82,6 +82,8 @@ export type Scenario = {
   wide?: boolean;
   /** Only the clock in the corner, as in `wide`, for a scenario that uses the whole display. */
   corner?: boolean;
+  /** A "time:" scenario may cut this one short: for a scenario that fills its minute and hands over to the next. */
+  yields?: boolean;
   frames: Frame[];
 };
 

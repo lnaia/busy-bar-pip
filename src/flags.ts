@@ -23,4 +23,5 @@ export type FlagName =
   | "garden-new" | "garden-growing" | "garden-bloom" | "garden-decay" | "garden-boost" | "gardening"
   | "holiday" | "advent" | "xmas" | "dress-up"
   | "playing" | "picnic" | "frog" | "bunny" | "bugs"
+  | "new-year-eve" | "new-year-day"
   | "party" | "away";

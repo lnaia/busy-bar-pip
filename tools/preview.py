@@ -53,7 +53,8 @@ try:
     raw = f"{work}/raw.gif"
     # The scenario loops. Wait for the start of a loop, so that the first tile is the first frame, give or take a tile.
     time.sleep((ms - (time.time() - began + LEAD) * 1000 % ms) / 1000)
-    run("record", "--gif", "--seconds", str(ms // 1000 + 1), "--out", raw)
+    seconds = ms // 1000 + 1
+    run("record", "--gif", "--seconds", str(seconds), *(["--fps", str(750 // seconds)] if seconds * 25 > 750 else []), "--out", raw)
     subprocess.run(["magick", raw, "-coalesce", "+repage", f"{work}/f-%04d.png"])
     info = subprocess.run(["magick", "identify", "-format", "%T %#\n", raw], capture_output=True, text=True).stdout.split("\n")
     names = sorted(f for f in os.listdir(work) if f.startswith("f-"))

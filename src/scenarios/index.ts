@@ -10,12 +10,13 @@ import { GARDEN_SCENARIOS } from "./garden";
 import { HOLIDAY_SCENARIOS } from "./holiday";
 import { DAY_SCENARIOS } from "./day";
 import { PLAY_SCENARIOS } from "./play";
+import { NEW_YEAR_SCENARIOS } from "./newyear";
 import { BIRTH_SCENARIOS } from "./birth";
 import { TIME_SCENARIOS } from "./time";
 import { GIFT_SCENARIOS } from "./gifts";
 import { COMPANION_SCENARIOS } from "./companion";
 import type { Scenario } from "../engine";
-import { WHITE } from "./shared";
+import { WHITE, built } from "./shared";
 
 export { FLAGS } from "../flags";
 
@@ -24,11 +25,13 @@ export const SCENARIOS: Scenario[] = [
   ...HOLIDAY_SCENARIOS,
   ...DAY_SCENARIOS,
   ...PLAY_SCENARIOS,
+  ...NEW_YEAR_SCENARIOS,
   ...BIRTH_SCENARIOS,
   ...TIME_SCENARIOS,
   ...GIFT_SCENARIOS,
   ...COMPANION_SCENARIOS,
 ];
+built();
 
 /** The clock's colour when a scenario names none. */
 export const CLOCK_COLOR = WHITE;
