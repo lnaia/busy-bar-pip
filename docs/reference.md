@@ -196,6 +196,8 @@ A sprite row is a string, one letter per pixel; `.` is empty.
 | `bloom-y` | 7 | 7 |
 | `bloom-h` | 7 | 7 |
 | `bloom-z` | 7 | 7 |
+| `what` | 3 | 5 |
+| `bang` | 1 | 5 |
 | `friend-pink` | 5 | 4 |
 | `friend-green` | 5 | 4 |
 | `friend-yellow` | 5 | 4 |
@@ -319,5 +321,7 @@ A sprite row is a string, one letter per pixel; `.` is empty.
 | `gift-asleep-take` | `button:start` | night | `src/scenarios/gifts.ts` | Pip wakes, takes the gift, celebrates with a heart, yawns and goes back to sleep. |
 | `juggle` | `idle` | not night, not party, not xmas | `src/scenarios/companion.ts` | Pip juggles three stars and drops them. |
 | `peekaboo` | `idle` | not night, not party, not xmas | `src/scenarios/companion.ts` | Pip ducks below the stage, peeks out, ducks again and jumps up. |
-| `welcome-back` | `cue` | not night | `src/scenarios/companion.ts` | Companion only. Played when the owner returns to the computer: a jump, both arms waving, a heart. |
+| `welcome-back` | `cue` | not night | `src/scenarios/companion.ts` | Companion only. Played when the owner returns to the computer: Pip, still looking left and right, spots them, jumps, waves both arms and sends a heart. |
+| `where-are-you` | `idle` | away, not night, not party, not xmas | `src/scenarios/companion.ts` | Companion only. Idle, by day, while nobody is at the computer. Pip looks around, wonders where the owner is, walks to the clock, calls out twice, wonders again, and walks home with a smile. |
+| `knock-knock` | `idle` | away, not night, not party, not xmas | `src/scenarios/companion.ts` | Companion only. Idle, by day, while nobody is at the computer. Pip leans in and knocks on the glass three times, listens left and right, knocks again, waves, and settles with a smile. |
 | `focus-done` | `cue` | not night | `src/scenarios/companion.ts` | Companion only. Played when the app is next opened after a BUSY session ended: a cheer with stars. |

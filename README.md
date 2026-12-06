@@ -134,7 +134,8 @@ Then set the app's "Companion address" to `<your computer's address>:8642`. The 
 
 | The companion notices | Pip |
 | --- | --- |
-| You come back | Jumps and waves with both arms |
+| You are away from the computer for two minutes | Looks for you, calls out, knocks on the glass |
+| You come back | Spots you, jumps and waves with both arms |
 | A BUSY session ended | Cheers the next time the app is open |
 | Friday 17:00, or `curl "localhost:8642/party?minutes=5"` | Keeps the party going |
 | `curl "localhost:8642/camping?mode=on"` | Camps by a fire on any night |

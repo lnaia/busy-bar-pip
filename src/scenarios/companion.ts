@@ -1,7 +1,7 @@
 // Idle fooling around, and the scenarios the optional companion program cues.
 
 import type { Scenario } from "../engine";
-import { repeat } from "../actions";
+import { lookAround, repeat, walk, wave } from "../actions";
 import { GREEN, at, DAY } from "./shared";
 
 export const COMPANION_SCENARIOS: Scenario[] = [
@@ -43,12 +43,14 @@ export const COMPANION_SCENARIOS: Scenario[] = [
   // Somebody came back.
   // group: With the companion :: These need the optional companion program. Without it they never play.
   {
-    // about: Companion only. Played when the owner returns to the computer: a jump, both arms waving, a heart.
+    // about: Companion only. Played when the owner returns to the computer: Pip, still looking left and right, spots them, jumps, waves both arms and sends a heart.
     id: "welcome-back",
     on: "cue",
     unless: ["night"],
     frames: [
-      { ms: 300, mouth: "o" },
+      { ms: 350, look: "left", mouth: "flat" },
+      { ms: 350, look: "right", mouth: "flat" },
+      { ms: 400, mouth: "o", props: [at("bang", 9, 1)] },
       { ms: 160, y: -3, mouth: "open", arm: "up1", armLeft: "up1" },
       { ms: 200, y: 0, eyes: "happy", mouth: "open" },
       ...repeat(3, [
@@ -58,6 +60,54 @@ export const COMPANION_SCENARIOS: Scenario[] = [
       { ms: 300, eyes: "happy", props: [at("heart", 7, 3)] },
       { ms: 300, eyes: "happy", props: [at("heart", 7, 0)] },
       { ms: 400, eyes: "wink" },
+    ],
+  },
+  // Nobody is at the computer: Pip tries to get the owner's attention.
+  {
+    // about: Companion only. Idle, by day, while nobody is at the computer. Pip looks around, wonders where the owner is, walks to the clock, calls out twice, wonders again, and walks home with a smile.
+    id: "where-are-you",
+    on: "idle",
+    if: ["away"],
+    unless: DAY,
+    frames: [
+      { ms: 400, mouth: "o" },
+      ...lookAround(),
+      { ms: 600, look: "up", mouth: "o", props: [at("what", 8, 1)] },
+      ...walk(0, 8),
+      { ms: 500, x: 8, look: "right", mouth: "o" },
+      ...repeat(2, [
+        { ms: 300, x: 8, y: -1, look: "right", mouth: "open", arm: "up1", armLeft: "up1" },
+        { ms: 400, x: 8, look: "right", mouth: "o" },
+      ]),
+      { ms: 700, x: 8, look: "upright", mouth: "flat", props: [at("what", 16, 1)] },
+      ...walk(8, 0),
+      { ms: 500, mouth: "flat" },
+      { ms: 600, eyes: "happy" },
+    ],
+  },
+  {
+    // about: Companion only. Idle, by day, while nobody is at the computer. Pip leans in and knocks on the glass three times, listens left and right, knocks again, waves, and settles with a smile.
+    id: "knock-knock",
+    on: "idle",
+    if: ["away"],
+    unless: DAY,
+    frames: [
+      { ms: 400 },
+      { ms: 300, y: 1 },
+      ...repeat(3, [
+        { ms: 150, y: 1, arm: "up1", props: [at("spark", 16, 8)] },
+        { ms: 150, y: 1, arm: "up2" },
+      ]),
+      { ms: 600, y: 1, look: "left", mouth: "o" },
+      { ms: 600, y: 1, look: "right", mouth: "o" },
+      ...repeat(3, [
+        { ms: 150, y: 1, arm: "up1", props: [at("spark", 16, 8)] },
+        { ms: 150, y: 1, arm: "up2" },
+      ]),
+      { ms: 400, mouth: "o" },
+      ...wave(3),
+      { ms: 500, mouth: "flat" },
+      { ms: 600, eyes: "happy" },
     ],
   },
   // A BUSY session ended while the app was closed.

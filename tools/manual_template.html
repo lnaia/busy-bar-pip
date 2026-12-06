@@ -99,10 +99,11 @@ __SECTIONS__
 <table id="palette"><tr><th>Character</th><th>Colour</th><th>Used for</th></tr></table>
 
 <h2 id="companion">The companion: which scenarios need it, and why</h2>
-<p>__REST__ of the __COUNT__ scenarios need nothing but the BUSY Bar. The other three, and one variation, depend on something the bar cannot know by itself:</p>
+<p>__REST__ of the __COUNT__ scenarios need nothing but the BUSY Bar. The other five, and one variation, depend on something the bar cannot know by itself:</p>
 <table>
   <tr><th>Scenario</th><th>What the bar cannot know</th><th>Without the companion</th></tr>
   <tr><td><code>welcome-back</code></td><td>Whether someone is at the computer. The companion runs on the computer and sees how long it has been idle</td><td>Never plays</td></tr>
+  <tr><td><code>where-are-you</code>, <code>knock-knock</code></td><td>That nobody has been at the computer for two minutes. Pip tries to get the owner's attention only then</td><td>Never play</td></tr>
   <tr><td><code>focus-done</code></td><td>That a BUSY session ended. During a session the bar's timer has the screen and the app is closed, so the app does not see it end. The companion reads the bar's own HTTP API and tells the app when it next asks</td><td>Never plays</td></tr>
   <tr><td><code>disco</code></td><td>That a party is on at another time than 17:00. The app only has the clock; a party on request has to be announced from outside</td><td>Never plays. The 17:00 party (<code>party-time</code>) needs no companion</td></tr>
   <tr><td><code>campfire</code> on any night</td><td>That camping was asked for on a weeknight</td><td>Plays on Friday and Saturday nights, by the clock</td></tr>
@@ -111,6 +112,7 @@ __SECTIONS__
 <p>An optional program on the owner's computer: <code>node companion/server.mjs</code>. The app's "Companion address" setting points at it. Every 15 seconds the app asks it one question and gets back the flags that apply and, at most, the id of one scenario to play. It never sends a scenario: all __COUNT__ are inside the app. With no companion, or when it stops answering, Pip behaves as described above and asks less and less often.</p>
 <table>
   <tr><th>The companion knows</th><th>How</th><th>Effect on Pip</th></tr>
+  <tr><td>Nobody is at the computer</td><td>No key or mouse for two minutes (<code>--away</code>)</td><td>Flag <code>away</code>: <code>where-are-you</code> and <code>knock-knock</code> join the daytime idle scenarios</td></tr>
   <tr><td>The owner came back</td><td>Idle time resets</td><td>Plays <code>welcome-back</code></td></tr>
   <tr><td>A BUSY session ended</td><td>Reads the bar's own HTTP API. The app is closed during a session</td><td>Plays <code>focus-done</code> at the app's next ask</td></tr>
   <tr><td>A party is on</td><td>Fridays 17:00 to 17:05, or on request: <code>curl localhost:8642/party?minutes=5</code></td><td>Flag <code>party</code>: <code>disco</code> replaces the daytime idle scenarios</td></tr>

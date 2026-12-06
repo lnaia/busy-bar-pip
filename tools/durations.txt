@@ -27,6 +27,7 @@ good-morning 6060
 holiday-dress 3120
 hour-cheer 3220
 juggle 2960
+knock-knock 6520
 little-clock 5280
 new-year 64000
 new-year-clock 4900
@@ -51,4 +52,5 @@ santa-friend-yellow 5600
 santa-gifts 5420
 santa-morning 4420
 say-hi 2460
-welcome-back 2860
+welcome-back 3660
+where-are-you 7340

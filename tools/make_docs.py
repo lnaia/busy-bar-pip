@@ -112,7 +112,7 @@ for m in re.finditer(r"/\*\*((?:[^*]|\*(?!/))*)\*/\nexport (?:const|function) (\
     act_rows.append(f"  <tr><td><code>{m.group(2)}{html.escape(m.group(3))}</code></td><td>{re.sub(r"`([^`]+)`", r"<code>\1</code>", html.escape(text))}</td><td>{', '.join(f'<code>{u}</code>' for u in used) or 'only through helpers'}</td></tr>")
 used = [x["id"] for x in SCENES if re.search(r"\bblink\(", x["block"])]
 act_rows.append(f"  <tr><td><code>blink()</code></td><td>One blink.</td><td>{', '.join(f'<code>{u}</code>' for u in used) or 'only through helpers'}</td></tr>")
-page = (PAGE.replace("__COUNT__", str(len(meta))).replace("__SECTIONS__", sections).replace("__ACTIONS__", "\n".join(act_rows)).replace("__NACTIONS__", str(len(act_rows))).replace("__REST__", str(len(meta) - 3)).replace("__NAV__", NAV)
+page = (PAGE.replace("__COUNT__", str(len(meta))).replace("__SECTIONS__", sections).replace("__ACTIONS__", "\n".join(act_rows)).replace("__NACTIONS__", str(len(act_rows))).replace("__REST__", str(len(meta) - 5)).replace("__NAV__", NAV)
         .replace("__DATA__", json.dumps(data)).replace("__USES__", json.dumps(uses)))
 open(out, "w").write(page)
 print(out, len(meta), "scenarios", len(page) // 1024, "KiB")

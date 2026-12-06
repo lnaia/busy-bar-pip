@@ -117,6 +117,9 @@ export const PROPS = {
   "bloom-y": ["..Y.Y..", ".Y...Y.", "Y.....Y", "...Y...", "Y.....Y", ".Y...Y.", "..Y.Y.."],
   "bloom-h": ["..H.H..", ".H...H.", "H.....H", "...H...", "H.....H", ".H...H.", "..H.H.."],
   "bloom-z": ["..Z.Z..", ".Z...Z.", "Z.....Z", "...Z...", "Z.....Z", ".Z...Z.", "..Z.Z.."],
+  // A question and a discovery, above Pip's head.
+  what: ["YYY", "..Y", ".Y.", "...", ".Y."],
+  bang: ["Y", "Y", "Y", ".", "Y"],
   // Pip's friends at a party.
   "friend-pink": [".HHH.", "HPHPH", "HHHHH", "H.H.H"],
   "friend-green": [".NNN.", "NPNPN", "NNNNN", "N.N.N"],
