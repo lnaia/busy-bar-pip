@@ -112,6 +112,11 @@
 <tr><td><code>advent</code></td><td>1 to 24 December in the season</td></tr>
 <tr><td><code>xmas</code></td><td>25 December in the season</td></tr>
 <tr><td><code>dress-up</code></td><td>Pip has not yet put on today's holiday costume</td></tr>
+<tr><td><code>playing</code></td><td>A play scenario with friends is running (set through <code>sets</code>)</td></tr>
+<tr><td><code>picnic</code></td><td>The picnic is running</td></tr>
+<tr><td><code>frog</code></td><td>The frog is on stage</td></tr>
+<tr><td><code>bunny</code></td><td>The ball game is running</td></tr>
+<tr><td><code>bugs</code></td><td>The butterfly and the ladybird are on stage</td></tr>
 <tr><td><code>party</code></td><td>The companion says a party is on</td></tr>
 <tr><td><code>away</code></td><td>The companion says nobody is at the computer</td></tr>
 </table>
@@ -185,6 +190,15 @@
 <tr><td><code>note</code></td><td>3</td><td>3</td></tr>
 <tr><td><code>note-pink</code></td><td>3</td><td>3</td></tr>
 <tr><td><code>guest</code></td><td>5</td><td>2</td></tr>
+<tr><td><code>blanket-roll</code></td><td>3</td><td>2</td></tr>
+<tr><td><code>blanket-half</code></td><td>12</td><td>1</td></tr>
+<tr><td><code>blanket</code></td><td>24</td><td>1</td></tr>
+<tr><td><code>basket</code></td><td>3</td><td>3</td></tr>
+<tr><td><code>frog</code></td><td>5</td><td>3</td></tr>
+<tr><td><code>frog-leap</code></td><td>5</td><td>3</td></tr>
+<tr><td><code>bunny</code></td><td>5</td><td>6</td></tr>
+<tr><td><code>ball</code></td><td>2</td><td>2</td></tr>
+<tr><td><code>ladybird</code></td><td>3</td><td>2</td></tr>
 <tr><td><code>friend-pink</code></td><td>5</td><td>4</td></tr>
 <tr><td><code>friend-green</code></td><td>5</td><td>4</td></tr>
 <tr><td><code>friend-yellow</code></td><td>5</td><td>4</td></tr>
@@ -278,6 +292,14 @@
 <tr><td><code>dig</code></td><td><code>idle</code></td><td>not night, not party, not xmas</td><td><code>src/scenarios/day.ts</code></td><td>Pip digs at the ground, a root comes up, Pip eats it and is content.</td></tr>
 <tr><td><code>little-clock</code></td><td><code>idle</code></td><td>not night, not party, not xmas</td><td><code>src/scenarios/day.ts</code></td><td>A small clock appears. Pip pushes it across the stage, hops beside it, winks, and it sparkles away.</td></tr>
 <tr><td><code>say-hi</code></td><td><code>button:ok</code></td><td>not night</td><td><code>src/scenarios/day.ts</code></td><td>The wheel's button. Pip waves back and winks.</td></tr>
+<tr><td><code>picnic</code></td><td><code>idle</code></td><td>not night, not party, not xmas</td><td><code>src/scenarios/play.ts</code></td><td>Idle, by day. Pip walks in carrying a rolled blanket, spreads it along the floor and sets down a basket. A pink friend and a green friend arrive and sit on either side. An apple comes out of the basket, everybody munches, a heart rises, and the friends hop off home.</td></tr>
+<tr><td><code>chase-the-frog</code></td><td><code>idle</code></td><td>not night, not party, not xmas</td><td><code>src/scenarios/play.ts</code></td><td>Idle, by day. A frog hops in. Pip goes after it, the frog leaps clean over Pip, Pip turns and follows, and the frog jumps onto Pip's head. Both hold still, pleased, then the frog hops away and Pip waves.</td></tr>
+<tr><td><code>bunny-ball</code></td><td><code>idle</code></td><td>not night, not party, not xmas</td><td><code>src/scenarios/play.ts</code></td><td>Idle, by day. A bunny hops in with a ball. Pip and the bunny pass it back and forth until Pip misses and it flies off. The bunny leaps over Pip to fetch it, comes back with it, and both cheer.</td></tr>
+<tr><td><code>bug-parade</code></td><td><code>idle</code></td><td>not night, not party, not xmas</td><td><code>src/scenarios/play.ts</code></td><td>Idle, by day. A butterfly and a ladybird fly in across the clock and loop over the stage. Pip runs after them one way and back the other, then holds still: the butterfly lands on Pip's head and the ladybird beside it. A heart, and they fly off over the clock while Pip waves.</td></tr>
+<tr><td><code>play-gift-picnic</code></td><td><code>button:start</code></td><td>picnic</td><td><code>src/scenarios/play.ts</code></td><td>Start pressed during the picnic. The gift falls, Pip catches it, and Pip and both friends hop on the blanket until it turns into a heart.</td></tr>
+<tr><td><code>play-gift-frog</code></td><td><code>button:start</code></td><td>frog</td><td><code>src/scenarios/play.ts</code></td><td>Start pressed while the frog is about. The gift falls, Pip catches it, and the frog leaps along with every hop.</td></tr>
+<tr><td><code>play-gift-bunny</code></td><td><code>button:start</code></td><td>bunny</td><td><code>src/scenarios/play.ts</code></td><td>Start pressed during the ball game. The gift falls, Pip catches it, and the bunny and the ball bounce along.</td></tr>
+<tr><td><code>play-gift-bugs</code></td><td><code>button:start</code></td><td>bugs</td><td><code>src/scenarios/play.ts</code></td><td>Start pressed while the bugs are about. The gift falls, Pip catches it, and the butterfly and the ladybird flutter around the celebration.</td></tr>
 <tr><td><code>birth</code></td><td><code>launch</code></td><td>not night</td><td><code>src/scenarios/birth.ts</code></td><td>The app starts. A bird flies in and crashes into the clock: a part of the first digit breaks off in three pieces, which land on the floor. The dazed bird leaves an egg and fades away. The egg wobbles, cracks and opens. Pip rises out, looks left, right and all around, hops and cheers. Then Pip sees the broken clock, picks the pieces up one by one, carries each on its head to the clock and fits it back. With the last piece in, the clock changes colour and Pip celebrates, walks home and waves.</td></tr>
 <tr><td><code>hour-cheer</code></td><td><code>hour</code></td><td>not night, not party</td><td><code>src/scenarios/time.ts</code></td><td>The minute becomes :00. Three hops with both arms up and stars. The clock turns Pip's blue.</td></tr>
 <tr><td><code>party-time</code></td><td><code>time:17:00</code></td><td>not xmas</td><td><code>src/scenarios/time.ts</code></td><td>A speaker drops in. Pip paces while the friends it invited arrive: a green one walks in, a pink one lands on the speaker, a yellow one floats in, and eyes appear in the dark. Then everybody dances while the clock changes colour on the beat.</td></tr>
@@ -285,9 +307,9 @@
 <tr><td><code>asleep</code></td><td><code>idle</code></td><td>night, not camping, not xmas</td><td><code>src/scenarios/time.ts</code></td><td>Replaces every daytime idle scenario. Eyes closed, slow breathing, the mouth opens on the out-breath, z's rise. The clock dims.</td></tr>
 <tr><td><code>campfire</code></td><td><code>idle</code></td><td>night, camping, not xmas</td><td><code>src/scenarios/time.ts</code></td><td>Friday and Saturday nights. Pip sits by a fire with a tent, the moon and stars, eyes half closed, and dozes off.</td></tr>
 <tr><td><code>good-morning</code></td><td><code>time:07:00</code></td><td>not xmas</td><td><code>src/scenarios/time.ts</code></td><td>Wakes with half-closed eyes, yawns with both arms stretched, waves. The clock turns yellow. Replaces the hour cheer at 07:00.</td></tr>
-<tr><td><code>gift</code></td><td><code>button:start</code></td><td>not night, not gardening</td><td><code>src/scenarios/gifts.ts</code></td><td>A gift box falls. Pip reaches up, catches it on the head, hops with it, and it turns into a heart.</td></tr>
-<tr><td><code>gift-apple</code></td><td><code>button:start</code></td><td>not night, not gardening</td><td><code>src/scenarios/gifts.ts</code></td><td>An apple lands on the floor. Pip walks over, opens wide, eats it and is content.</td></tr>
-<tr><td><code>gift-stars</code></td><td><code>button:start</code></td><td>not night, not gardening</td><td><code>src/scenarios/gifts.ts</code></td><td>A shower of stars. Pip watches with an open mouth, then cheers with both arms.</td></tr>
+<tr><td><code>gift</code></td><td><code>button:start</code></td><td>not night, not gardening, not playing</td><td><code>src/scenarios/gifts.ts</code></td><td>A gift box falls. Pip reaches up, catches it on the head, hops with it, and it turns into a heart.</td></tr>
+<tr><td><code>gift-apple</code></td><td><code>button:start</code></td><td>not night, not gardening, not playing</td><td><code>src/scenarios/gifts.ts</code></td><td>An apple lands on the floor. Pip walks over, opens wide, eats it and is content.</td></tr>
+<tr><td><code>gift-stars</code></td><td><code>button:start</code></td><td>not night, not gardening, not playing</td><td><code>src/scenarios/gifts.ts</code></td><td>A shower of stars. Pip watches with an open mouth, then cheers with both arms.</td></tr>
 <tr><td><code>gift-asleep-snore</code></td><td><code>button:start</code></td><td>night</td><td><code>src/scenarios/gifts.ts</code></td><td>The gift lands on sleeping Pip and rolls off. Pip frowns in its sleep and keeps sleeping.</td></tr>
 <tr><td><code>gift-asleep-peek</code></td><td><code>button:start</code></td><td>night</td><td><code>src/scenarios/gifts.ts</code></td><td>The gift rolls off. One eye opens, looks at it, and closes again.</td></tr>
 <tr><td><code>gift-asleep-look</code></td><td><code>button:start</code></td><td>night</td><td><code>src/scenarios/gifts.ts</code></td><td>The gift rolls off. Both eyes half open, Pip looks at it, frowns, yawns and goes back to sleep.</td></tr>

@@ -43,14 +43,30 @@
 <main>
 <nav class="site"><a href="index.html">Pip</a><a href="manual.html">Manual</a><a href="ai.html">Build with AI</a><a href="reference.html">Reference</a><a href="contributing.html">Contributing</a><a href="ethics.html">Code of ethics</a><a href="character-licence.html">Character licence</a><a href="https://github.com/lnaia/busy-bar-pip">Source</a></nav>
 <h1>Pip: the manual</h1>
-<p class="sub">A clock for the BUSY Bar with a character living next to the time. 41 scenarios, recorded on BUSY Bar Emulator 0.1.0-beta.8 (firmware 1.5.1) on 6 December 2026. Each recording is one pass of the scenario, looped. The app makes no sound.</p>
-<nav><a href="#holiday">Holiday</a><a href="#garden">Garden</a><a href="#triggers">Triggers</a><a href="#faces-h">Faces</a><a href="#companion">Companion</a><a href="#replay">Replay on the emulator</a><a href="#left-out">Not verified</a></nav>
+<p class="sub">A clock for the BUSY Bar with a character living next to the time. 49 scenarios, recorded on BUSY Bar Emulator 0.1.0-beta.8 (firmware 1.5.1) on 6 December 2026. Each recording is one pass of the scenario, looped. The app makes no sound.</p>
+<nav><a href="#holiday">Holiday</a><a href="#garden">Garden</a><a href="#triggers">Triggers</a><a href="#faces-h">Faces</a><a href="#behaviours">Actions</a><a href="#companion">Companion</a><a href="#replay">Replay on the emulator</a><a href="#left-out">Not verified</a></nav>
 
 <h2>Screen layout</h2>
 <p>The front display is 72x16 pixels. The left 24x16 is the stage, drawn as one bitmap and sent only when a frame changes. The rest is the clock, a text element the firmware renders, sent once a minute or when its colour changes. Pip is 9x8 and stands at x 5, y 8. When Pip or a prop goes past x 24, that part is drawn in a second picture over the clock, sent only when it changes. The birth uses it for the bird, the hole in the clock and the repair.</p>
 
-<h2>Actions and scenarios</h2>
-<p>An action is a small thing Pip does: breathe, blink, glance, look around, wave, hop, cheer, munch, walk. Actions are in <code>src/actions.ts</code> and are not played by themselves. A scenario is a small story with something happening in it, built out of actions and frames of its own. <a href="contributing.html">Contributing</a> says what makes a good one, and <a href="ethics.html">Pip's code of ethics</a> says who Pip is.</p>
+<h2 id="behaviours">Everything Pip does</h2>
+<p>This page shows all of it: the 11 actions in the table below, and all 49 scenarios further down, each with a recording.</p>
+<p>An action is a small thing Pip does, such as a wave or a hop. Actions are in <code>src/actions.ts</code> and are never played by themselves. A scenario is a small story with something happening in it, built out of actions and frames of its own. <a href="contributing.html">Contributing</a> says what makes a good one, and <a href="ethics.html">Pip's code of ethics</a> says who Pip is.</p>
+<table>
+  <tr><th>Action</th><th>What Pip does</th><th>Scenarios that call it directly</th></tr>
+  <tr><td><code>repeat(times: number, frames: Frame[])</code></td><td>The same frames <code>times</code> times over.</td><td><code>garden-enjoy-bloom</code>, <code>garden-enjoy-decay</code>, <code>dig</code>, <code>hour-cheer</code>, <code>party-time</code>, <code>disco</code>, <code>campfire</code>, <code>gift-stars</code>, <code>juggle</code>, <code>welcome-back</code>, <code>focus-done</code></td></tr>
+  <tr><td><code>place(base: Partial&lt;Frame&gt;, frames: Frame[])</code></td><td>Frames played somewhere else, or with company: <code>base</code>&#x27;s x and y are added to each frame&#x27;s, its props are put behind each frame&#x27;s own, and its other fields apply where a frame does not set them.</td><td><code>garden-plant</code>, <code>garden-tend-growing</code>, <code>garden-tend-bloom</code>, <code>garden-enjoy-growing</code>, <code>garden-enjoy-bloom</code>, <code>garden-enjoy-decay</code>, <code>garden-gift-grow</code>, <code>holiday-dress</code>, <code>santa-eve</code>, <code>santa-cookies</code>, <code>santa-morning</code>, <code>santa-gifts</code>, <code>picnic</code>, <code>birth</code></td></tr>
+  <tr><td><code>breathe()</code></td><td>One slow breath.</td><td><code>rest</code></td></tr>
+  <tr><td><code>glance()</code></td><td>A look to the left and to the right.</td><td><code>birth</code></td></tr>
+  <tr><td><code>lookAround()</code></td><td>The eyes roll all the way around, twice.</td><td><code>birth</code></td></tr>
+  <tr><td><code>wave(times = 4)</code></td><td>A wave with the right arm.</td><td><code>garden-enjoy-bloom</code>, <code>say-hi</code>, <code>chase-the-frog</code>, <code>bunny-ball</code>, <code>birth</code>, <code>party-time</code>, <code>good-morning</code></td></tr>
+  <tr><td><code>hop(times = 2)</code></td><td>Hops on the spot, arms up at the top.</td><td><code>garden-tend-bloom</code>, <code>garden-enjoy-growing</code>, <code>garden-gift-grow</code>, <code>holiday-dress</code>, <code>santa-morning</code>, <code>santa-gifts</code>, <code>picnic</code>, <code>birth</code></td></tr>
+  <tr><td><code>cheer(times = 4)</code></td><td>Both arms shake in the air.</td><td><code>garden-plant</code>, <code>garden-tend-growing</code>, <code>garden-tend-bloom</code>, <code>garden-enjoy-growing</code>, <code>garden-gift-grow</code>, <code>garden-gift</code>, <code>holiday-dress</code>, <code>santa-eve</code>, <code>santa-morning</code>, <code>santa-gifts</code>, <code>bunny-ball</code>, <code>birth</code></td></tr>
+  <tr><td><code>munch(times = 3)</code></td><td>Chewing.</td><td><code>santa-cookies</code>, <code>dig</code>, <code>picnic</code>, <code>gift-apple</code></td></tr>
+  <tr><td><code>walk(from: number, to: number, step = 2)</code></td><td>Steps from offset <code>from</code> to offset <code>to</code>, looking where Pip goes. The first frame is one step in.</td><td><code>santa-gifts</code>, <code>picnic</code>, <code>chase-the-frog</code>, <code>birth</code></td></tr>
+  <tr><td><code>blink()</code></td><td>One blink.</td><td><code>rest</code>, <code>birth</code></td></tr>
+</table>
+<p>A scenario's own helper functions also call actions; those uses are not counted here.</p>
 
 <h2 id="triggers">Triggers</h2>
 <table>
@@ -203,31 +219,31 @@
   <img src="gifs/nibble-the-clock.gif" alt="nibble-the-clock" width="576" height="128" loading="lazy">
   <h3><code>nibble-the-clock</code></h3>
   <p>Pip walks to the clock, opens wide and bites it twice. The clock flashes and does not give. Pip frowns, shakes its head and walks back.</p>
-  <dl><dt>Trigger</dt><dd><code>idle</code></dd><dt>Condition</dt><dd>not night, not party, not xmas</dd><dt>Length</dt><dd>4.6 s</dd><dt>Chance</dt><dd>1 of 5 (20%)</dd></dl>
+  <dl><dt>Trigger</dt><dd><code>idle</code></dd><dt>Condition</dt><dd>not night, not party, not xmas</dd><dt>Length</dt><dd>4.6 s</dd><dt>Chance</dt><dd>1 of 9 (11%)</dd></dl>
 </article>
 <article class="card">
   <img src="gifs/dig.gif" alt="dig" width="576" height="128" loading="lazy">
   <h3><code>dig</code></h3>
   <p>Pip digs at the ground, a root comes up, Pip eats it and is content.</p>
-  <dl><dt>Trigger</dt><dd><code>idle</code></dd><dt>Condition</dt><dd>not night, not party, not xmas</dd><dt>Length</dt><dd>4.5 s</dd><dt>Chance</dt><dd>1 of 5 (20%)</dd></dl>
+  <dl><dt>Trigger</dt><dd><code>idle</code></dd><dt>Condition</dt><dd>not night, not party, not xmas</dd><dt>Length</dt><dd>4.5 s</dd><dt>Chance</dt><dd>1 of 9 (11%)</dd></dl>
 </article>
 <article class="card">
   <img src="gifs/little-clock.gif" alt="little-clock" width="576" height="128" loading="lazy">
   <h3><code>little-clock</code></h3>
   <p>A small clock appears. Pip pushes it across the stage, hops beside it, winks, and it sparkles away.</p>
-  <dl><dt>Trigger</dt><dd><code>idle</code></dd><dt>Condition</dt><dd>not night, not party, not xmas</dd><dt>Length</dt><dd>5.3 s</dd><dt>Chance</dt><dd>1 of 5 (20%)</dd></dl>
+  <dl><dt>Trigger</dt><dd><code>idle</code></dd><dt>Condition</dt><dd>not night, not party, not xmas</dd><dt>Length</dt><dd>5.3 s</dd><dt>Chance</dt><dd>1 of 9 (11%)</dd></dl>
 </article>
 <article class="card">
   <img src="gifs/juggle.gif" alt="juggle" width="576" height="128" loading="lazy">
   <h3><code>juggle</code></h3>
   <p>Pip juggles three stars and drops them.</p>
-  <dl><dt>Trigger</dt><dd><code>idle</code></dd><dt>Condition</dt><dd>not night, not party, not xmas</dd><dt>Length</dt><dd>3.0 s</dd><dt>Chance</dt><dd>1 of 5 (20%)</dd></dl>
+  <dl><dt>Trigger</dt><dd><code>idle</code></dd><dt>Condition</dt><dd>not night, not party, not xmas</dd><dt>Length</dt><dd>3.0 s</dd><dt>Chance</dt><dd>1 of 9 (11%)</dd></dl>
 </article>
 <article class="card">
   <img src="gifs/peekaboo.gif" alt="peekaboo" width="576" height="128" loading="lazy">
   <h3><code>peekaboo</code></h3>
   <p>Pip ducks below the stage, peeks out, ducks again and jumps up.</p>
-  <dl><dt>Trigger</dt><dd><code>idle</code></dd><dt>Condition</dt><dd>not night, not party, not xmas</dd><dt>Length</dt><dd>4.1 s</dd><dt>Chance</dt><dd>1 of 5 (20%)</dd></dl>
+  <dl><dt>Trigger</dt><dd><code>idle</code></dd><dt>Condition</dt><dd>not night, not party, not xmas</dd><dt>Length</dt><dd>4.1 s</dd><dt>Chance</dt><dd>1 of 9 (11%)</dd></dl>
 </article></div>
 <h2>Wheel button</h2>
 <div class="cards"><article class="card">
@@ -235,6 +251,56 @@
   <h3><code>say-hi</code></h3>
   <p>The wheel&#x27;s button. Pip waves back and winks.</p>
   <dl><dt>Trigger</dt><dd><code>button:ok</code></dd><dt>Condition</dt><dd>not night</dd><dt>Length</dt><dd>2.5 s</dd></dl>
+</article></div>
+<h2>Play, by day: Pip and friends</h2>
+<p>Daytime idle scenarios in which Pip is never alone. The daytime idle scenarios play in a shuffled order, each once before any repeats. A gift during one of these is shared with whoever is on stage.</p>
+<div class="cards"><article class="card">
+  <img src="gifs/picnic.gif" alt="picnic" width="576" height="128" loading="lazy">
+  <h3><code>picnic</code></h3>
+  <p>Idle, by day. Pip walks in carrying a rolled blanket, spreads it along the floor and sets down a basket. A pink friend and a green friend arrive and sit on either side. An apple comes out of the basket, everybody munches, a heart rises, and the friends hop off home.</p>
+  <dl><dt>Trigger</dt><dd><code>idle</code></dd><dt>Condition</dt><dd>not night, not party, not xmas</dd><dt>Length</dt><dd>12.2 s</dd><dt>Chance</dt><dd>1 of 9 (11%)</dd></dl>
+</article>
+<article class="card">
+  <img src="gifs/chase-the-frog.gif" alt="chase-the-frog" width="576" height="128" loading="lazy">
+  <h3><code>chase-the-frog</code></h3>
+  <p>Idle, by day. A frog hops in. Pip goes after it, the frog leaps clean over Pip, Pip turns and follows, and the frog jumps onto Pip&#x27;s head. Both hold still, pleased, then the frog hops away and Pip waves.</p>
+  <dl><dt>Trigger</dt><dd><code>idle</code></dd><dt>Condition</dt><dd>not night, not party, not xmas</dd><dt>Length</dt><dd>8.4 s</dd><dt>Chance</dt><dd>1 of 9 (11%)</dd></dl>
+</article>
+<article class="card">
+  <img src="gifs/bunny-ball.gif" alt="bunny-ball" width="576" height="128" loading="lazy">
+  <h3><code>bunny-ball</code></h3>
+  <p>Idle, by day. A bunny hops in with a ball. Pip and the bunny pass it back and forth until Pip misses and it flies off. The bunny leaps over Pip to fetch it, comes back with it, and both cheer.</p>
+  <dl><dt>Trigger</dt><dd><code>idle</code></dd><dt>Condition</dt><dd>not night, not party, not xmas</dd><dt>Length</dt><dd>10.6 s</dd><dt>Chance</dt><dd>1 of 9 (11%)</dd></dl>
+</article>
+<article class="card">
+  <img src="gifs/bug-parade.gif" alt="bug-parade" width="576" height="128" loading="lazy">
+  <h3><code>bug-parade</code></h3>
+  <p>Idle, by day. A butterfly and a ladybird fly in across the clock and loop over the stage. Pip runs after them one way and back the other, then holds still: the butterfly lands on Pip&#x27;s head and the ladybird beside it. A heart, and they fly off over the clock while Pip waves.</p>
+  <dl><dt>Trigger</dt><dd><code>idle</code></dd><dt>Condition</dt><dd>not night, not party, not xmas</dd><dt>Length</dt><dd>7.5 s</dd><dt>Chance</dt><dd>1 of 9 (11%)</dd></dl>
+</article>
+<article class="card">
+  <img src="gifs/play-gift-picnic.gif" alt="play-gift-picnic" width="576" height="128" loading="lazy">
+  <h3><code>play-gift-picnic</code></h3>
+  <p>Start pressed during the picnic. The gift falls, Pip catches it, and Pip and both friends hop on the blanket until it turns into a heart.</p>
+  <dl><dt>Trigger</dt><dd><code>button:start</code></dd><dt>Condition</dt><dd>picnic</dd><dt>Length</dt><dd>3.3 s</dd></dl>
+</article>
+<article class="card">
+  <img src="gifs/play-gift-frog.gif" alt="play-gift-frog" width="576" height="128" loading="lazy">
+  <h3><code>play-gift-frog</code></h3>
+  <p>Start pressed while the frog is about. The gift falls, Pip catches it, and the frog leaps along with every hop.</p>
+  <dl><dt>Trigger</dt><dd><code>button:start</code></dd><dt>Condition</dt><dd>frog</dd><dt>Length</dt><dd>3.3 s</dd></dl>
+</article>
+<article class="card">
+  <img src="gifs/play-gift-bunny.gif" alt="play-gift-bunny" width="576" height="128" loading="lazy">
+  <h3><code>play-gift-bunny</code></h3>
+  <p>Start pressed during the ball game. The gift falls, Pip catches it, and the bunny and the ball bounce along.</p>
+  <dl><dt>Trigger</dt><dd><code>button:start</code></dd><dt>Condition</dt><dd>bunny</dd><dt>Length</dt><dd>3.3 s</dd></dl>
+</article>
+<article class="card">
+  <img src="gifs/play-gift-bugs.gif" alt="play-gift-bugs" width="576" height="128" loading="lazy">
+  <h3><code>play-gift-bugs</code></h3>
+  <p>Start pressed while the bugs are about. The gift falls, Pip catches it, and the butterfly and the ladybird flutter around the celebration.</p>
+  <dl><dt>Trigger</dt><dd><code>button:start</code></dd><dt>Condition</dt><dd>bugs</dd><dt>Length</dt><dd>3.3 s</dd></dl>
 </article></div>
 <h2>Launch</h2>
 <div class="cards"><article class="card">
@@ -301,19 +367,19 @@
   <img src="gifs/gift.gif" alt="gift" width="576" height="128" loading="lazy">
   <h3><code>gift</code></h3>
   <p>A gift box falls. Pip reaches up, catches it on the head, hops with it, and it turns into a heart.</p>
-  <dl><dt>Trigger</dt><dd><code>button:start</code></dd><dt>Condition</dt><dd>not night, not gardening</dd><dt>Length</dt><dd>3.6 s</dd><dt>Chance</dt><dd>2 of 5 (40%)</dd></dl>
+  <dl><dt>Trigger</dt><dd><code>button:start</code></dd><dt>Condition</dt><dd>not night, not gardening, not playing</dd><dt>Length</dt><dd>3.6 s</dd><dt>Chance</dt><dd>2 of 5 (40%)</dd></dl>
 </article>
 <article class="card">
   <img src="gifs/gift-apple.gif" alt="gift-apple" width="576" height="128" loading="lazy">
   <h3><code>gift-apple</code></h3>
   <p>An apple lands on the floor. Pip walks over, opens wide, eats it and is content.</p>
-  <dl><dt>Trigger</dt><dd><code>button:start</code></dd><dt>Condition</dt><dd>not night, not gardening</dd><dt>Length</dt><dd>4.1 s</dd><dt>Chance</dt><dd>2 of 5 (40%)</dd></dl>
+  <dl><dt>Trigger</dt><dd><code>button:start</code></dd><dt>Condition</dt><dd>not night, not gardening, not playing</dd><dt>Length</dt><dd>4.1 s</dd><dt>Chance</dt><dd>2 of 5 (40%)</dd></dl>
 </article>
 <article class="card">
   <img src="gifs/gift-stars.gif" alt="gift-stars" width="576" height="128" loading="lazy">
   <h3><code>gift-stars</code></h3>
   <p>A shower of stars. Pip watches with an open mouth, then cheers with both arms.</p>
-  <dl><dt>Trigger</dt><dd><code>button:start</code></dd><dt>Condition</dt><dd>not night, not gardening</dd><dt>Length</dt><dd>2.5 s</dd><dt>Chance</dt><dd>1 of 5 (20%)</dd></dl>
+  <dl><dt>Trigger</dt><dd><code>button:start</code></dd><dt>Condition</dt><dd>not night, not gardening, not playing</dd><dt>Length</dt><dd>2.5 s</dd><dt>Chance</dt><dd>1 of 5 (20%)</dd></dl>
 </article>
 <article class="card">
   <img src="gifs/gift-asleep-snore.gif" alt="gift-asleep-snore" width="576" height="128" loading="lazy">
@@ -353,8 +419,17 @@
 <h3>Palette</h3>
 <table id="palette"><tr><th>Character</th><th>Colour</th><th>Used for</th></tr></table>
 
-<h2 id="companion">Companion</h2>
-<p>An optional program on the owner's computer: <code>node companion/server.mjs</code>. The app's "Companion address" setting points at it. Every 15 seconds the app asks it one question and gets back the flags that apply and, at most, the id of one scenario to play. It never sends a scenario: all 41 are inside the app. With no companion, or when it stops answering, Pip behaves as described above and asks less and less often.</p>
+<h2 id="companion">The companion: which scenarios need it, and why</h2>
+<p>46 of the 49 scenarios need nothing but the BUSY Bar. The other three, and one variation, depend on something the bar cannot know by itself:</p>
+<table>
+  <tr><th>Scenario</th><th>What the bar cannot know</th><th>Without the companion</th></tr>
+  <tr><td><code>welcome-back</code></td><td>Whether someone is at the computer. The companion runs on the computer and sees how long it has been idle</td><td>Never plays</td></tr>
+  <tr><td><code>focus-done</code></td><td>That a BUSY session ended. During a session the bar's timer has the screen and the app is closed, so the app does not see it end. The companion reads the bar's own HTTP API and tells the app when it next asks</td><td>Never plays</td></tr>
+  <tr><td><code>disco</code></td><td>That a party is on at another time than 17:00. The app only has the clock; a party on request has to be announced from outside</td><td>Never plays. The 17:00 party (<code>party-time</code>) needs no companion</td></tr>
+  <tr><td><code>campfire</code> on any night</td><td>That camping was asked for on a weeknight</td><td>Plays on Friday and Saturday nights, by the clock</td></tr>
+</table>
+<h3>How it works</h3>
+<p>An optional program on the owner's computer: <code>node companion/server.mjs</code>. The app's "Companion address" setting points at it. Every 15 seconds the app asks it one question and gets back the flags that apply and, at most, the id of one scenario to play. It never sends a scenario: all 49 are inside the app. With no companion, or when it stops answering, Pip behaves as described above and asks less and less often.</p>
 <table>
   <tr><th>The companion knows</th><th>How</th><th>Effect on Pip</th></tr>
   <tr><td>The owner came back</td><td>Idle time resets</td><td>Plays <code>welcome-back</code></td></tr>
@@ -387,7 +462,7 @@ curl "localhost:8642/play?id=welcome-back"</code></pre>
 <p>Everything here was recorded on BUSY Bar Emulator. Nothing has run on a physical BUSY Bar yet. Frame timing there is expected to be slower for the shortest frames and for frames that draw over the clock, since each frame change is one request to the bar's own server. Whether a bar reaches the companion over Wi-Fi is untested; on the emulator it does.</p>
 </main>
 <script>
-const D = {"PALETTE": {"B": "#8CCBF2", "W": "#FFFFFF", "P": "#111111", "D": "#2E5F8A", "R": "#E5484D", "Y": "#FFD966", "H": "#FF5A8A", "Z": "#6FA8DC", "G": "#D99A1E", "O": "#FF7A3D", "E": "#222222", "S": "#F3EAD8", "T": "#C9B48A", "C": "#5A4A30", "N": "#7CE38B", "K": "#000000"}, "EYES": {"open": ["BBWWBWWBB", "BBWWBWWBB"], "closed": ["BBBBBBBBB", "BBPPBPPBB"], "happy": ["BBPPBPPBB", "BBBBBBBBB"], "sleepy": ["BBBBBBBBB", "BBWWBWWBB"], "wink": ["BBWWBBBBB", "BBWWBPPBB"]}, "PUPILS": {"open": {"left": true, "right": true}, "sleepy": {"left": true, "right": true, "low": true}, "wink": {"left": true, "right": false}}, "MOUTHS": {"smile": ["BBDBBBDBB", "BBBDDDBBB"], "flat": ["BBBBBBBBB", "BBBDDDBBB"], "o": ["BBBBDBBBB", "BBBBDBBBB"], "open": ["BBBDDDBBB", "BBBDDDBBB"], "frown": ["BBBDDDBBB", "BBDBBBDBB"], "yawn": ["BBDDDDDBB", "BBDDDDDBB"]}, "LOOK": {"forward": [[1, 1], [0, 1]], "left": [[0, 1], [0, 1]], "right": [[1, 1], [1, 1]], "up": [[1, 0], [0, 0]], "upleft": [[0, 0], [0, 0]], "upright": [[1, 0], [1, 0]]}, "ARMS": {"down": [[9, 4], [10, 5]], "up1": [[9, 3], [10, 2], [10, 1]], "up2": [[9, 3], [10, 3], [11, 2]]}, "PROPS": {"gift": [".Y.Y.", "RRYRR", "RRYRR", "RRYRR"], "heart": [".H.H.", "HHHHH", ".HHH.", "..H.."], "star": [".Y.", "YYY", ".Y."], "spark": ["Y"], "z": ["ZZZ", ".Z.", "ZZZ"], "zz": ["ZZZZ", "..Z.", ".Z..", "ZZZZ"], "apple": [".G.", "RRR", "RRR"], "root": ["..G", ".GG", "GG."], "dirt": ["T.T", ".T."], "mini-clock": [".WWW.", "WWPWW", "WWPPW", "WWWWW", ".WWW."], "speaker": ["DDDDD", "DZZZD", "DZDZD", "DZZZD", "DDDDD", "DDZDD", "DDDDD"], "note": [".YY", ".Y.", "YY."], "note-pink": [".HH", ".H.", "HH."], "guest": ["WW.WW", "PW.WP"], "friend-pink": [".HHH.", "HPHPH", "HHHHH", "H.H.H"], "friend-green": [".NNN.", "NPNPN", "NNNNN", "N.N.N"], "friend-yellow": [".YYY.", "YPYPY", "YYYYY", "Y.Y.Y"], "tent": ["....G....", "...GGG...", "..GGKGG..", ".GGKKKGG.", "GGGKKKGGG"], "fire-a": [".O.", "OYO", "OYO", "GGG"], "fire-b": ["O..", ".OO", "OYO", "GGG"], "moon": [".SS", "SS.", "SS.", ".SS"], "bird-up": ["..G....", "...GYY.", "YYYYYEO", ".YYYYY.", "......."], "bird-down": [".......", "....YY.", "YYYYYEO", ".YYGYY.", "...G..."], "bird-dive": [".......", ".......", "YYYYYEO", ".YYYYY.", "......."], "bird-dazed": [".......", ".......", "....YYE", "YYYYYYO", ".YYYYY."], "bird-tumble": [".YYYYY.", "YYYYYYO", "....YYE", ".......", "......."], "egg": ["..S..", ".SSS.", "SSTSS", "SSSSS", "STSSS", ".SSS."], "egg-crack1": ["..S..", ".SSS.", "SSCSS", "SCSCS", "STSSS", ".SSS."], "egg-crack2": ["..S..", ".SCS.", "SCCSS", "CSCSC", "STSSS", ".SSS."], "shell-top": ["..S..", ".SCS.", "SCCSS"], "shell-bottom": ["CSCSC", "STSSS", ".SSS."], "garden-0": ["......", "......", "......", "......", "......", "TCTTCT"], "garden-1": ["......", "......", "......", "......", ".N..N.", ".N..N."], "garden-2": ["......", "......", "....H.", ".Y..N.", "NN..NN", ".N..N."], "garden-3": ["....Y.", ".H.YRY", "HYH.Y.", ".H..N.", ".NN.N.", ".N.NN."], "garden-4": [".H..Y.", "HYHYRY", ".H..Y.", ".N..N.", ".NN.N.", ".N.NN."], "garden-5": [".H..Y.", "HYHYRY", ".H..Y.", ".N.RN.", ".NN.N.", ".N.NN."], "garden-6": ["......", "....Y.", ".H.YRY", "HYH.N.", ".N..N.", ".N.HN."], "garden-7": ["......", "......", "......", ".G..G.", "GT..TG", ".T..T."], "garden-8": ["......", "......", "......", "......", ".T....", ".T..T."], "stem-1": ["N"], "stem-2": ["N.", "N."], "stem-3": ["N.", "NN", "N."], "stem-4": ["N.", "N.", "NN", "N."], "stem-5": ["N.", "N.", "N.", "NN", "N."], "dry-1": ["T"], "dry-2": ["T", "T"], "dry-3": ["T", "T", "T"], "dry-4": ["T", "T", "T", "T"], "dry-5": ["T", "T", "T", "T", "T"], "head-pink": [".H.", "HYH", ".H."], "head-yellow": [".Y.", "YRY", ".Y."], "head-red": [".R.", "RYR", ".R."], "bud-red": ["R"], "husk": ["G"], "can": ["..ZZZ", ".ZZZZ", "Z.ZZZ"], "drop": ["Z"], "seed": ["C"], "bag": ["TTT", "TCT", "TTT"], "stalk": ["G", "T", "T"], "petal": ["H"], "fly-a": ["H.H", ".Y."], "fly-b": [".Y.", "H.H"], "tree": ["..Y..", "..N..", ".NNN.", ".NRN.", "NNNNN", "NYNNN", "..G.."], "snowman": [".SS.", ".SO.", "SSSS", "SSSS", "SSSS", ".SS."], "lights": ["R.Y.N.H.Z.R.Y.N.H.Z.R.Y."], "snow": ["...S.........S.......S..", "........................", ".S.......S.......S......", "........................", ".....S........S.......S."], "wreath": [".NNN.", "NR.NN", "N...N", "NN.RN", ".NNN."], "elf": ["..Y..", ".RRR.", ".NNN.", "NPNPN", "NNNNN", "N.N.N"], "stocking": ["SS.", "RR.", "RRR", "RRR"], "reindeer-a": [".....G.G", "......GG", "TTTTTTTR", "TTTTTT..", "T.T.T.T."], "reindeer-b": [".....G.G", "......GG", "TTTTTTTR", "TTTTTT..", ".T.T.T.."], "sleigh": ["R....R", "RRRRRR", ".RRRR.", "Y....Y", ".YYYY."], "cookies": [".G.G.", "SSSSS"], "milk": ["SS", "SS", "SS", "SS"], "sack": [".GG..", "RRRRR", "RRRRR", "RRRRR", ".RRR."], "chunk": ["WW", "WW"], "damage-3": ["KKKK...", "KKKKKK.", "KKKKKKK", "KKKKKK.", "KKKK...", "K.K...."], "damage-2": [".......", "KKKK...", "KKKKK..", "KKKK...", "KK....."], "damage-1": [".......", "KK.....", "KKK....", "K......"]}, "WEAR": {"santa-hat": {"dx": 0, "dy": -3, "rows": [".....RS..", "...RRRR..", "..SSSSS.."]}, "elf-hat": {"dx": 0, "dy": -3, "rows": [".....NY..", "...NNNN..", "..RRRRR.."]}, "antlers": {"dx": 0, "dy": -3, "rows": ["G.G...G.G", ".GG...GG.", "..G...G.."]}, "red-nose": {"dx": 4, "dy": 3, "rows": ["R"]}, "scarf": {"dx": 0, "dy": 6, "rows": [".RSRSRSR.", ".......R."]}, "bell-collar": {"dx": 0, "dy": 6, "rows": [".NNNYNNN."]}, "earmuffs": {"dx": 0, "dy": -1, "rows": ["..RRRRR..", ".........", ".........", "R.......R", "R.......R"]}, "star-top": {"dx": 0, "dy": -3, "rows": ["....Y....", "...YYY...", "....Y...."]}, "santa": {"dx": 0, "dy": -3, "rows": [".....RS..", "...RRRR..", "..SSSSS..", ".........", ".........", ".........", ".........", "SS.....SS", "SSS...SSS", ".RRRSRRR.", ".RR...RR."]}}, "WEARS": ["santa-hat", "antlers", "scarf", "elf-hat", "red-nose", "earmuffs", "bell-collar", "star-top"], "DECOR": [["tree", 18, 9], ["lights", 0, 0], ["snowman", 19, 10], ["wreath", 18, 1], ["gift", 18, 12], ["snow", 0, 1], ["elf", 18, 10], ["stocking", 20, 2]], "HEAD": ["..BBBBB..", ".BBBBBBB."], "FEET": [".BBBBBBB.", ".BB...BB."]};
+const D = {"PALETTE": {"B": "#8CCBF2", "W": "#FFFFFF", "P": "#111111", "D": "#2E5F8A", "R": "#E5484D", "Y": "#FFD966", "H": "#FF5A8A", "Z": "#6FA8DC", "G": "#D99A1E", "O": "#FF7A3D", "E": "#222222", "S": "#F3EAD8", "T": "#C9B48A", "C": "#5A4A30", "N": "#7CE38B", "K": "#000000"}, "EYES": {"open": ["BBWWBWWBB", "BBWWBWWBB"], "closed": ["BBBBBBBBB", "BBPPBPPBB"], "happy": ["BBPPBPPBB", "BBBBBBBBB"], "sleepy": ["BBBBBBBBB", "BBWWBWWBB"], "wink": ["BBWWBBBBB", "BBWWBPPBB"]}, "PUPILS": {"open": {"left": true, "right": true}, "sleepy": {"left": true, "right": true, "low": true}, "wink": {"left": true, "right": false}}, "MOUTHS": {"smile": ["BBDBBBDBB", "BBBDDDBBB"], "flat": ["BBBBBBBBB", "BBBDDDBBB"], "o": ["BBBBDBBBB", "BBBBDBBBB"], "open": ["BBBDDDBBB", "BBBDDDBBB"], "frown": ["BBBDDDBBB", "BBDBBBDBB"], "yawn": ["BBDDDDDBB", "BBDDDDDBB"]}, "LOOK": {"forward": [[1, 1], [0, 1]], "left": [[0, 1], [0, 1]], "right": [[1, 1], [1, 1]], "up": [[1, 0], [0, 0]], "upleft": [[0, 0], [0, 0]], "upright": [[1, 0], [1, 0]]}, "ARMS": {"down": [[9, 4], [10, 5]], "up1": [[9, 3], [10, 2], [10, 1]], "up2": [[9, 3], [10, 3], [11, 2]]}, "PROPS": {"gift": [".Y.Y.", "RRYRR", "RRYRR", "RRYRR"], "heart": [".H.H.", "HHHHH", ".HHH.", "..H.."], "star": [".Y.", "YYY", ".Y."], "spark": ["Y"], "z": ["ZZZ", ".Z.", "ZZZ"], "zz": ["ZZZZ", "..Z.", ".Z..", "ZZZZ"], "apple": [".G.", "RRR", "RRR"], "root": ["..G", ".GG", "GG."], "dirt": ["T.T", ".T."], "mini-clock": [".WWW.", "WWPWW", "WWPPW", "WWWWW", ".WWW."], "speaker": ["DDDDD", "DZZZD", "DZDZD", "DZZZD", "DDDDD", "DDZDD", "DDDDD"], "note": [".YY", ".Y.", "YY."], "note-pink": [".HH", ".H.", "HH."], "guest": ["WW.WW", "PW.WP"], "blanket-roll": ["RWR", "WRW"], "blanket-half": ["RWRWRWRWRWRW"], "blanket": ["RWRWRWRWRWRWRWRWRWRWRWRW"], "basket": [".C.", "GTG", "GGG"], "frog": [".P.P.", "NNNNN", "NN.NN"], "frog-leap": [".P.P.", "NNNNN", "N...N"], "bunny": [".W.W.", ".W.W.", "WWWWW", "WPWPW", "WWHWW", "W.W.W"], "ball": ["OO", "OO"], "ladybird": ["RPR", "PRP"], "friend-pink": [".HHH.", "HPHPH", "HHHHH", "H.H.H"], "friend-green": [".NNN.", "NPNPN", "NNNNN", "N.N.N"], "friend-yellow": [".YYY.", "YPYPY", "YYYYY", "Y.Y.Y"], "tent": ["....G....", "...GGG...", "..GGKGG..", ".GGKKKGG.", "GGGKKKGGG"], "fire-a": [".O.", "OYO", "OYO", "GGG"], "fire-b": ["O..", ".OO", "OYO", "GGG"], "moon": [".SS", "SS.", "SS.", ".SS"], "bird-up": ["..G....", "...GYY.", "YYYYYEO", ".YYYYY.", "......."], "bird-down": [".......", "....YY.", "YYYYYEO", ".YYGYY.", "...G..."], "bird-dive": [".......", ".......", "YYYYYEO", ".YYYYY.", "......."], "bird-dazed": [".......", ".......", "....YYE", "YYYYYYO", ".YYYYY."], "bird-tumble": [".YYYYY.", "YYYYYYO", "....YYE", ".......", "......."], "egg": ["..S..", ".SSS.", "SSTSS", "SSSSS", "STSSS", ".SSS."], "egg-crack1": ["..S..", ".SSS.", "SSCSS", "SCSCS", "STSSS", ".SSS."], "egg-crack2": ["..S..", ".SCS.", "SCCSS", "CSCSC", "STSSS", ".SSS."], "shell-top": ["..S..", ".SCS.", "SCCSS"], "shell-bottom": ["CSCSC", "STSSS", ".SSS."], "garden-0": ["......", "......", "......", "......", "......", "TCTTCT"], "garden-1": ["......", "......", "......", "......", ".N..N.", ".N..N."], "garden-2": ["......", "......", "....H.", ".Y..N.", "NN..NN", ".N..N."], "garden-3": ["....Y.", ".H.YRY", "HYH.Y.", ".H..N.", ".NN.N.", ".N.NN."], "garden-4": [".H..Y.", "HYHYRY", ".H..Y.", ".N..N.", ".NN.N.", ".N.NN."], "garden-5": [".H..Y.", "HYHYRY", ".H..Y.", ".N.RN.", ".NN.N.", ".N.NN."], "garden-6": ["......", "....Y.", ".H.YRY", "HYH.N.", ".N..N.", ".N.HN."], "garden-7": ["......", "......", "......", ".G..G.", "GT..TG", ".T..T."], "garden-8": ["......", "......", "......", "......", ".T....", ".T..T."], "stem-1": ["N"], "stem-2": ["N.", "N."], "stem-3": ["N.", "NN", "N."], "stem-4": ["N.", "N.", "NN", "N."], "stem-5": ["N.", "N.", "N.", "NN", "N."], "dry-1": ["T"], "dry-2": ["T", "T"], "dry-3": ["T", "T", "T"], "dry-4": ["T", "T", "T", "T"], "dry-5": ["T", "T", "T", "T", "T"], "head-pink": [".H.", "HYH", ".H."], "head-yellow": [".Y.", "YRY", ".Y."], "head-red": [".R.", "RYR", ".R."], "bud-red": ["R"], "husk": ["G"], "can": ["..ZZZ", ".ZZZZ", "Z.ZZZ"], "drop": ["Z"], "seed": ["C"], "bag": ["TTT", "TCT", "TTT"], "stalk": ["G", "T", "T"], "petal": ["H"], "fly-a": ["H.H", ".Y."], "fly-b": [".Y.", "H.H"], "tree": ["..Y..", "..N..", ".NNN.", ".NRN.", "NNNNN", "NYNNN", "..G.."], "snowman": [".SS.", ".SO.", "SSSS", "SSSS", "SSSS", ".SS."], "lights": ["R.Y.N.H.Z.R.Y.N.H.Z.R.Y."], "snow": ["...S.........S.......S..", "........................", ".S.......S.......S......", "........................", ".....S........S.......S."], "wreath": [".NNN.", "NR.NN", "N...N", "NN.RN", ".NNN."], "elf": ["..Y..", ".RRR.", ".NNN.", "NPNPN", "NNNNN", "N.N.N"], "stocking": ["SS.", "RR.", "RRR", "RRR"], "reindeer-a": [".....G.G", "......GG", "TTTTTTTR", "TTTTTT..", "T.T.T.T."], "reindeer-b": [".....G.G", "......GG", "TTTTTTTR", "TTTTTT..", ".T.T.T.."], "sleigh": ["R....R", "RRRRRR", ".RRRR.", "Y....Y", ".YYYY."], "cookies": [".G.G.", "SSSSS"], "milk": ["SS", "SS", "SS", "SS"], "sack": [".GG..", "RRRRR", "RRRRR", "RRRRR", ".RRR."], "chunk": ["WW", "WW"], "damage-3": ["KKKK...", "KKKKKK.", "KKKKKKK", "KKKKKK.", "KKKK...", "K.K...."], "damage-2": [".......", "KKKK...", "KKKKK..", "KKKK...", "KK....."], "damage-1": [".......", "KK.....", "KKK....", "K......"]}, "WEAR": {"santa-hat": {"dx": 0, "dy": -3, "rows": [".....RS..", "...RRRR..", "..SSSSS.."]}, "elf-hat": {"dx": 0, "dy": -3, "rows": [".....NY..", "...NNNN..", "..RRRRR.."]}, "antlers": {"dx": 0, "dy": -3, "rows": ["G.G...G.G", ".GG...GG.", "..G...G.."]}, "red-nose": {"dx": 4, "dy": 3, "rows": ["R"]}, "scarf": {"dx": 0, "dy": 6, "rows": [".RSRSRSR.", ".......R."]}, "bell-collar": {"dx": 0, "dy": 6, "rows": [".NNNYNNN."]}, "earmuffs": {"dx": 0, "dy": -1, "rows": ["..RRRRR..", ".........", ".........", "R.......R", "R.......R"]}, "star-top": {"dx": 0, "dy": -3, "rows": ["....Y....", "...YYY...", "....Y...."]}, "santa": {"dx": 0, "dy": -3, "rows": [".....RS..", "...RRRR..", "..SSSSS..", ".........", ".........", ".........", ".........", "SS.....SS", "SSS...SSS", ".RRRSRRR.", ".RR...RR."]}}, "WEARS": ["santa-hat", "antlers", "scarf", "elf-hat", "red-nose", "earmuffs", "bell-collar", "star-top"], "DECOR": [["tree", 18, 9], ["lights", 0, 0], ["snowman", 19, 10], ["wreath", 18, 1], ["gift", 18, 12], ["snow", 0, 1], ["elf", 18, 10], ["stocking", 20, 2]], "HEAD": ["..BBBBB..", ".BBBBBBB."], "FEET": [".BBBBBBB.", ".BB...BB."]};
 const USES = {"B": "Pip's body", "W": "eye whites", "P": "pupils and closed eyes", "D": "mouth", "R": "gift box, apple", "Y": "ribbon, stars, the bird's body", "H": "heart", "Z": "sleep \"z\", speaker cone", "G": "the bird's wing, roots, the tent, firewood", "O": "the bird's beak, flames", "E": "the bird's eye", "S": "eggshell, the moon", "T": "eggshell speck, dirt", "C": "eggshell crack", "N": "a green friend, stems and leaves", "K": "black: covers what is behind it, such as the clock"};
 const S = 8;
 

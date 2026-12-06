@@ -1,6 +1,9 @@
 asleep 5100
 birth 27980
+bug-parade 7520
+bunny-ball 10640
 campfire 4500
+chase-the-frog 8440
 dig 4510
 disco 4160
 focus-done 2340
@@ -28,6 +31,11 @@ little-clock 5280
 nibble-the-clock 4600
 party-time 16030
 peekaboo 4100
+picnic 12150
+play-gift-bugs 3330
+play-gift-bunny 3330
+play-gift-frog 3330
+play-gift-picnic 3330
 rest 2550
 santa-cookies 7330
 santa-eve 9800

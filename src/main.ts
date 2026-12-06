@@ -2,7 +2,7 @@ import { device } from "@shared/device";
 import { loadValues } from "@shared/settings";
 import { formatHM } from "@shared/datetime";
 import manifest from "./appmeta/manifest.json";
-import { compose, EMPTY_OVER, pick, STAGE_W, timeFlags, type Flags, type Frame, type Prop, type Scenario } from "./engine";
+import { compose, EMPTY_OVER, fitting, pick, shuffled, STAGE_W, timeFlags, type Flags, type Frame, type Prop, type Scenario } from "./engine";
 import { CLOCK_COLOR, FLAGS, SCENARIOS } from "./scenarios";
 import { dayNumber, gardenEffect, gardenFlags, loadGarden, smallGarden, wideGarden } from "./garden";
 import { dressSeason, loadSeason, seasonDecor, seasonFlags, seasonWear } from "./season";
@@ -12,6 +12,9 @@ const APP = manifest.id;
 
 /** How often the clock is read. The screen is redrawn only when the minute changes. */
 const CLOCK_MS = 1000;
+/** Where the order of the last round of idle scenarios is kept, and how often at most it is written. */
+const ORDER_KEY = "order";
+const ORDER_SAVE_MS = 3600000;
 /** After a refused draw, how long to wait before the next one. */
 const DRAW_BACKOFF_MS = 5000;
 /** The middle of the clock's part of the display, right of the stage. */
@@ -42,6 +45,10 @@ function main(): void {
   let frameTimer: ReturnType<typeof setTimeout> | null = null;
   /** The idle scenario that played last, so the next one is another. */
   let lastIdle = "";
+  /** The idle scenarios still to play in this round, and the order of the round, which is kept between launches. */
+  let deck: string[] = [];
+  let lastOrder: string[] = (localStorage.getItem(ORDER_KEY) ?? "").split(",");
+  let orderSavedAt = 0;
   /** Events that arrived while another event's scenario was playing: they play next, in order. */
   const pending: Scenario[] = [];
   /** The "Preview scenario" setting: this one scenario plays over and over, and nothing else starts. */
@@ -161,6 +168,36 @@ function main(): void {
     showFrame();
   };
 
+  /**
+   * The next idle scenario. The ones that fit now play in a shuffled order, each once before any repeats, and a new
+   * round is never in the order of the one before. Where the scenarios have weights, one is drawn by weight instead.
+   */
+  const nextIdle = (): Scenario | null => {
+    const fit = fitting(SCENARIOS, "idle", flags);
+    if (fit.length === 0) return null;
+    for (const s of fit) if ((s.weight ?? 1) !== 1) return pick(SCENARIOS, "idle", flags, lastIdle);
+    for (let i = 0; i < deck.length; i++) {
+      for (const s of fit) {
+        if (s.id !== deck[i]) continue;
+        deck.splice(i, 1);
+        return s;
+      }
+    }
+    const ids: string[] = [];
+    for (const s of fit) ids.push(s.id);
+    deck = shuffled(ids, lastOrder, lastIdle);
+    lastOrder = deck.slice();
+    console.log(`${APP}: idle round -> ${lastOrder.join(" ")}`);
+    // Kept for the next launch, so its first round differs from this one. At most once an hour: each write goes to flash.
+    if (preview === null && Date.now() - orderSavedAt > ORDER_SAVE_MS) {
+      orderSavedAt = Date.now();
+      localStorage.setItem(ORDER_KEY, lastOrder.join(","));
+    }
+    const first = deck.shift();
+    for (const s of fit) if (s.id === first) return s;
+    return fit[0];
+  };
+
   const nextFrame = () => {
     if (stopped) return;
     frameIndex += 1;
@@ -188,7 +225,7 @@ function main(): void {
     }
     // A short rest, then the next idle scenario.
     const rest = scenario.on === "rest" ? null : pick(SCENARIOS, "rest", flags);
-    const next = rest ?? pick(SCENARIOS, "idle", flags, lastIdle) ?? STAND;
+    const next = rest ?? nextIdle() ?? STAND;
     if (next.on === "idle") lastIdle = next.id;
     play(next);
   };
