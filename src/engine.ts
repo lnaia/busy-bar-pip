@@ -1,0 +1,227 @@
+// The scenario engine: what a scenario is, which one plays next, and how one frame becomes a picture.
+// Nothing here knows about a particular scenario. Scenarios are data, in scenarios.ts.
+
+import { ARMS, EYES, FEET, HEAD, LOOK, MOUTHS, PALETTE, PROPS, PUPILS, WEAR } from "./sprites";
+
+/** A sprite from PROPS, placed by its top-left corner in display pixels. */
+export type Prop = { sprite: string; x: number; y: number };
+
+/** One step of a scenario: how Pip and the stage look, and for how long. */
+export type Frame = {
+  /** How long the frame stays, in milliseconds. */
+  ms: number;
+  /** A name from EYES. Default "open". */
+  eyes?: string;
+  /** A name from MOUTHS. Default "smile". */
+  mouth?: string;
+  /** A name from LOOK: where the pupils point, for eyes that have pupils. Default "forward". */
+  look?: string;
+  /** A name from ARMS, for Pip's right arm (the one next to the clock). Default "down". */
+  arm?: string;
+  /** The same for the left arm. Default "down". */
+  armLeft?: string;
+  /** Pip's offset from the home position, in pixels. Negative y is up. */
+  x?: number;
+  y?: number;
+  /**
+   * Sprites from PROPS, placed by their top-left corner in display pixels. x 0 to 23 is the stage;
+   * from 24 on a prop is over the clock, which costs a second, larger picture: use it for a moment that needs it.
+   */
+  props?: Prop[];
+  /** The clock's colour for this frame, "#RRGGBBAA". Default: the scenario's, then white. */
+  clock?: string;
+  /** Pip is not drawn: before hatching, or off stage. */
+  hidden?: boolean;
+  /** A name from WEAR that Pip wears in this frame in place of the season's costume, or "none". */
+  wear?: string;
+};
+
+export type Scenario = {
+  id: string;
+  /**
+   * What starts it:
+   * - "idle": picked at random, by weight, whenever nothing else plays;
+   * - "rest": the short pause between two idle scenarios;
+   * - "launch": the app started;
+   * - "hour": the minute became :00;
+   * - "hourly": once an hour, at a minute drawn at random from :05 to :55;
+   * - "ask": in place of "idle" while the app waits for the holiday answer, and "ask:start", "ask:ok" for the buttons;
+   * - "time:HH:MM": that minute began;
+   * - "button:start", "button:ok": a short press. With several for one button, one is drawn by weight;
+   * - "wheel": the wheel turned;
+   * - "cue": only when the companion names it.
+   */
+  on: string;
+  /** Flags that must all be set, e.g. ["night"]. */
+  if?: string[];
+  /** Flags that must all be clear. */
+  unless?: string[];
+  /** How often it is picked compared with the others that fit. Default 1. */
+  weight?: number;
+  /** The clock's colour while it plays. */
+  clock?: string;
+  /** Flags that are set while it plays, for what happens during it: a gift while "gardening". */
+  sets?: string[];
+  /** What it changes when it ends: "garden:plant" plants the garden, "garden:grow" ages it by a day,
+   * "holiday:yes" and "holiday:no" keep the owner's answer about the holiday season. */
+  effect?: string;
+  /** The garden is not drawn behind it: the scenario needs the whole floor. */
+  bare?: boolean;
+  /**
+   * The garden covers the whole display while it plays, and the clock is small, in the top-right corner
+   * with a pixel of black around it: keep everything out of x 50 and up, y 0 to 9.
+   */
+  wide?: boolean;
+  /** Only the clock in the corner, as in `wide`, for a scenario that uses the whole display. */
+  corner?: boolean;
+  frames: Frame[];
+};
+
+/**
+ * A flag that is set between two times of day, "HH:MM". `to` earlier than `from` means past midnight.
+ * `days` limits it to the weekdays it starts on (0 is Sunday): a Friday night lasts into Saturday morning.
+ */
+export type TimeWindow = { from: string; to: string; days?: number[] };
+
+export type Flags = Record<string, boolean>;
+
+/** The stage: the left part of the 72x16 display. The clock has the rest. */
+export const STAGE_W = 24;
+export const STAGE_H = 16;
+/** The whole display's width. What is right of the stage is drawn over the clock. */
+const DISPLAY_W = 72;
+/** Pip's home position on the stage: standing on the bottom row. */
+const HOME_X = 5;
+const HOME_Y = 8;
+/** Pip's width: the left arm mirrors the right one across it. */
+const PIP_W = 9;
+
+const minutesOf = (hhmm: string): number => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5));
+
+/** The time-of-day flags that are set at `minuteOfDay` (0 to 1439) of `weekday` (0 is Sunday). */
+export function timeFlags(windows: Record<string, TimeWindow>, minuteOfDay: number, weekday: number): Flags {
+  const flags: Flags = {};
+  for (const name of Object.keys(windows)) {
+    const w = windows[name];
+    const from = minutesOf(w.from);
+    const to = minutesOf(w.to);
+    const pastMidnight = from > to;
+    let set = pastMidnight ? minuteOfDay >= from || minuteOfDay < to : minuteOfDay >= from && minuteOfDay < to;
+    if (set && w.days !== undefined) {
+      // After midnight the window is still the one that began the day before.
+      const began = pastMidnight && minuteOfDay < to ? (weekday + 6) % 7 : weekday;
+      set = w.days.indexOf(began) >= 0;
+    }
+    flags[name] = set;
+  }
+  return flags;
+}
+
+function allowed(s: Scenario, flags: Flags): boolean {
+  for (const f of s.if ?? []) if (!flags[f]) return false;
+  for (const f of s.unless ?? []) if (flags[f]) return false;
+  return true;
+}
+
+/**
+ * The scenario to play for `on`, or null when none fits the flags. With several, one is drawn by weight;
+ * `avoid` (the one that just played) is left out when there is another choice.
+ */
+export function pick(all: Scenario[], on: string, flags: Flags, avoid?: string): Scenario | null {
+  let fit = all.filter((s) => s.on === on && s.frames.length > 0 && allowed(s, flags));
+  if (fit.length > 1 && avoid !== undefined) fit = fit.filter((s) => s.id !== avoid);
+  if (fit.length === 0) return null;
+
+  let total = 0;
+  for (const s of fit) total += s.weight ?? 1;
+  let roll = Math.random() * total;
+  for (const s of fit) {
+    roll -= s.weight ?? 1;
+    if (roll < 0) return s;
+  }
+  return fit[fit.length - 1];
+}
+
+const COLORS = Object.keys(PALETTE);
+const header = (width: number): string =>
+  `! XPM2\n${width} ${STAGE_H} ${COLORS.length + 1} 1\n. c none\n` +
+  COLORS.map((ch) => `${ch} c ${PALETTE[ch]}`).join("\n") +
+  "\n";
+const HEADER = header(STAGE_W);
+const HEADER_OVER = header(DISPLAY_W - STAGE_W);
+
+/** The picture over the clock when nothing is there: all transparent. */
+export const EMPTY_OVER = (() => {
+  let row = "";
+  for (let x = STAGE_W; x < DISPLAY_W; x++) row += ".";
+  let rows = "";
+  for (let y = 0; y < STAGE_H; y++) rows += row + "\n";
+  return HEADER_OVER + rows;
+})();
+
+function put(grid: string[][], x: number, y: number, ch: string): void {
+  if (ch !== "." && y >= 0 && y < STAGE_H && x >= 0 && x < grid[y].length) grid[y][x] = ch;
+}
+
+function blit(grid: string[][], rows: string[] | undefined, x: number, y: number): void {
+  if (rows === undefined) return;
+  for (let r = 0; r < rows.length; r++) {
+    for (let c = 0; c < rows[r].length; c++) put(grid, x + c, y + r, rows[r][c]);
+  }
+}
+
+/**
+ * One frame as two pictures, each XPM2 text for an `xpmbitmap` element: the stage, and what is over the clock.
+ * Most frames leave the clock alone, and then `over` is EMPTY_OVER and only the stage is composed.
+ * `backdrop` is drawn first, behind everything: the garden and the season's decoration.
+ * `wear` is the season's costume, a name from WEAR or null.
+ */
+export function compose(f: Frame, backdrop: Prop[], wear: string | null): { stage: string; over: string } {
+  let reach = f.hidden ? 0 : HOME_X + (f.x ?? 0) + PIP_W + 3;
+  for (const list of [backdrop, f.props ?? []]) {
+    for (const p of list) {
+      const rows = PROPS[p.sprite];
+      if (rows !== undefined && rows.length > 0) reach = Math.max(reach, p.x + rows[0].length);
+    }
+  }
+  const width = reach > STAGE_W ? DISPLAY_W : STAGE_W;
+
+  const grid: string[][] = [];
+  for (let y = 0; y < STAGE_H; y++) {
+    const row: string[] = [];
+    for (let x = 0; x < width; x++) row.push(".");
+    grid.push(row);
+  }
+
+  for (const p of backdrop) blit(grid, PROPS[p.sprite], p.x, p.y);
+
+  if (!f.hidden) {
+    const px = HOME_X + (f.x ?? 0);
+    const py = HOME_Y + (f.y ?? 0);
+    const eyes = f.eyes ?? "open";
+    const mouth = f.mouth ?? "smile";
+
+    blit(grid, HEAD, px, py);
+    blit(grid, EYES[eyes] ?? EYES.open, px, py + 2);
+    blit(grid, MOUTHS[mouth] ?? MOUTHS.smile, px, py + 4);
+    blit(grid, FEET, px, py + 6);
+
+    const pupils = PUPILS[eyes];
+    if (pupils !== undefined) {
+      const look = LOOK[f.look ?? "forward"] ?? LOOK.forward;
+      if (pupils.left) put(grid, px + 2 + look[0][0], py + 2 + (pupils.low ? 1 : look[0][1]), "P");
+      if (pupils.right) put(grid, px + 5 + look[1][0], py + 2 + (pupils.low ? 1 : look[1][1]), "P");
+    }
+
+    for (const [ax, ay] of ARMS[f.arm ?? "down"] ?? []) put(grid, px + ax, py + ay, "B");
+    for (const [ax, ay] of ARMS[f.armLeft ?? "down"] ?? []) put(grid, px + PIP_W - 1 - ax, py + ay, "B");
+
+    const worn = WEAR[f.wear ?? wear ?? "none"];
+    if (worn !== undefined) blit(grid, worn.rows, px + worn.dx, py + worn.dy);
+  }
+  for (const p of f.props ?? []) blit(grid, PROPS[p.sprite], p.x, p.y);
+
+  const stage = HEADER + grid.map((row) => row.slice(0, STAGE_W).join("")).join("\n") + "\n";
+  if (width === STAGE_W) return { stage, over: EMPTY_OVER };
+  return { stage, over: HEADER_OVER + grid.map((row) => row.slice(STAGE_W).join("")).join("\n") + "\n" };
+}

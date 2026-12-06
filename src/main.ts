@@ -1,0 +1,324 @@
+import { device } from "@shared/device";
+import { loadValues } from "@shared/settings";
+import { formatHM } from "@shared/datetime";
+import manifest from "./appmeta/manifest.json";
+import { compose, EMPTY_OVER, pick, STAGE_W, timeFlags, type Flags, type Frame, type Prop, type Scenario } from "./engine";
+import { CLOCK_COLOR, FLAGS, SCENARIOS } from "./scenarios";
+import { dayNumber, gardenEffect, gardenFlags, loadGarden, smallGarden, wideGarden } from "./garden";
+import { answerSeason, loadSeason, seasonDecor, seasonFlags, seasonWear } from "./season";
+
+/** The name the app draws under. */
+const APP = manifest.id;
+
+/** How often the clock is read. The screen is redrawn only when the minute changes. */
+const CLOCK_MS = 1000;
+/** After a refused draw, how long to wait before the next one. */
+const DRAW_BACKOFF_MS = 5000;
+/** The middle of the clock's part of the display, right of the stage. */
+const CLOCK_X = STAGE_W + (72 - STAGE_W) / 2;
+/** How often the companion is asked, and the longest wait after it stops answering. */
+const CUE_MS = 15000;
+const CUE_MAX_MS = 300000;
+
+const NONE: Prop[] = [];
+
+/** How many scenarios may wait for the one that plays. A press beyond that is dropped. */
+const MAX_PENDING = 3;
+
+/** Shown when no scenario fits, so the stage is never empty. */
+const STAND: Scenario = { id: "stand", on: "idle", frames: [{ ms: 2000 }] };
+
+const report = (err: unknown) => console.error(`${APP}: ${String((err as Error)?.message ?? err)}`);
+const byId = (id: unknown): Scenario | undefined =>
+  typeof id === "string" && id !== "" ? SCENARIOS.filter((s) => s.id === id)[0] : undefined;
+
+function main(): void {
+  let stopped = false;
+
+  // What plays now.
+  let scenario: Scenario = STAND;
+  let frameIndex = 0;
+  let frame: Frame = STAND.frames[0];
+  let frameTimer: ReturnType<typeof setTimeout> | null = null;
+  /** The idle scenario that played last, so the next one is another. */
+  let lastIdle = "";
+  /** Events that arrived while another event's scenario was playing: they play next, in order. */
+  const pending: Scenario[] = [];
+  /** The "Preview scenario" setting: this one scenario plays over and over, and nothing else starts. */
+  let preview: Scenario | null = null;
+
+  // What the scenarios may depend on: the time of day, and what the companion says.
+  let flags: Flags = {};
+  let companionFlags: string[] = [];
+  let minuteText = "";
+  /** The garden, and how it is drawn today: small at the left all day, across the display during a visit. */
+  const garden = loadGarden();
+  let backdrop: Prop[] = [];
+  let backdropWide: Prop[] = [];
+  /** The holiday season: the owner's answer, and what Pip wears today. */
+  const season = loadSeason();
+  let wear: string | null = null;
+  /** A date to pretend it is, for a preview: [month, day]. */
+  let pretend: number[] | null = null;
+  /** The hour and the minute of this hour's "hourly" scenarios. -1: none left this hour. */
+  let hourlyHour = "";
+  let hourlyMinute = -1;
+
+  // The optional companion program on the owner's computer.
+  let companion = "";
+  let cueTimer: ReturnType<typeof setTimeout> | null = null;
+  let cueWait = CUE_MS;
+
+  // What the display shows, and what it should show.
+  let shownStage = "";
+  let shownOver = EMPTY_OVER;
+  let shownClock = "";
+  let drawing = false;
+  let drawAgain = false;
+  let drawBlockedUntil = 0;
+  let drawFailed = false;
+
+  const readFlags = () => {
+    const now = new Date();
+    const today = dayNumber(now);
+    const month = pretend !== null ? pretend[0] : now.getMonth() + 1;
+    const day = pretend !== null ? pretend[1] : now.getDate();
+    flags = timeFlags(FLAGS, now.getHours() * 60 + now.getMinutes(), now.getDay());
+    flags[now.getHours() % 2 === 0 ? "even-hour" : "odd-hour"] = true;
+    for (const name of gardenFlags(garden, today)) flags[name] = true;
+    for (const name of seasonFlags(season, month, day)) flags[name] = true;
+    for (const name of companionFlags) flags[name] = true;
+
+    wear = flags.holiday ? seasonWear(day) : null;
+    backdrop = smallGarden(garden, today);
+    if (flags.holiday) for (const p of seasonDecor(day)) backdrop.push(p);
+    backdropWide = wideGarden(garden, today);
+  };
+
+  /** Sends what changed, one request at a time. A change that arrives meanwhile goes out right after. */
+  const draw = () => {
+    if (stopped) return;
+    if (drawing) {
+      drawAgain = true;
+      return;
+    }
+    if (Date.now() < drawBlockedUntil) return;
+
+    const color = frame.clock ?? scenario.clock ?? CLOCK_COLOR;
+    const wide = scenario.wide === true;
+    const corner = wide || scenario.corner === true;
+    const { stage, over } = compose(frame, scenario.bare ? NONE : wide ? backdropWide : backdrop, wear);
+    const clock = `${color}|${minuteText}|${corner ? "corner" : "full"}`;
+    const elements: unknown[] = [];
+    if (stage !== shownStage) elements.push({ id: "stage", type: "xpmbitmap", x: 0, y: 0, z_index: 1, data: stage });
+    if (over !== shownOver) elements.push({ id: "over", type: "xpmbitmap", x: STAGE_W, y: 0, z_index: 2, data: over });
+    if (clock !== shownClock) {
+      // In a wide scenario the clock is small, in the top-right corner, one pixel in from the edges.
+      elements.push(
+        corner
+          ? { id: "clock", type: "text", text: minuteText, font: "small", color, x: 70, y: 1, align: "top_right" }
+          : { id: "clock", type: "text", text: minuteText, font: "bold", color, x: CLOCK_X, y: 8, align: "center" },
+      );
+    }
+    if (elements.length === 0) return;
+
+    drawing = true;
+    device
+      .DisplayDraw({ application_name: APP, priority: 50, elements: elements as never })
+      .then(() => {
+        shownStage = stage;
+        shownOver = over;
+        shownClock = clock;
+        drawFailed = false;
+      })
+      .catch((err: unknown) => {
+        // The bar refuses an app's draw while something of a higher priority has the screen. Say so once and wait.
+        if (!drawFailed) report(err);
+        drawFailed = true;
+        drawBlockedUntil = Date.now() + DRAW_BACKOFF_MS;
+      })
+      .then(() => {
+        drawing = false;
+        if (drawAgain) {
+          drawAgain = false;
+          draw();
+        }
+      });
+  };
+
+  const showFrame = () => {
+    frame = scenario.frames[frameIndex];
+    draw();
+    frameTimer = setTimeout(nextFrame, Math.max(100, frame.ms));
+  };
+
+  const play = (next: Scenario) => {
+    if (frameTimer !== null) clearTimeout(frameTimer);
+    scenario = next;
+    frameIndex = 0;
+    showFrame();
+  };
+
+  const nextFrame = () => {
+    if (stopped) return;
+    frameIndex += 1;
+    if (frameIndex < scenario.frames.length) {
+      showFrame();
+      return;
+    }
+    if (scenario.effect !== undefined) {
+      // A preview shows the effect and does not keep it.
+      const keep = preview === null;
+      if (scenario.effect === "holiday:yes" || scenario.effect === "holiday:no") answerSeason(season, scenario.effect === "holiday:yes", keep);
+      else gardenEffect(garden, scenario.effect, dayNumber(new Date()), keep);
+      readFlags();
+    }
+    const queued = pending.shift() ?? preview;
+    if (queued !== null) {
+      play(queued);
+      return;
+    }
+    // A short rest, then the next idle scenario.
+    // While the app waits for the holiday answer, the question plays in place of everything idle.
+    const rest = scenario.on === "rest" || flags.asking ? null : pick(SCENARIOS, "rest", flags);
+    const next = rest ?? pick(SCENARIOS, flags.asking ? "ask" : "idle", flags, lastIdle) ?? STAND;
+    if (next.on === "idle") lastIdle = next.id;
+    play(next);
+  };
+
+  /** Plays an event's scenario: at once over an idle one, otherwise after the one an earlier event started. */
+  const start = (next: Scenario, why: string) => {
+    console.log(`${APP}: ${why} -> ${next.id}`);
+    if (scenario.on === "idle" || scenario.on === "rest" || scenario.on === "ask") play(next);
+    else if (next !== scenario && pending.indexOf(next) < 0 && pending.length < MAX_PENDING) pending.push(next);
+  };
+
+  /** Something happened: true when a scenario answers it. */
+  const fire = (on: string): boolean => {
+    if (stopped || preview !== null) return false;
+    let now = flags;
+    if (scenario.sets !== undefined) {
+      now = {};
+      for (const name of Object.keys(flags)) now[name] = flags[name];
+      for (const name of scenario.sets) now[name] = true;
+    }
+    const next = pick(SCENARIOS, on, now);
+    if (next === null) return false;
+    start(next, on);
+    return true;
+  };
+
+  const readClock = () => {
+    const text = formatHM(new Date());
+    if (text === minuteText) return;
+
+    const first = minuteText === "";
+    minuteText = text;
+    readFlags();
+    draw();
+
+    // Each hour has one minute, drawn at random, for the "hourly" scenarios: from :05 to :55, and not in the past.
+    const minute = Number(text.slice(3));
+    if (text.slice(0, 2) !== hourlyHour) {
+      hourlyHour = text.slice(0, 2);
+      const from = Math.max(5, minute + (first ? 1 : 0));
+      hourlyMinute = from > 55 ? -1 : from + Math.floor(Math.random() * (56 - from));
+    }
+    if (first) return;
+    // A scenario for this very minute stands in for the hourly cheer.
+    if (!fire(`time:${text}`) && minute === 0) fire("hour");
+    if (minute === hourlyMinute) fire("hourly");
+  };
+
+  /**
+   * Asks the companion what applies now. It answers with flags it sets ("party", "camping") and, at most,
+   * one scenario of this app to play, by id. It never sends a scenario: every scenario is in this app.
+   * Without an answer Pip carries on by itself, and the next ask waits longer each time.
+   */
+  const askCompanion = () => {
+    cueTimer = null;
+    if (stopped) return;
+    fetch(`http://${companion}/cue?playing=${encodeURIComponent(scenario.id)}`)
+      .then((res) => (res.ok ? res.json() : Promise.reject(`companion answered ${res.status}`)))
+      .then((answer: unknown) => {
+        const cue = (answer ?? {}) as { flags?: unknown; play?: unknown };
+        companionFlags = Array.isArray(cue.flags) ? cue.flags.filter((f): f is string => typeof f === "string") : [];
+        readFlags();
+        const next = byId(cue.play);
+        if (next !== undefined && preview === null) start(next, "companion");
+        cueWait = CUE_MS;
+      })
+      .catch(() => {
+        companionFlags = [];
+        readFlags();
+        cueWait = Math.min(cueWait * 2, CUE_MAX_MS);
+      })
+      .then(() => {
+        if (!stopped) cueTimer = setTimeout(askCompanion, cueWait);
+      });
+  };
+
+  readClock();
+  play((flags.asking ? pick(SCENARIOS, "ask", flags) : null) ?? pick(SCENARIOS, "launch", flags) ?? pick(SCENARIOS, "idle", flags) ?? STAND);
+
+  const clockTimer = setInterval(readClock, CLOCK_MS);
+
+  void loadValues().then((values) => {
+    if (stopped || values === null) return;
+    if (typeof values.companion === "string" && values.companion.trim() !== "") {
+      companion = values.companion.trim().replace(/^http:\/\//, "").replace(/\/+$/, "");
+      askCompanion();
+    }
+
+    if (typeof values.holiday === "string") {
+      season.setting = values.holiday;
+      readFlags();
+    }
+
+    // For scenario authors: a scenario's id in the "Preview scenario" setting loops that scenario alone.
+    // "id:4" also shows the garden as on day 4 of its cycle, and "id:new" as not planted.
+    // "id@12-25" pretends it is that date, in the holiday season. Nothing of it is kept.
+    const text = typeof values.preview === "string" ? values.preview : "";
+    const date = text.split("@");
+    const asked = date[0].split(":");
+    const found = byId(asked[0]);
+    if (found === undefined) return;
+    if (date.length > 1) {
+      pretend = [Number(date[1].slice(0, 2)) || 1, Number(date[1].slice(3, 5)) || 1];
+      season.setting = "on";
+      readFlags();
+    }
+    if (asked.length > 1) {
+      garden.start = asked[1] === "new" ? null : dayNumber(new Date()) - (Number(asked[1]) || 0);
+      garden.boosted = null;
+      readFlags();
+    }
+    let ms = 0;
+    for (const f of found.frames) ms += Math.max(100, f.ms);
+    console.log(`${APP}: preview ${found.id}: ${found.frames.length} frames, ${ms} ms`);
+    preview = found;
+    pending.length = 0;
+    play(found);
+  });
+
+  const unbind = listen("input", (event) => {
+    if (stopped) return;
+
+    if (event.key === "back") {
+      if (event.action !== "short") return;
+      // Back leaves the app: with every timer cleared and the handler detached, nothing keeps it alive.
+      stopped = true;
+      clearInterval(clockTimer);
+      if (frameTimer !== null) clearTimeout(frameTimer);
+      if (cueTimer !== null) clearTimeout(cueTimer);
+      // Not detached from inside the handler itself: the unbind would stop the app while this handler still runs.
+      setTimeout(unbind, 0);
+      return;
+    }
+
+    if (event.key === "encoder") fire("wheel");
+    else if (event.action === "short") fire(`${flags.asking ? "ask" : "button"}:${event.key}`);
+  });
+}
+
+main();
