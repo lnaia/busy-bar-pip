@@ -19,7 +19,7 @@ Every name a scenario can use. Generated from `src/` by `tools/make_docs.py`: do
 | `weight` | How often it is picked compared with the others that fit. Default 1. |
 | `clock` | The clock's colour while it plays. |
 | `sets` | Flags that are set while it plays, for what happens during it: a gift while "gardening". |
-| `effect` | What it changes when it ends: "garden:plant" plants the garden, "garden:grow" ages it by a day, "holiday:dressed" notes that Pip has put on the day's holiday costume. |
+| `effect` | What it changes when it ends: "garden:plant" plants the garden, "garden:grow" ages it by a day, "holiday:dressed" notes that Pip has put on the day's holiday costume; "birth:born" notes that Pip has hatched, so the birth does not play again. |
 | `bare` | The garden is not drawn behind it: the scenario needs the whole floor. |
 | `wide` | The garden covers the whole display while it plays, and the clock is small, in the top-right corner with a pixel of black around it: keep everything out of x 50 and up, y 0 to 9. |
 | `corner` | Only the clock in the corner, as in `wide`, for a scenario that uses the whole display. |
@@ -80,6 +80,7 @@ Every name a scenario can use. Generated from `src/` by `tools/make_docs.py`: do
 | `advent` | 1 to 24 December in the season |
 | `xmas` | 25 December in the season |
 | `dress-up` | Pip has not yet put on today's holiday costume |
+| `born` | Pip has hatched: the birth has played once on this BUSY Bar |
 | `playing` | A play scenario with friends is running (set through `sets`) |
 | `picnic` | The picnic is running |
 | `frog` | The frog is on stage |
@@ -97,6 +98,7 @@ Every name a scenario can use. Generated from `src/` by `tools/make_docs.py`: do
 | `garden:plant` | The garden is planted today |
 | `garden:grow` | A growing garden ages by a day, once a day |
 | `holiday:dressed` | Pip has today's holiday costume on |
+| `birth:born` | Pip has hatched, and the birth does not play again |
 
 ## Actions (`src/actions.ts`)
 
@@ -194,6 +196,8 @@ A sprite row is a string, one letter per pixel; `.` is empty.
 | `bloom-y` | 7 | 7 |
 | `bloom-h` | 7 | 7 |
 | `bloom-z` | 7 | 7 |
+| `what` | 3 | 5 |
+| `bang` | 1 | 5 |
 | `friend-pink` | 5 | 4 |
 | `friend-green` | 5 | 4 |
 | `friend-yellow` | 5 | 4 |
@@ -301,7 +305,7 @@ A sprite row is a string, one letter per pixel; `.` is empty.
 | `new-year-eve` | `time:23:59` | new-year-eve | `src/scenarios/newyear.ts` | 31 December at 23:59. The clock goes dark. A table drops in with cookies, an apple and juice, three friends hop in, and everybody eats and drinks. In the last twenty seconds they look up and wait, and the last ten are counted down above the table. |
 | `new-year` | `time:00:00` | new-year-day | `src/scenarios/newyear.ts` | 1 January at 00:00. Fireworks across the whole dark display: rockets climb, burst and bloom in yellow, pink, green and blue while Pip and the friends jump with their glasses raised. It goes on until 00:01. |
 | `new-year-clock` | `time:00:01` | new-year-day | `src/scenarios/newyear.ts` | 1 January at 00:01. The last sparks fall, the friends hop off home, Pip waves, and the clock comes back in four steps, from nearly black to the night's blue. Then Pip yawns and goes back to sleep. |
-| `birth` | `launch` | not night | `src/scenarios/birth.ts` | The app starts. A bird flies in and crashes into the clock: a part of the first digit breaks off in three pieces, which land on the floor. The dazed bird leaves an egg and fades away. The egg wobbles, cracks and opens. Pip rises out, looks left, right and all around, hops and cheers. Then Pip sees the broken clock, picks the pieces up one by one, carries each on its head to the clock and fits it back. With the last piece in, the clock changes colour and Pip celebrates, walks home and waves. |
+| `birth` | `launch` | not night, not born | `src/scenarios/birth.ts` | The first time the app runs by day, and never again. A bird flies in and crashes into the clock: a part of the first digit breaks off in three pieces, which land on the floor. The dazed bird leaves an egg and fades away. The egg wobbles, cracks and opens. Pip rises out, looks left, right and all around, hops and cheers. Then Pip sees the broken clock, picks the pieces up one by one, carries each on its head to the clock and fits it back. With the last piece in, the clock changes colour and Pip celebrates, walks home and waves. |
 | `hour-cheer` | `hour` | not night, not party | `src/scenarios/time.ts` | The minute becomes :00. Three hops with both arms up and stars. The clock turns Pip's blue. |
 | `party-time` | `time:17:00` | not xmas | `src/scenarios/time.ts` | A speaker drops in. Pip paces while the friends it invited arrive: a green one walks in, a pink one lands on the speaker, a yellow one floats in, and eyes appear in the dark. Then everybody dances while the clock changes colour on the beat. |
 | `disco` | `idle` | party, not night | `src/scenarios/time.ts` | Companion only. While the companion's party flag is set, the dancing repeats instead of the daytime idle scenarios. |
@@ -317,5 +321,7 @@ A sprite row is a string, one letter per pixel; `.` is empty.
 | `gift-asleep-take` | `button:start` | night | `src/scenarios/gifts.ts` | Pip wakes, takes the gift, celebrates with a heart, yawns and goes back to sleep. |
 | `juggle` | `idle` | not night, not party, not xmas | `src/scenarios/companion.ts` | Pip juggles three stars and drops them. |
 | `peekaboo` | `idle` | not night, not party, not xmas | `src/scenarios/companion.ts` | Pip ducks below the stage, peeks out, ducks again and jumps up. |
-| `welcome-back` | `cue` | not night | `src/scenarios/companion.ts` | Companion only. Played when the owner returns to the computer: a jump, both arms waving, a heart. |
+| `welcome-back` | `cue` | not night | `src/scenarios/companion.ts` | Companion only. Played when the owner returns to the computer: Pip, still looking left and right, spots them, jumps, waves both arms and sends a heart. |
+| `where-are-you` | `idle` | away, not night, not party, not xmas | `src/scenarios/companion.ts` | Companion only. Idle, by day, while nobody is at the computer. Pip looks around, wonders where the owner is, walks to the clock, calls out twice, wonders again, and walks home with a smile. |
+| `knock-knock` | `idle` | away, not night, not party, not xmas | `src/scenarios/companion.ts` | Companion only. Idle, by day, while nobody is at the computer. Pip leans in and knocks on the glass three times, listens left and right, knocks again, waves, and settles with a smile. |
 | `focus-done` | `cue` | not night | `src/scenarios/companion.ts` | Companion only. Played when the app is next opened after a BUSY session ended: a cheer with stars. |

@@ -112,7 +112,7 @@ for m in re.finditer(r"/\*\*((?:[^*]|\*(?!/))*)\*/\nexport (?:const|function) (\
     act_rows.append(f"  <tr><td><code>{m.group(2)}{html.escape(m.group(3))}</code></td><td>{re.sub(r"`([^`]+)`", r"<code>\1</code>", html.escape(text))}</td><td>{', '.join(f'<code>{u}</code>' for u in used) or 'only through helpers'}</td></tr>")
 used = [x["id"] for x in SCENES if re.search(r"\bblink\(", x["block"])]
 act_rows.append(f"  <tr><td><code>blink()</code></td><td>One blink.</td><td>{', '.join(f'<code>{u}</code>' for u in used) or 'only through helpers'}</td></tr>")
-page = (PAGE.replace("__COUNT__", str(len(meta))).replace("__SECTIONS__", sections).replace("__ACTIONS__", "\n".join(act_rows)).replace("__NACTIONS__", str(len(act_rows))).replace("__REST__", str(len(meta) - 3)).replace("__NAV__", NAV)
+page = (PAGE.replace("__COUNT__", str(len(meta))).replace("__SECTIONS__", sections).replace("__ACTIONS__", "\n".join(act_rows)).replace("__NACTIONS__", str(len(act_rows))).replace("__REST__", str(len(meta) - 5)).replace("__NAV__", NAV)
         .replace("__DATA__", json.dumps(data)).replace("__USES__", json.dumps(uses)))
 open(out, "w").write(page)
 print(out, len(meta), "scenarios", len(page) // 1024, "KiB")
@@ -222,6 +222,7 @@ FLAG_TEXT = {
     "garden-decay": "Garden days 6 to 8", "garden-boost": "A gift can still speed today's growth", "gardening": "A garden visit is playing (set by those scenarios through `sets`)",
     "holiday": "1 to 25 December with the Holiday season setting on", "advent": "1 to 24 December in the season", "xmas": "25 December in the season",
     "dress-up": "Pip has not yet put on today's holiday costume", "playing": "A play scenario with friends is running (set through `sets`)", "picnic": "The picnic is running", "frog": "The frog is on stage", "bunny": "The ball game is running", "bugs": "The butterfly and the ladybird are on stage",
+    "born": "Pip has hatched: the birth has played once on this BUSY Bar",
     "new-year-eve": "31 December", "new-year-day": "1 January",
     "party": "The companion says a party is on", "away": "The companion says nobody is at the computer",
 }
@@ -251,7 +252,7 @@ for name, frm, to, days in re.findall(r'^\s+"?([a-z-]+)"?: \{ from: "([0-9:]+)",
 for name in re.findall(r'"([a-z-]+)"', flags_ts[flags_ts.index("export type FlagName"):]):
     ref.append(f"| `{name}` | {FLAG_TEXT[name]} |")
 ref += ["", "## Effects (`effect`)", "", "| Effect | When the scenario ends |", "| --- | --- |",
-        "| `garden:plant` | The garden is planted today |", "| `garden:grow` | A growing garden ages by a day, once a day |", "| `holiday:dressed` | Pip has today's holiday costume on |",
+        "| `garden:plant` | The garden is planted today |", "| `garden:grow` | A growing garden ages by a day, once a day |", "| `holiday:dressed` | Pip has today's holiday costume on |", "| `birth:born` | Pip has hatched, and the birth does not play again |",
         "", "## Actions (`src/actions.ts`)", "", "Each returns frames, to spread into a scenario's `frames`.", "", "| Action | Does |", "| --- | --- |"]
 for m in re.finditer(r"/\*\*((?:[^*]|\*(?!/))*)\*/\nexport (?:const|function) (\w+)(?: = )?(\([^)]*\))", actions):
     ref.append(f"| `{m.group(2)}{m.group(3)}` | {' '.join(l.strip(' *') for l in m.group(1).split(chr(10))).strip()} |")
