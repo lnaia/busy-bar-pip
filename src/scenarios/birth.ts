@@ -47,11 +47,12 @@ export const BIRTH_SCENARIOS: Scenario[] = [
   // ---- Launch: a bird crashes into the clock and breaks it. Pip hatches and mends it ----------
   // group: Launch
   {
-    // about: The app starts. A bird flies in and crashes into the clock: a part of the first digit breaks off in three pieces, which land on the floor. The dazed bird leaves an egg and fades away. The egg wobbles, cracks and opens. Pip rises out, looks left, right and all around, hops and cheers. Then Pip sees the broken clock, picks the pieces up one by one, carries each on its head to the clock and fits it back. With the last piece in, the clock changes colour and Pip celebrates, walks home and waves.
+    // about: The first time the app runs by day, and never again. A bird flies in and crashes into the clock: a part of the first digit breaks off in three pieces, which land on the floor. The dazed bird leaves an egg and fades away. The egg wobbles, cracks and opens. Pip rises out, looks left, right and all around, hops and cheers. Then Pip sees the broken clock, picks the pieces up one by one, carries each on its head to the clock and fits it back. With the last piece in, the clock changes colour and Pip celebrates, walks home and waves.
     id: "birth",
     bare: true,
     on: "launch",
-    unless: ["night"],
+    unless: ["night", "born"],
+    effect: "birth:born",
     frames: [
       { ms: 800, hidden: true },
       // The bird flies in from the left.

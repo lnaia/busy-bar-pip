@@ -14,6 +14,8 @@ const APP = manifest.id;
 const CLOCK_MS = 1000;
 /** Where the order of the last round of idle scenarios is kept, and how often at most it is written. */
 const ORDER_KEY = "order";
+/** Kept once Pip has hatched: the birth plays the first time the app runs by day, and not again. */
+const BORN_KEY = "born";
 const ORDER_SAVE_MS = 3600000;
 /** After a refused draw, how long to wait before the next one. */
 const DRAW_BACKOFF_MS = 5000;
@@ -47,6 +49,7 @@ function main(): void {
   let lastIdle = "";
   /** The idle scenarios still to play in this round, and the order of the round, which is kept between launches. */
   let deck: string[] = [];
+  let born = localStorage.getItem(BORN_KEY) === "1";
   let lastOrder: string[] = (localStorage.getItem(ORDER_KEY) ?? "").split(",");
   let orderSavedAt = 0;
   /** Events that arrived while another event's scenario was playing: they play next, in order. */
@@ -98,6 +101,7 @@ function main(): void {
     for (const name of gardenFlags(garden, today)) flags[name] = true;
     for (const name of seasonFlags(season, month, day, today)) flags[name] = true;
     // New Year's Eve and the first minutes of the year, whatever the settings.
+    if (born) flags.born = true;
     if (month === 12 && day === 31) flags["new-year-eve"] = true;
     if (month === 1 && day === 1) flags["new-year-day"] = true;
     for (const name of companionFlags) flags[name] = true;
@@ -245,7 +249,10 @@ function main(): void {
     if (scenario.effect !== undefined) {
       // A preview shows the effect and does not keep it.
       const keep = preview === null;
-      if (scenario.effect === "holiday:dressed") dressSeason(season, dayNumber(new Date()), keep);
+      if (scenario.effect === "birth:born") {
+        born = true;
+        if (keep) localStorage.setItem(BORN_KEY, "1");
+      } else if (scenario.effect === "holiday:dressed") dressSeason(season, dayNumber(new Date()), keep);
       else gardenEffect(garden, scenario.effect, dayNumber(new Date()), keep);
       readFlags();
     }

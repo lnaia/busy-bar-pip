@@ -9,7 +9,7 @@ type Digit = "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9";
 /** What can start a scenario. The list is with `on`, below. */
 export type Trigger = "idle" | "rest" | "launch" | "hour" | "hourly" | "dress" | `time:${Digit}${Digit}:${Digit}${Digit}` | "button:start" | "button:ok" | "wheel" | "cue";
 /** What a scenario can change when it ends. */
-export type Effect = "garden:plant" | "garden:grow" | "holiday:dressed";
+export type Effect = "garden:plant" | "garden:grow" | "holiday:dressed" | "birth:born";
 
 /** A sprite from PROPS, placed by its top-left corner in display pixels. */
 export type Prop = { sprite: SpriteName; x: number; y: number };
@@ -73,7 +73,7 @@ export type Scenario = {
   /** Flags that are set while it plays, for what happens during it: a gift while "gardening". */
   sets?: FlagName[];
   /** What it changes when it ends: "garden:plant" plants the garden, "garden:grow" ages it by a day,
-   * "holiday:dressed" notes that Pip has put on the day's holiday costume. */
+   * "holiday:dressed" notes that Pip has put on the day's holiday costume; "birth:born" notes that Pip has hatched, so the birth does not play again. */
   effect?: Effect;
   /** The garden is not drawn behind it: the scenario needs the whole floor. */
   bare?: boolean;

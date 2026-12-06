@@ -6,7 +6,7 @@ Pip is always doing something: a picnic on a blanket with two friends, a ball ga
 
 | When | What Pip does |
 | --- | --- |
-| The app starts | A bird crashes into the clock, breaks a piece off and leaves an egg. Pip hatches, picks up the pieces, mends the clock and celebrates |
+| The first time the app runs, by day | A bird crashes into the clock, breaks a piece off and leaves an egg. Pip hatches, picks up the pieces, mends the clock and celebrates |
 | Every hour, on the hour | Cheers, and the clock turns Pip's blue |
 | Mornings, once an hour | Visits its garden: plants it, waters it, watches it grow, smells the flowers, mourns them when they fade. During a visit the garden covers the whole display and the clock moves, small, to the top-right corner. The garden takes three days to grow, blooms for three and decays for three, then starts over |
 | 17:00 | Throws a party: a speaker, the friends Pip invited, and a clock that changes colour on the beat |
