@@ -13,7 +13,7 @@ export const ALONE_SCENARIOS: Scenario[] = [
     on: "button:start",
     if: ["missed"],
     unless: ["night", "gardening"],
-    frames: [
+    frames: () => [
       { ms: 350, look: "left", mouth: "flat" },
       { ms: 350, look: "right", mouth: "flat" },
       { ms: 400, mouth: "o", props: [at("bang", 9, 1)] },
@@ -37,7 +37,7 @@ export const ALONE_SCENARIOS: Scenario[] = [
     on: "hourly",
     if: ["alone", "even-hour"],
     unless: DAY,
-    frames: [
+    frames: () => [
       { ms: 400, mouth: "o" },
       ...lookAround(),
       { ms: 600, look: "up", mouth: "o", props: [at("what", 8, 1)] },
@@ -59,7 +59,7 @@ export const ALONE_SCENARIOS: Scenario[] = [
     on: "hourly",
     if: ["alone", "even-hour"],
     unless: DAY,
-    frames: [
+    frames: () => [
       { ms: 400 },
       { ms: 300, y: 1 },
       ...repeat(3, [

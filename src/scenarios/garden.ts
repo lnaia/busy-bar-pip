@@ -68,7 +68,7 @@ export const GARDEN_SCENARIOS: Scenario[] = [
     ...GARDEN,
     if: ["morning", "garden-new"],
     effect: "garden:plant",
-    frames: [
+    frames: () => [
       { ms: 700, look: "right", mouth: "o" },
       ...go(0, 8),
       ...sowAt(8),
@@ -92,7 +92,7 @@ export const GARDEN_SCENARIOS: Scenario[] = [
     id: "garden-tend-growing",
     ...GARDEN,
     if: ["morning", "odd-hour", "garden-growing"],
-    frames: [
+    frames: () => [
       { ms: 500, look: "right", mouth: "o" },
       ...go(0, 8),
       ...waterAt(8, 4),
@@ -113,7 +113,7 @@ export const GARDEN_SCENARIOS: Scenario[] = [
     id: "garden-tend-bloom",
     ...GARDEN,
     if: ["morning", "odd-hour", "garden-bloom"],
-    frames: [
+    frames: () => [
       { ms: 500, look: "right", eyes: "happy" },
       ...go(0, 8),
       ...waterAt(8, 3),
@@ -137,7 +137,7 @@ export const GARDEN_SCENARIOS: Scenario[] = [
     id: "garden-tend-decay",
     ...GARDEN,
     if: ["morning", "odd-hour", "garden-decay"],
-    frames: [
+    frames: () => [
       { ms: 800, look: "right", mouth: "frown" },
       // Twice along the garden, Pip pulls a dry stalk out and throws it away.
       ...pull(0, 20),
@@ -158,7 +158,7 @@ export const GARDEN_SCENARIOS: Scenario[] = [
     id: "garden-enjoy-growing",
     ...GARDEN,
     if: ["morning", "even-hour", "garden-growing"],
-    frames: [
+    frames: () => [
       ...go(0, 24),
       // Pip crouches and watches. Nothing happens. Then, far to the right, something does.
       ...place({ x: 24 }, [
@@ -189,7 +189,7 @@ export const GARDEN_SCENARIOS: Scenario[] = [
     id: "garden-enjoy-bloom",
     ...GARDEN,
     if: ["morning", "even-hour", "garden-bloom"],
-    frames: [
+    frames: () => [
       ...go(0, 12),
       // Pip smells the flowers.
       ...place({ x: 12 }, [
@@ -226,7 +226,7 @@ export const GARDEN_SCENARIOS: Scenario[] = [
     id: "garden-enjoy-decay",
     ...GARDEN,
     if: ["morning", "even-hour", "garden-decay"],
-    frames: [
+    frames: () => [
       { ms: 800, look: "right", mouth: "frown" },
       ...go(0, 26).map((f): Frame => ({ ...f, mouth: "flat" })),
       // Pip pats the flowers. A petal falls anyway.
@@ -258,7 +258,7 @@ export const GARDEN_SCENARIOS: Scenario[] = [
     if: ["gardening", "garden-boost"],
     effect: "garden:grow",
     wide: true,
-    frames: [
+    frames: () => [
       { ms: 300, look: "up", mouth: "o", props: [at("can", 9, -3)] },
       { ms: 200, look: "up", mouth: "open", arm: "up1", armLeft: "up1", props: [at("can", 9, 1)] },
       { ms: 400, eyes: "happy", arm: "up1", armLeft: "up1", props: [at("can", 9, 5)] },
@@ -284,7 +284,7 @@ export const GARDEN_SCENARIOS: Scenario[] = [
     on: "button:start",
     if: ["gardening"],
     unless: ["garden-boost"],
-    frames: [
+    frames: () => [
       { ms: 300, look: "up", mouth: "o", props: [at("bag", 15, -3)] },
       { ms: 200, look: "upright", mouth: "o", props: [at("bag", 15, 3)] },
       { ms: 200, look: "right", mouth: "open", props: [at("bag", 15, 9)] },

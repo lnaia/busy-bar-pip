@@ -8,15 +8,15 @@ export const DAY_SCENARIOS: Scenario[] = [
   // ---- The pause between two idle scenarios ---------------------------------------------------
   // group: Idle, by day :: Played whenever nothing else is, with the rest in between.
   // about: The pause between two idle scenarios: one slow breath and a blink. Built from the breathe and blink actions.
-  { id: "rest", on: "rest", unless: DAY, frames: [...breathe(), ...blink()] },
+  { id: "rest", on: "rest", unless: DAY, frames: () => [...breathe(), ...blink()] },
   // about: The pause between two idle scenarios, second variant: Pip glances left and right, then blinks.
-  { id: "rest-glance", on: "rest", unless: DAY, frames: [{ ms: 500 }, ...glance(), { ms: 400 }, ...blink(), { ms: 300 }] },
+  { id: "rest-glance", on: "rest", unless: DAY, frames: () => [{ ms: 500 }, ...glance(), { ms: 400 }, ...blink(), { ms: 300 }] },
   // about: The pause between two idle scenarios, third variant: Pip settles, stretches both arms with a small yawn, and blinks.
   {
     id: "rest-stretch",
     on: "rest",
     unless: DAY,
-    frames: [{ ms: 500, y: 1 }, { ms: 600, eyes: "closed", mouth: "yawn", arm: "up2", armLeft: "up2" }, { ms: 400, eyes: "happy" }, ...blink(), { ms: 400 }],
+    frames: () => [{ ms: 500, y: 1 }, { ms: 600, eyes: "closed", mouth: "yawn", arm: "up2", armLeft: "up2" }, { ms: 400, eyes: "happy" }, ...blink(), { ms: 400 }],
   },
 
   // ---- Day: Pip keeps busy -------------------------------------------------------------------
@@ -27,7 +27,7 @@ export const DAY_SCENARIOS: Scenario[] = [
     on: "idle",
     unless: DAY,
     weight: 1,
-    frames: [
+    frames: () => [
       { ms: 600, look: "right", mouth: "o" },
       { ms: 250, x: 2, y: 1, look: "right", mouth: "o" },
       { ms: 250, x: 4, look: "right", mouth: "open" },
@@ -53,7 +53,7 @@ export const DAY_SCENARIOS: Scenario[] = [
     on: "idle",
     unless: DAY,
     weight: 1,
-    frames: [
+    frames: () => [
       { ms: 500, look: "left", mouth: "o" },
       ...repeat(3, [
         { ms: 180, x: -1, y: 1, look: "left", armLeft: "up2", props: [at("dirt", 0, 12)] },
@@ -74,7 +74,7 @@ export const DAY_SCENARIOS: Scenario[] = [
     on: "idle",
     unless: DAY,
     weight: 1,
-    frames: [
+    frames: () => [
       { ms: 300, x: -3, look: "right", mouth: "o", props: [at("spark", 14, 12)] },
       { ms: 300, x: -3, look: "right", mouth: "o", props: [at("star", 12, 11)] },
       { ms: 700, x: -3, look: "right", mouth: "open", props: [at("mini-clock", 11, 11)] },
@@ -100,7 +100,7 @@ export const DAY_SCENARIOS: Scenario[] = [
     id: "juggle",
     on: "idle",
     unless: DAY,
-    frames: [
+    frames: () => [
       ...repeat(4, [
         { ms: 180, look: "upleft", mouth: "o", armLeft: "up1", props: [at("star", 2, 3), at("star", 8, 0), at("star", 15, 4)] },
         { ms: 180, look: "up", mouth: "o", arm: "up1", props: [at("star", 4, 0), at("star", 12, 1), at("star", 14, 6)] },
@@ -115,7 +115,7 @@ export const DAY_SCENARIOS: Scenario[] = [
     id: "peekaboo",
     on: "idle",
     unless: DAY,
-    frames: [
+    frames: () => [
       { ms: 300, y: 3, look: "left" },
       { ms: 300, y: 6, eyes: "closed" },
       { ms: 900, hidden: true },
@@ -135,6 +135,6 @@ export const DAY_SCENARIOS: Scenario[] = [
     id: "say-hi",
     on: "button:ok",
     unless: ["night"],
-    frames: [{ ms: 200, y: 1, mouth: "o" }, ...wave(), { ms: 500, eyes: "wink" }],
+    frames: () => [{ ms: 200, y: 1, mouth: "o" }, ...wave(), { ms: 500, eyes: "wink" }],
   },
 ];

@@ -67,7 +67,7 @@ export const HOLIDAY_SCENARIOS: Scenario[] = [
     if: ["advent"],
     unless: ["night"],
     effect: "holiday:dressed",
-    frames: [
+    frames: () => [
       { ms: 250, look: "up", mouth: "o", wear: "none", props: [at("gift", 7, -3)] },
       { ms: 200, look: "up", mouth: "open", wear: "none", props: [at("gift", 7, 1)] },
       { ms: 250, eyes: "closed", wear: "none", props: [at("spark", 5, 2), at("spark", 13, 1), at("spark", 9, 0)] },
@@ -85,7 +85,7 @@ export const HOLIDAY_SCENARIOS: Scenario[] = [
     if: ["xmas"],
     bare: true,
     corner: true,
-    frames: [
+    frames: () => [
       ...place({ wear: "none", eyes: "sleepy" }, [
         { ms: 800, look: "left" },
         { ms: 600 },
@@ -117,7 +117,7 @@ export const HOLIDAY_SCENARIOS: Scenario[] = [
     on: "idle",
     if: ["xmas", "night"],
     clock: CAMP,
-    frames: place({ y: 1, props: [at("cookies", 16, 14), at("milk", 22, 12)] }, [
+    frames: () => place({ y: 1, props: [at("cookies", 16, 14), at("milk", 22, 12)] }, [
       { ms: 1000, look: "right" },
       { ms: 300, look: "right", arm: "up2", mouth: "o" },
       { ms: 300, arm: "up1", mouth: "open", props: [at("husk", 13, 13)] },
@@ -138,7 +138,7 @@ export const HOLIDAY_SCENARIOS: Scenario[] = [
     on: "time:07:00",
     if: ["xmas"],
     clock: SUNRISE,
-    frames: [
+    frames: () => [
       { ms: 600, y: 1, eyes: "closed", mouth: "flat" },
       { ms: 800, eyes: "closed", mouth: "yawn", arm: "up1", armLeft: "up1" },
       { ms: 300, look: "upright", mouth: "o", props: [at("sack", 16, -4)] },
@@ -152,7 +152,7 @@ export const HOLIDAY_SCENARIOS: Scenario[] = [
     id: "santa-gifts",
     ...SANTA_DAY,
     weight: 3,
-    frames: [
+    frames: () => [
       { ms: 500, look: "right" },
       ...walk(0, 4),
       { ms: 350, x: 4, look: "right", arm: "up2", props: [at("gift", 19, 9)] },
@@ -169,11 +169,11 @@ export const HOLIDAY_SCENARIOS: Scenario[] = [
   },
   // Every now and then a friend comes by for one.
   // about: The 25th, mixed into the gift loop. The green friend walks in from the right. Santa Pip holds out a gift, the friend takes it on its head, hops twice, and leaves with it. Pip waves.
-  { id: "santa-friend-green", ...SANTA_DAY, frames: santaFriend("friend-green", 4, false) },
+  { id: "santa-friend-green", ...SANTA_DAY, frames: () => santaFriend("friend-green", 4, false) },
   // about: The same from the left, with the pink friend.
-  { id: "santa-friend-pink", ...SANTA_DAY, frames: santaFriend("friend-pink", 4, true) },
+  { id: "santa-friend-pink", ...SANTA_DAY, frames: () => santaFriend("friend-pink", 4, true) },
   // about: The same from the right, with the yellow friend.
-  { id: "santa-friend-yellow", ...SANTA_DAY, frames: santaFriend("friend-yellow", 4, false) },
+  { id: "santa-friend-yellow", ...SANTA_DAY, frames: () => santaFriend("friend-yellow", 4, false) },
   // about: The same from the left, with the elf.
-  { id: "santa-friend-elf", ...SANTA_DAY, frames: santaFriend("elf", 6, true) },
+  { id: "santa-friend-elf", ...SANTA_DAY, frames: () => santaFriend("elf", 6, true) },
 ];

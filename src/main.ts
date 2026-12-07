@@ -3,7 +3,7 @@ import { loadValues } from "@shared/settings";
 import { formatHM } from "@shared/datetime";
 import manifest from "./appmeta/manifest.json";
 import { bridge, compose, EMPTY_OVER, fitting, pick, shuffled, STAGE_W, type Layout, timeFlags, type Flags, type Frame, type Prop, type Scenario } from "./engine";
-import { CLOCK_COLOR, FLAGS, SCENARIOS } from "./scenarios";
+import { build, CLOCK_COLOR, FLAGS, SCENARIOS } from "./scenarios";
 import { dayNumber, gardenEffect, gardenFlags, loadGarden, smallGarden, wideGarden } from "./garden";
 import { dressSeason, loadSeason, seasonDecor, seasonFlags, seasonWear } from "./season";
 
@@ -34,7 +34,15 @@ const NONE: Prop[] = [];
 const MAX_PENDING = 3;
 
 /** Shown when no scenario fits, so the stage is never empty. */
-const STAND: Scenario = { id: "stand", on: "idle", frames: [{ ms: 2000 }] };
+const STAND_FRAMES: Frame[] = [{ ms: 2000 }];
+const STAND: Scenario = { id: "stand", on: "idle", frames: () => STAND_FRAMES };
+/** A scenario's frames, built now. One that builds none is reported and stands still for a moment in its place. */
+const framesOf = (s: Scenario): Frame[] => {
+  const built = build(s);
+  if (built.length > 0) return built;
+  console.error(`${APP}: ${s.id} has no frames`);
+  return STAND_FRAMES;
+};
 
 const report = (err: unknown) => console.error(`${APP}: ${String((err as Error)?.message ?? err)}`);
 const byId = (id: unknown): Scenario | undefined =>
@@ -46,7 +54,9 @@ function main(): void {
   // What plays now.
   let scenario: Scenario = STAND;
   let frameIndex = 0;
-  let frame: Frame = STAND.frames[0];
+  /** The frames of what plays now. A scenario's frames are built when it is about to play and dropped after. */
+  let frames: Frame[] = STAND_FRAMES;
+  let frame: Frame = STAND_FRAMES[0];
   let frameTimer: ReturnType<typeof setTimeout> | null = null;
   /** The idle scenario that played last, so the next one is another. */
   let lastIdle = "";
@@ -58,7 +68,7 @@ function main(): void {
   /** Events that arrived while another event's scenario was playing: they play next, in order. */
   const pending: Scenario[] = [];
   /** What plays after the transition now on screen: its second half, if it has one, and the scenario it leads to. */
-  const follow: Scenario[] = [];
+  const follow: { scenario: Scenario; frames: Frame[] }[] = [];
   /** The "Preview scenario" setting: this one scenario plays over and over, and nothing else starts. */
   let preview: Scenario | null = null;
 
@@ -172,14 +182,15 @@ function main(): void {
   };
 
   const showFrame = () => {
-    frame = scenario.frames[frameIndex];
+    frame = frames[frameIndex];
     draw();
     frameTimer = setTimeout(step, Math.max(100, frame.ms));
   };
 
-  const play = (next: Scenario) => {
+  const play = (next: Scenario, built?: Frame[]) => {
     if (frameTimer !== null) clearTimeout(frameTimer);
     scenario = next;
+    frames = built ?? framesOf(next);
     frameIndex = 0;
     showFrame();
   };
@@ -198,16 +209,20 @@ function main(): void {
    */
   const go = (next: Scenario, quick: boolean) => {
     follow.length = 0;
-    if (preview !== null || scenario.yields === true || next.frames.length === 0) {
-      play(next);
+    const built = framesOf(next);
+    if (preview !== null || scenario.yields === true) {
+      play(next, built);
       return;
     }
-    const b = bridge(frame, layoutOf(scenario, frame), next.frames[0], layoutOf(next, next.frames[0]), quick);
+    const b = bridge(frame, layoutOf(scenario, frame), built[0], layoutOf(next, built[0]), quick);
     // The steps count as part of what comes next: an event's transition is not cut by another event.
-    if (b.into.length > 0) follow.push({ id: "bridge", on: next.on, bare: next.bare, wide: next.wide, corner: next.corner, frames: b.into });
-    follow.push(next);
-    if (b.out.length > 0) play({ id: "bridge", on: next.on, bare: scenario.bare, wide: scenario.wide, corner: scenario.corner, frames: b.out });
-    else play(follow.shift() ?? next);
+    if (b.into.length > 0) follow.push({ scenario: { id: "bridge", on: next.on, bare: next.bare, wide: next.wide, corner: next.corner, frames: () => b.into }, frames: b.into });
+    follow.push({ scenario: next, frames: built });
+    if (b.out.length > 0) play({ id: "bridge", on: next.on, bare: scenario.bare, wide: scenario.wide, corner: scenario.corner, frames: () => b.out }, b.out);
+    else {
+      const first = follow.shift();
+      if (first !== undefined) play(first.scenario, first.frames);
+    }
   };
 
   /**
@@ -244,13 +259,13 @@ function main(): void {
   const nextFrame = () => {
     if (stopped) return;
     frameIndex += 1;
-    if (frameIndex < scenario.frames.length) {
+    if (frameIndex < frames.length) {
       showFrame();
       return;
     }
     const after = follow.shift();
     if (after !== undefined) {
-      play(after);
+      play(after.scenario, after.frames);
       return;
     }
     if (scenario.effect !== undefined) {
@@ -297,8 +312,9 @@ function main(): void {
       pending.length = 0;
       scenario = STAND;
       frameIndex = 0;
-      frame = STAND.frames[0];
-      frameTimer = setTimeout(step, STAND.frames[0].ms);
+      frames = STAND_FRAMES;
+      frame = STAND_FRAMES[0];
+      frameTimer = setTimeout(step, STAND_FRAMES[0].ms);
     }
   };
 
@@ -390,11 +406,12 @@ function main(): void {
       readFlags();
     }
     let ms = 0;
-    for (const f of found.frames) ms += Math.max(100, f.ms);
-    console.log(`${APP}: preview ${found.id}: ${found.frames.length} frames, ${ms} ms`);
+    const built = framesOf(found);
+    for (const f of built) ms += Math.max(100, f.ms);
+    console.log(`${APP}: preview ${found.id}: ${built.length} frames, ${ms} ms`);
     preview = found;
     pending.length = 0;
-    play(found);
+    play(found, built);
   });
 
   const unbind = listen("input", (event) => {

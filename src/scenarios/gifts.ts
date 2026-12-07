@@ -13,7 +13,7 @@ export const GIFT_SCENARIOS: Scenario[] = [
     on: "button:start",
     unless: ["night", "gardening", "playing", "missed"],
     weight: 2,
-    frames: [
+    frames: () => [
       { ms: 250, look: "up", mouth: "o", props: [at("gift", 7, -3)] },
       { ms: 200, look: "up", mouth: "o", props: [at("gift", 7, 0)] },
       { ms: 200, look: "up", mouth: "open", arm: "up1", armLeft: "up1", props: [at("gift", 7, 2)] },
@@ -35,7 +35,7 @@ export const GIFT_SCENARIOS: Scenario[] = [
     on: "button:start",
     unless: ["night", "gardening", "playing", "missed"],
     weight: 2,
-    frames: [
+    frames: () => [
       { ms: 250, look: "up", mouth: "o", props: [at("apple", 17, -2)] },
       { ms: 200, look: "upright", mouth: "o", props: [at("apple", 17, 4)] },
       { ms: 200, look: "right", mouth: "o", props: [at("apple", 17, 11)] },
@@ -56,7 +56,7 @@ export const GIFT_SCENARIOS: Scenario[] = [
     on: "button:start",
     unless: ["night", "gardening", "playing", "missed"],
     weight: 1,
-    frames: [
+    frames: () => [
       { ms: 250, look: "up", mouth: "o", props: [at("star", 2, -1), at("spark", 18, 0)] },
       { ms: 250, look: "upleft", mouth: "o", props: [at("star", 2, 3), at("spark", 18, 3), at("star", 10, -1)] },
       { ms: 250, look: "upright", mouth: "open", props: [at("star", 2, 7), at("spark", 18, 6), at("star", 10, 2), at("star", 19, -1)] },
@@ -77,7 +77,7 @@ export const GIFT_SCENARIOS: Scenario[] = [
     if: ["night"],
     weight: 3,
     clock: NIGHT,
-    frames: [
+    frames: () => [
       { ms: 250, eyes: "closed", mouth: "o", y: 2, props: [at("gift", 7, -3)] },
       { ms: 200, eyes: "closed", mouth: "o", y: 2, props: [at("gift", 7, 2)] },
       { ms: 250, eyes: "closed", mouth: "flat", y: 3, props: [at("gift", 7, 6)] },
@@ -93,7 +93,7 @@ export const GIFT_SCENARIOS: Scenario[] = [
     if: ["night"],
     weight: 2,
     clock: NIGHT,
-    frames: [
+    frames: () => [
       { ms: 250, eyes: "closed", mouth: "o", y: 2, props: [at("gift", 7, -3)] },
       { ms: 200, eyes: "closed", mouth: "o", y: 2, props: [at("gift", 7, 2)] },
       { ms: 250, eyes: "closed", mouth: "flat", y: 3, props: [at("gift", 7, 6)] },
@@ -110,7 +110,7 @@ export const GIFT_SCENARIOS: Scenario[] = [
     if: ["night"],
     weight: 2,
     clock: NIGHT,
-    frames: [
+    frames: () => [
       { ms: 250, eyes: "closed", mouth: "o", y: 2, props: [at("gift", 7, -3)] },
       { ms: 200, eyes: "closed", mouth: "o", y: 2, props: [at("gift", 7, 1)] },
       { ms: 250, eyes: "closed", mouth: "flat", y: 3, props: [at("gift", 7, 6)] },
@@ -128,7 +128,7 @@ export const GIFT_SCENARIOS: Scenario[] = [
     if: ["night"],
     weight: 1,
     clock: NIGHT,
-    frames: [
+    frames: () => [
       { ms: 250, eyes: "closed", mouth: "o", y: 2, props: [at("gift", 7, -3)] },
       { ms: 200, eyes: "closed", mouth: "o", y: 2, props: [at("gift", 7, 2)] },
       { ms: 300, eyes: "sleepy", mouth: "o", y: 1, look: "up", props: [at("gift", 7, 4)] },

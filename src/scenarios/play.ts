@@ -63,7 +63,7 @@ export const PLAY_SCENARIOS: Scenario[] = [
     ...PLAY,
     bare: true,
     sets: ["playing", "picnic"],
-    frames: [
+    frames: () => [
       ...walk(-12, 1, 3).map((f): Frame => ({ ...f, arm: "up2", armLeft: "up2", props: [at("blanket-roll", (f.x ?? 0) + 8, 5 + (f.y ?? 0))] })),
       { ms: 400, x: 1, look: "right", mouth: "o", arm: "up2", armLeft: "up2", props: [at("blanket-roll", 9, 5)] },
       { ms: 250, x: 1, y: 1, look: "right", props: [at("blanket-roll", 17, 13)] },
@@ -109,7 +109,7 @@ export const PLAY_SCENARIOS: Scenario[] = [
     id: "chase-the-frog",
     ...PLAY,
     sets: ["playing", "frog"],
-    frames: [
+    frames: () => [
       { ms: 400, look: "right", mouth: "o", props: [frog(22, 13)] },
       { ms: 220, look: "right", mouth: "o", props: [frog(20, 9, true)] },
       { ms: 400, look: "right", mouth: "open", props: [frog(18, 13)] },
@@ -138,7 +138,7 @@ export const PLAY_SCENARIOS: Scenario[] = [
     id: "bunny-ball",
     ...PLAY,
     sets: ["playing", "bunny"],
-    frames: [
+    frames: () => [
       { ms: 300, x: -1, look: "right", mouth: "o", props: [bunny(24, 10), ball(22, 13)] },
       { ms: 220, x: -2, look: "right", mouth: "o", props: [bunny(22, 8), ball(20, 11)] },
       { ms: 220, x: -3, look: "right", mouth: "open", props: [bunny(20, 10), ball(18, 13)] },
@@ -174,7 +174,7 @@ export const PLAY_SCENARIOS: Scenario[] = [
     id: "bug-parade",
     ...PLAY,
     sets: ["playing", "bugs"],
-    frames: [
+    frames: () => [
       { ms: 300, look: "right", mouth: "o", props: bugs(60, 6, 66, 9, 0) },
       { ms: 250, look: "right", mouth: "o", props: bugs(52, 3, 58, 6, 1) },
       { ms: 250, look: "upright", mouth: "o", props: bugs(44, 7, 50, 10, 0) },
@@ -204,11 +204,11 @@ export const PLAY_SCENARIOS: Scenario[] = [
 
   // ---- A gift during play: shared with whoever is on stage ----
   // about: Start pressed during the picnic. The gift falls, Pip catches it, and Pip and both friends hop on the blanket until it turns into a heart.
-  { id: "play-gift-picnic", on: "button:start", if: ["picnic"], unless: ["missed"], bare: true, frames: giftWith(picnicCompany) },
+  { id: "play-gift-picnic", on: "button:start", if: ["picnic"], unless: ["missed"], bare: true, frames: () => giftWith(picnicCompany) },
   // about: Start pressed while the frog is about. The gift falls, Pip catches it, and the frog leaps along with every hop.
-  { id: "play-gift-frog", on: "button:start", if: ["frog"], unless: ["missed"], frames: giftWith(frogCompany) },
+  { id: "play-gift-frog", on: "button:start", if: ["frog"], unless: ["missed"], frames: () => giftWith(frogCompany) },
   // about: Start pressed during the ball game. The gift falls, Pip catches it, and the bunny and the ball bounce along.
-  { id: "play-gift-bunny", on: "button:start", if: ["bunny"], unless: ["missed"], frames: giftWith(bunnyCompany) },
+  { id: "play-gift-bunny", on: "button:start", if: ["bunny"], unless: ["missed"], frames: () => giftWith(bunnyCompany) },
   // about: Start pressed while the bugs are about. The gift falls, Pip catches it, and the butterfly and the ladybird flutter around the celebration.
-  { id: "play-gift-bugs", on: "button:start", if: ["bugs"], unless: ["missed"], frames: giftWith(bugCompany) },
+  { id: "play-gift-bugs", on: "button:start", if: ["bugs"], unless: ["missed"], frames: () => giftWith(bugCompany) },
 ];

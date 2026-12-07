@@ -53,7 +53,7 @@ export const BIRTH_SCENARIOS: Scenario[] = [
     on: "launch",
     unless: ["night", "born"],
     effect: "birth:born",
-    frames: [
+    frames: () => [
       { ms: 800, hidden: true },
       // The bird flies in from the left.
       { ms: 150, hidden: true, props: [at("bird-up", -5, 1)] },

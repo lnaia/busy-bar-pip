@@ -1,6 +1,6 @@
 // What Pip does, and when. This file is data: adding a scenario needs no change to the engine.
 //
-// A scenario is a list of frames and the thing that starts it (`on`), optionally limited by flags
+// A scenario is a function that returns its frames, and the thing that starts it (`on`), optionally limited by flags
 // (`if`, `unless`). The fields are described in engine.ts; the sprites and faces are in sprites.ts.
 // The stage is the left 24x16 pixels. Pip is 9x8 and stands at x 5, y 8; a prop's x and y are display pixels,
 // and from x 24 on it is over the clock. The small things Pip does (wave, hop, walk) are in actions.ts.
@@ -19,6 +19,7 @@ import type { Scenario } from "../engine";
 import { WHITE, built } from "./shared";
 
 export { FLAGS } from "../flags";
+export { build } from "./shared";
 
 export const SCENARIOS: Scenario[] = [
   ...GARDEN_SCENARIOS,

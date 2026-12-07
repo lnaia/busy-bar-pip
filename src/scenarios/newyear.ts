@@ -28,28 +28,31 @@ const party = (up: number, raised: boolean, more: Prop[] = []): Prop[] => TABLE.
 
 /** The seconds left, above the table. */
 const count = (n: number): Prop[] => (n > 9 ? [at("n1", 30, 2), at("n0", 34, 2)] : [at(`n${n}` as SpriteName, 32, 2)]);
-const COUNTDOWN: Frame[] = [];
-for (let n = 10; n > 0; n--) {
-  const even = n % 2 === 0;
-  COUNTDOWN.push({ ms: 1000, y: even ? 0 : -1, look: "upright", mouth: "open", arm: even ? "up1" : "up2", armLeft: even ? "up1" : "up2", props: party(even ? 0 : 4, !even, count(n)) });
-}
+const countdown = (): Frame[] => {
+  const frames: Frame[] = [];
+  for (let n = 10; n > 0; n--) {
+    const even = n % 2 === 0;
+    frames.push({ ms: 1000, y: even ? 0 : -1, look: "upright", mouth: "open", arm: even ? "up1" : "up2", armLeft: even ? "up1" : "up2", props: party(even ? 0 : 4, !even, count(n)) });
+  }
+  return frames;
+};
 
 /** One bar of eating and drinking: 1.2 s. */
-const FEAST: Frame[] = [
+const feast = (): Frame[] => [
   { ms: 300, eyes: "happy", mouth: "open", props: party(1, false) },
   { ms: 300, eyes: "happy", mouth: "flat", arm: "up1", props: party(2, true) },
   { ms: 300, eyes: "happy", mouth: "open", props: party(3, false) },
   { ms: 300, look: "right", mouth: "flat", arm: "up1", props: party(0, true) },
 ];
 /** Waiting for it: everybody looks up, and the dark above twinkles. 1 s. */
-const WAIT: Frame[] = [
+const wait = (): Frame[] => [
   { ms: 500, look: "upright", mouth: "o", props: party(0, false, [at("spark", 31, 2), at("spark", 47, 4)]) },
   { ms: 500, y: 1, look: "upright", mouth: "o", props: party(4, false, [at("spark", 37, 1), at("spark", 22, 3)]) },
 ];
 
 /** One round of fireworks: rockets climb, burst small, bloom wide and fall as sparks, while everybody jumps. 2 s. */
 const rocket = (x: number, y: number): Prop[] => [at("spark", x, y), at("spark", x, y + 2)];
-const FIREWORKS: Frame[] = [
+const fireworks = (): Frame[] => [
   { ms: 250, look: "upright", mouth: "o", props: party(0, false, [...rocket(30, 8), ...rocket(58, 10)]) },
   { ms: 250, look: "upright", mouth: "open", arm: "up1", armLeft: "up1", props: party(4, true, [at("boom-y", 28, 2), ...rocket(58, 5), ...rocket(10, 6)]) },
   { ms: 250, y: -2, eyes: "happy", mouth: "open", arm: "up2", armLeft: "up2", props: party(0, true, [at("bloom-y", 27, 0), at("boom-h", 56, 1), ...rocket(10, 2)]) },
@@ -70,7 +73,7 @@ export const NEW_YEAR_SCENARIOS: Scenario[] = [
     bare: true,
     clock: DARK,
     yields: true,
-    frames: [
+    frames: () => [
       { ms: 600, look: "right", mouth: "o" },
       { ms: 300, look: "upright", mouth: "o", props: [at("table", 27, 2), at("spark", 31, 10)] },
       { ms: 300, look: "right", mouth: "open", props: [at("table", 27, 12), at("spark", 25, 13), at("spark", 39, 13)] },
@@ -85,9 +88,9 @@ export const NEW_YEAR_SCENARIOS: Scenario[] = [
       { ms: 400, eyes: "happy", props: [...TABLE, ...friends()] },
       { ms: 300, eyes: "happy", mouth: "open", props: party(4, false) },
       // 4 s so far. Then 36 s of feast, 10 s of waiting, and the 10 s of the countdown: one minute.
-      ...repeat(30, FEAST),
-      ...repeat(10, WAIT),
-      ...COUNTDOWN,
+      ...repeat(30, feast()),
+      ...repeat(10, wait()),
+      ...countdown(),
       // Midnight starts the fireworks. If it is a moment late, everybody holds their breath.
       { ms: 3000, y: 1, eyes: "closed", mouth: "o", props: party(0, true) },
     ],
@@ -100,7 +103,7 @@ export const NEW_YEAR_SCENARIOS: Scenario[] = [
     bare: true,
     clock: DARK,
     yields: true,
-    frames: repeat(32, FIREWORKS),
+    frames: () => repeat(32, fireworks()),
   },
   {
     // about: 1 January at 00:01. The last sparks fall, the friends hop off home, Pip waves, and the clock comes back in four steps, from nearly black to the night's blue. Then Pip yawns and goes back to sleep.
@@ -109,7 +112,7 @@ export const NEW_YEAR_SCENARIOS: Scenario[] = [
     if: ["new-year-day"],
     bare: true,
     clock: DARK,
-    frames: [
+    frames: () => [
       { ms: 400, eyes: "happy", props: party(0, false, [at("spark", 30, 5), at("spark", 58, 6), at("spark", 12, 4)]) },
       { ms: 300, look: "right", arm: "up1", props: [at("table", 27, 12), at("friend-pink", 30, 9), at("friend-green", 52, 12), at("friend-yellow", 60, 9), at("spark", 31, 9)] },
       { ms: 300, look: "right", arm: "up2", props: [at("friend-pink", 48, 12), at("friend-green", 62, 9), at("friend-yellow", 70, 12), at("spark", 33, 13)] },

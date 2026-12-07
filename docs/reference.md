@@ -24,9 +24,9 @@ Every name a scenario can use. Generated from `src/` by `tools/make_docs.py`: do
 | `wide` | The garden covers the whole display while it plays, and the clock is small, in the top-right corner with a pixel of black around it: keep everything out of x 50 and up, y 0 to 9. |
 | `corner` | Only the clock in the corner, as in `wide`, for a scenario that uses the whole display. |
 | `yields` | A "time:" scenario may cut this one short: for a scenario that fills its minute and hands over to the next. |
+| `frames` | A function that returns the frames, in order: `() => [ ... ]`. Called each time the scenario is about to play, so only what plays is in memory. |
 | `id` | A unique name, lower-case letters, digits and hyphens |
 | `on` | The trigger, below |
-| `frames` | The frames, in order |
 
 ## Frame fields
 

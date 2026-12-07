@@ -85,7 +85,8 @@ export type Scenario = {
   corner?: boolean;
   /** A "time:" scenario may cut this one short: for a scenario that fills its minute and hands over to the next. */
   yields?: boolean;
-  frames: Frame[];
+  /** A function that returns the frames, in order: `() => [ ... ]`. Called each time the scenario is about to play, so only what plays is in memory. */
+  frames: () => Frame[];
 };
 
 /**
@@ -140,7 +141,7 @@ function allowed(s: Scenario, flags: Flags): boolean {
  */
 /** The scenarios that `on` starts and the flags allow, in the order they are written. */
 export function fitting(all: Scenario[], on: string, flags: Flags): Scenario[] {
-  return all.filter((s) => s.on === on && s.frames.length > 0 && allowed(s, flags));
+  return all.filter((s) => s.on === on && allowed(s, flags));
 }
 
 /**
@@ -258,7 +259,7 @@ export function bridge(from: Frame, old: Layout, to: Frame, next: Layout, quick:
 }
 
 export function pick(all: Scenario[], on: string, flags: Flags, avoid?: string): Scenario | null {
-  let fit = all.filter((s) => s.on === on && s.frames.length > 0 && allowed(s, flags));
+  let fit = all.filter((s) => s.on === on && allowed(s, flags));
   if (fit.length > 1 && avoid !== undefined) fit = fit.filter((s) => s.id !== avoid);
   if (fit.length === 0) return null;
 

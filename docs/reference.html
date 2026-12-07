@@ -103,9 +103,9 @@
 <tr><td><code>wide</code></td><td>The garden covers the whole display while it plays, and the clock is small, in the top-right corner with a pixel of black around it: keep everything out of x 50 and up, y 0 to 9.</td></tr>
 <tr><td><code>corner</code></td><td>Only the clock in the corner, as in <code>wide</code>, for a scenario that uses the whole display.</td></tr>
 <tr><td><code>yields</code></td><td>A "time:" scenario may cut this one short: for a scenario that fills its minute and hands over to the next.</td></tr>
+<tr><td><code>frames</code></td><td>A function that returns the frames, in order: <code>() =&gt; [ ... ]</code>. Called each time the scenario is about to play, so only what plays is in memory.</td></tr>
 <tr><td><code>id</code></td><td>A unique name, lower-case letters, digits and hyphens</td></tr>
 <tr><td><code>on</code></td><td>The trigger, below</td></tr>
-<tr><td><code>frames</code></td><td>The frames, in order</td></tr>
 </table>
 <h2>Frame fields</h2>
 <table>
