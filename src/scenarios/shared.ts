@@ -26,5 +26,5 @@ export const built = (): void => {
   made = null;
 };
 
-/** Daytime idle scenarios step aside at night, while a party runs, and on the 25th of December in the season. */
-export const DAY: FlagName[] = ["night", "party", "xmas"];
+/** Daytime idle scenarios step aside at night and on the 25th of December in the season. */
+export const DAY: FlagName[] = ["night", "xmas"];

@@ -28,7 +28,7 @@ export const TIME_SCENARIOS: Scenario[] = [
     // about: The minute becomes :00. Three hops with both arms up and stars. The clock turns Pip's blue.
     id: "hour-cheer",
     on: "hour",
-    unless: ["night", "party"],
+    unless: ["night"],
     clock: PIP_BLUE,
     frames: [
       { ms: 400, look: "right", mouth: "o" },
@@ -72,13 +72,8 @@ export const TIME_SCENARIOS: Scenario[] = [
       { ms: 500, eyes: "wink" },
     ],
   },
-  // While the companion says "party", the dancing goes on.
-  // group: With the companion :: These need the optional companion program. Without it they never play.
-  // about: Companion only. While the companion's party flag is set, the dancing repeats instead of the daytime idle scenarios.
-  { id: "disco", on: "idle", if: ["party"], unless: ["night"], bare: true, frames: repeat(4, DISCO) },
 
   // ---- Night: Pip sleeps, and the clock dims -------------------------------------------------
-  // group: Time :: Started by the BUSY Bar's clock.
   {
     // about: Replaces every daytime idle scenario. Eyes closed, slow breathing, the mouth opens on the out-breath, z's rise. The clock dims.
     id: "asleep",

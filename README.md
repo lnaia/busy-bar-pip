@@ -12,6 +12,8 @@ Pip is always doing something: a picnic on a blanket with two friends, a ball ga
 | 17:00 | Throws a party: a speaker, the friends Pip invited, and a clock that changes colour on the beat |
 | 22:00 to 07:00 | Sleeps, and the clock dims. On Friday and Saturday nights Pip camps by a fire instead |
 | 07:00 | Wakes up, yawns, stretches and waves |
+| Two hours without a button press, by day | Every second hour, at a random minute, looks for you: wonders where you are and calls out, or knocks on the glass |
+| The first Start press after six hours without one, by day | Spots you, jumps, waves both arms and sends a heart, in place of the gift |
 | 31 December, 23:59 to 00:01 | New Year's Eve, whatever the settings. The clock goes dark, three friends come for food and juice, the last ten seconds are counted down, fireworks fill the display from 00:00, and at 00:01 the clock fades back in. The only time the clock is not shown |
 | 1 to 25 December, unless the Holiday season setting is off | Pip wears something different each day and the stage is decorated. On the 25th at midnight Pip sneaks off, reindeer pass, and Pip is Santa: cookies and milk until 07:00, then gifts for friends all day |
 | Start button | A gift falls from the sky: a box, an apple or a shower of stars. At night it may or may not wake Pip. During a garden visit it is a watering can, and a growing garden grows a day faster, once a day |
@@ -27,8 +29,7 @@ Between two scenarios nothing jumps: what is left on the stage slides off, Pip w
 | Setting | Meaning | Default |
 | --- | --- | --- |
 | Holiday season | On: from 1 to 25 December Pip wears a different costume each day and is Santa on the 25th. Off: nothing festive | On |
-| Companion address | Where the optional companion program listens, as `address:port` | empty |
-| Preview scenario | A scenario's id: that scenario loops alone. For scenario authors | empty |
+| Play one scenario (for authors) | A scenario's id: that scenario loops alone | empty |
 
 ## Add a scenario
 
@@ -54,7 +55,7 @@ Everything Pip does is data in [`src/scenarios/`](./src/scenarios), one file per
 
 | `on` | Starts when |
 | --- | --- |
-| `idle` | Nothing else plays. One is drawn at random, by `weight` |
+| `idle` | Nothing else plays. The ones that fit take turns: each plays once, in a shuffled order, before any repeats |
 | `rest` | Between two idle scenarios: a short pause |
 | `launch` | The app starts |
 | `hour` | The minute becomes :00 |
@@ -62,7 +63,6 @@ Everything Pip does is data in [`src/scenarios/`](./src/scenarios), one file per
 | `time:HH:MM` | That minute begins, for example `time:07:00`. It replaces `hour` for that minute |
 | `button:start`, `button:ok` | A short press. With several scenarios for one button, one is drawn by `weight` |
 | `wheel` | The wheel turns |
-| `cue` | Only when the companion names it |
 
 A frame has:
 
@@ -88,11 +88,12 @@ The small things Pip does are actions, in [`src/actions.ts`](./src/actions.ts): 
 frames: [...walk(0, 6), ...place({ x: 6, props: [{ sprite: "star", x: 20, y: 2 }] }, hop(2)), ...walk(6, 0)],
 ```
 
-Flags are time windows, declared in [`src/flags.ts`](./src/flags.ts). A window may be limited to the weekdays it starts on. The companion can set `party` and `camping` as well:
+Flags are time windows, declared in [`src/flags.ts`](./src/flags.ts). A window may be limited to the weekdays it starts on:
 
 ```ts
 export const FLAGS = {
   night: { from: "22:00", to: "07:00" },
+  morning: { from: "07:00", to: "12:00" },
   camping: { from: "22:00", to: "07:00", days: [5, 6] }, // Friday and Saturday nights
 };
 ```
@@ -109,39 +110,18 @@ A scenario may also have:
 | `corner` | Only the small clock in the corner, as in `wide` |
 | `wide` | The garden covers the whole display while it plays, and the clock is small in the top-right corner. Keep everything out of x 50 and up, y 0 to 9 |
 
-The app sets a few flags itself: `odd-hour` or `even-hour`, and the garden's: `garden-new`, `garden-growing`, `garden-bloom`, `garden-decay` and `garden-boost`. The app saves three things: the order of the last round of daytime idle scenarios, so the next launch starts with another one (written at most once an hour), the garden's day ([`src/garden.ts`](./src/garden.ts)) and the day Pip last put on a holiday costume ([`src/season.ts`](./src/season.ts)).
+The app sets a few flags itself: `odd-hour` or `even-hour`, and the garden's: `garden-new`, `garden-growing`, `garden-bloom`, `garden-decay` and `garden-boost`; the holiday season's; and `alone` after two hours without a button press and `missed` after six, counted in memory from the app's start. The app saves three things: the order of the last round of daytime idle scenarios, so the next launch starts with another one (written at most once an hour), the garden's day ([`src/garden.ts`](./src/garden.ts)) and the day Pip last put on a holiday costume ([`src/season.ts`](./src/season.ts)).
 
-To watch one scenario on its own, put its id in the app's "Preview scenario" setting. It loops alone until the setting is emptied:
+To watch one scenario on its own, put its id in the app's "Play one scenario (for authors)" setting, whose id is `preview`. It loops alone until the setting is emptied:
 
 ```sh
-busy-emulator settings set preview=peek-left --restart
+busy-emulator settings set preview=peekaboo --restart
 busy-emulator settings set preview=garden-tend-bloom:4 --restart   # with the garden on day 4 of 0 to 8, or :new
 busy-emulator settings set preview=santa-gifts@12-25 --restart        # as if it were 25 December
 busy-emulator settings set preview= --restart
 ```
 
 An event's scenario interrupts an idle one. If another event's scenario is playing, the new one waits its turn; up to three wait.
-
-## The companion (optional)
-
-A small program on your computer that knows things the BUSY Bar app cannot: whether anybody is at the computer, whether a BUSY session just ended, whether somebody called a party. It tells Pip which of its own scenarios and flags apply. It never sends a scenario: every scenario is in the app, and without the companion Pip behaves as described above.
-
-```sh
-node companion/server.mjs            # Node 20 or later, no dependencies, port 8642
-```
-
-Then set the app's "Companion address" to `<your computer's address>:8642`. The app asks it every 15 seconds, over plain HTTP on your own network, and sends nothing but the id of the scenario it is playing.
-
-| The companion notices | Pip |
-| --- | --- |
-| You are away from the computer for two minutes | Looks for you, calls out, knocks on the glass |
-| You come back | Spots you, jumps and waves with both arms |
-| A BUSY session ended | Cheers the next time the app is open |
-| Friday 17:00, or `curl "localhost:8642/party?minutes=5"` | Keeps the party going |
-| `curl "localhost:8642/camping?mode=on"` | Camps by a fire on any night |
-| `curl "localhost:8642/play?id=yay"` | Plays that scenario |
-
-Options: `--port`, `--bar <the BUSY Bar's address>` (to see BUSY sessions; the default is BUSY Bar Emulator's), `--away <seconds>`, `--camping auto|on|off`. `GET /state` shows what it knows.
 
 ## How it draws
 
@@ -157,8 +137,7 @@ The screen has three elements: the stage, a 24x16 bitmap; the clock, a text elem
 | `src/season.ts` | The holiday season: each day's costume and decoration, and the day Pip last dressed up |
 | `src/sprites.ts` | The pixel art, the faces and the palette |
 | `src/engine.ts` | The types, the choice of the next scenario, and the frame composer |
-| `src/main.ts` | Timers, input, drawing and the companion link |
-| `companion/server.mjs` | The optional companion program |
+| `src/main.ts` | Timers, input and drawing |
 
 ## Build and run
 
@@ -172,7 +151,6 @@ busy-emulator press start          # a gift
 busy-emulator time set 16:59:55    # five seconds before the party
 busy-emulator time set 22:00:00    # night
 busy-emulator time reset
-busy-emulator allow-local 8642     # let the emulated bar reach the companion on this computer
 ```
 
 With a BUSY Bar on USB (Node.js 24):

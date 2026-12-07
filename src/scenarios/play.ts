@@ -204,11 +204,11 @@ export const PLAY_SCENARIOS: Scenario[] = [
 
   // ---- A gift during play: shared with whoever is on stage ----
   // about: Start pressed during the picnic. The gift falls, Pip catches it, and Pip and both friends hop on the blanket until it turns into a heart.
-  { id: "play-gift-picnic", on: "button:start", if: ["picnic"], bare: true, frames: giftWith(picnicCompany) },
+  { id: "play-gift-picnic", on: "button:start", if: ["picnic"], unless: ["missed"], bare: true, frames: giftWith(picnicCompany) },
   // about: Start pressed while the frog is about. The gift falls, Pip catches it, and the frog leaps along with every hop.
-  { id: "play-gift-frog", on: "button:start", if: ["frog"], frames: giftWith(frogCompany) },
+  { id: "play-gift-frog", on: "button:start", if: ["frog"], unless: ["missed"], frames: giftWith(frogCompany) },
   // about: Start pressed during the ball game. The gift falls, Pip catches it, and the bunny and the ball bounce along.
-  { id: "play-gift-bunny", on: "button:start", if: ["bunny"], frames: giftWith(bunnyCompany) },
+  { id: "play-gift-bunny", on: "button:start", if: ["bunny"], unless: ["missed"], frames: giftWith(bunnyCompany) },
   // about: Start pressed while the bugs are about. The gift falls, Pip catches it, and the butterfly and the ladybird flutter around the celebration.
-  { id: "play-gift-bugs", on: "button:start", if: ["bugs"], frames: giftWith(bugCompany) },
+  { id: "play-gift-bugs", on: "button:start", if: ["bugs"], unless: ["missed"], frames: giftWith(bugCompany) },
 ];

@@ -4,7 +4,7 @@ Copyright (c) 2026 Luis Naia
 
 This project has two licences.
 
-- **The code** is under the MIT licence, in [`LICENSE`](./LICENSE). That covers the engine, the tools, the companion program and the scenario format: everything needed to build a different character on the same machinery.
+- **The code** is under the MIT licence, in [`LICENSE`](./LICENSE). That covers the engine, the tools and the scenario format: everything needed to build a different character on the same machinery.
 - **Pip** is under this licence. "Pip" means the character: its name, its appearance, its pixel art and that of its friends and its world (the sprite data in `src/sprites.ts` as far as it draws them), its scenarios as stories, its recordings and pictures, and its personality as described in the [code of ethics](./CODE_OF_ETHICS.md).
 
 Where a file contains both, the MIT licence applies to it as code, and this licence applies to any use of it that shows or presents Pip.

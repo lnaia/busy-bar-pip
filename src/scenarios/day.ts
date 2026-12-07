@@ -94,6 +94,40 @@ export const DAY_SCENARIOS: Scenario[] = [
     ],
   },
 
+  // Fooling around.
+  {
+    // about: Pip juggles three stars and drops them.
+    id: "juggle",
+    on: "idle",
+    unless: DAY,
+    frames: [
+      ...repeat(4, [
+        { ms: 180, look: "upleft", mouth: "o", armLeft: "up1", props: [at("star", 2, 3), at("star", 8, 0), at("star", 15, 4)] },
+        { ms: 180, look: "up", mouth: "o", arm: "up1", props: [at("star", 4, 0), at("star", 12, 1), at("star", 14, 6)] },
+        { ms: 180, look: "upright", mouth: "open", armLeft: "up2", props: [at("star", 8, 0), at("star", 15, 3), at("star", 1, 5)] },
+      ]),
+      { ms: 300, eyes: "closed", mouth: "frown", props: [at("star", 8, 5)] },
+      { ms: 500, eyes: "happy", props: [at("spark", 3, 13), at("spark", 16, 13)] },
+    ],
+  },
+  {
+    // about: Pip ducks below the stage, peeks out, ducks again and jumps up.
+    id: "peekaboo",
+    on: "idle",
+    unless: DAY,
+    frames: [
+      { ms: 300, y: 3, look: "left" },
+      { ms: 300, y: 6, eyes: "closed" },
+      { ms: 900, hidden: true },
+      { ms: 500, y: 5, look: "left", mouth: "flat" },
+      { ms: 500, y: 5, look: "right", mouth: "flat" },
+      { ms: 300, y: 6, eyes: "closed" },
+      { ms: 600, hidden: true },
+      { ms: 200, y: -2, eyes: "happy", mouth: "open", arm: "up1", armLeft: "up1" },
+      { ms: 500, eyes: "happy", mouth: "open", arm: "up2", armLeft: "up2" },
+    ],
+  },
+
   // ---- The wheel's button: say hi -------------------------------------------------------------
   // group: Wheel button
   {
