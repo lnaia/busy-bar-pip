@@ -40,11 +40,10 @@
 </style>
 </head>
 <body>
+__NAV__
 <main>
-<nav class="site">__NAV__</nav>
 <h1>Pip: the manual</h1>
 <p class="sub">A clock for the BUSY Bar with a character living next to the time. __COUNT__ scenarios, recorded on BUSY Bar Emulator 0.1.0-beta.8 (firmware 1.5.1) on 6 December 2026. Each recording is one pass of the scenario, looped. The app makes no sound.</p>
-<nav><a href="#holiday">Holiday</a><a href="#garden">Garden</a><a href="#triggers">Triggers</a><a href="#faces-h">Faces</a><a href="#behaviours">Actions</a><a href="#companion">Companion</a><a href="#replay">Replay on the emulator</a><a href="#left-out">Not verified</a></nav>
 
 <h2>Screen layout</h2>
 <p>The front display is 72x16 pixels. The left 24x16 is the stage, drawn as one bitmap and sent only when a frame changes. The rest is the clock, a text element the firmware renders, sent once a minute or when its colour changes. Pip is 9x8 and stands at x 5, y 8. When Pip or a prop goes past x 24, that part is drawn in a second picture over the clock, sent only when it changes. The birth uses it for the bird, the hole in the clock and the repair.</p>
@@ -61,7 +60,7 @@ __ACTIONS__
 <h2 id="triggers">Triggers</h2>
 <table>
   <tr><th>Trigger</th><th>Starts when</th></tr>
-  <tr><td><code>idle</code></td><td>Nothing else is playing. One of the scenarios that fit the flags is drawn by weight</td></tr>
+  <tr><td><code>idle</code></td><td>Nothing else is playing. The scenarios that fit the flags take turns: each plays once, in a shuffled order, before any repeats</td></tr>
   <tr><td><code>rest</code></td><td>Between two idle scenarios</td></tr>
   <tr><td><code>launch</code></td><td>The app starts</td></tr>
   <tr><td><code>hour</code></td><td>The minute becomes :00</td></tr>
@@ -71,10 +70,9 @@ __ACTIONS__
   <tr><td><code>button:start</code></td><td>Short press on Start. One of the scenarios that fit is drawn by weight</td></tr>
   <tr><td><code>button:ok</code></td><td>Short press on the wheel</td></tr>
   <tr><td><code>wheel</code></td><td>The wheel turns. No scenario uses it yet</td></tr>
-  <tr><td><code>cue</code></td><td>Only when the companion names the scenario</td></tr>
   <tr><td>Back</td><td>Short press leaves the app. Not a scenario trigger</td></tr>
 </table>
-<p>Flags limit a scenario through <code>if</code> (must be set) and <code>unless</code> (must be clear). <code>night</code> is set by the clock from 22:00 to 07:00, <code>morning</code> from 07:00 to 12:00, and <code>camping</code> on Friday and Saturday nights. <code>party</code> is set only by the companion, which can also set <code>camping</code> on other nights.</p>
+<p>Flags limit a scenario through <code>if</code> (must be set) and <code>unless</code> (must be clear). <code>night</code> is set by the clock from 22:00 to 07:00, <code>morning</code> from 07:00 to 12:00, and <code>camping</code> on Friday and Saturday nights. <code>alone</code> is set after two hours without a button press, and <code>missed</code> after six.</p>
 
 <h2 id="holiday">The holiday season</h2>
 <p>From 1 to 25 December, unless the "Holiday season" setting is turned off. It is on by default. Each day until the 24th Pip starts without a costume and puts the day's one on once, in a short scenario; the day is saved on the bar. From 1 to 24 December Pip wears one of eight things and the stage has one of eight decorations, paired so that no two days are alike. Both are drawn over every scenario, so the look carries into the garden, the gifts and the rest. On the 25th Pip is Santa all day. Drawn here from the pixel rows in the source; the day number is the date in December.</p>
@@ -100,26 +98,12 @@ __SECTIONS__
 <h3>Palette</h3>
 <table id="palette"><tr><th>Character</th><th>Colour</th><th>Used for</th></tr></table>
 
-<h2 id="companion">The companion: which scenarios need it, and why</h2>
-<p>__REST__ of the __COUNT__ scenarios need nothing but the BUSY Bar. The other five, and one variation, depend on something the bar cannot know by itself:</p>
+<h2 id="alone">When nobody is around</h2>
+<p>All __COUNT__ scenarios run on the BUSY Bar alone: the app needs no program on a computer and makes no network request. The only thing it knows about you is when a button was last pressed or the wheel turned. The app's start counts as a press, and the count is not kept between launches.</p>
 <table>
-  <tr><th>Scenario</th><th>What the bar cannot know</th><th>Without the companion</th></tr>
-  <tr><td><code>welcome-back</code></td><td>Whether someone is at the computer. The companion runs on the computer and sees how long it has been idle</td><td>Never plays</td></tr>
-  <tr><td><code>where-are-you</code>, <code>knock-knock</code></td><td>That nobody has been at the computer for two minutes. Pip tries to get the owner's attention only then</td><td>Never play</td></tr>
-  <tr><td><code>focus-done</code></td><td>That a BUSY session ended. During a session the bar's timer has the screen and the app is closed, so the app does not see it end. The companion reads the bar's own HTTP API and tells the app when it next asks</td><td>Never plays</td></tr>
-  <tr><td><code>disco</code></td><td>That a party is on at another time than 17:00. The app only has the clock; a party on request has to be announced from outside</td><td>Never plays. The 17:00 party (<code>party-time</code>) needs no companion</td></tr>
-  <tr><td><code>campfire</code> on any night</td><td>That camping was asked for on a weeknight</td><td>Plays on Friday and Saturday nights, by the clock</td></tr>
-</table>
-<h3>How it works</h3>
-<p>An optional program on the owner's computer: <code>node companion/server.mjs</code>. The app's "Companion address" setting points at it. Every 15 seconds the app asks it one question and gets back the flags that apply and, at most, the id of one scenario to play. It never sends a scenario: all __COUNT__ are inside the app. With no companion, or when it stops answering, Pip behaves as described above and asks less and less often.</p>
-<table>
-  <tr><th>The companion knows</th><th>How</th><th>Effect on Pip</th></tr>
-  <tr><td>Nobody is at the computer</td><td>No key or mouse for two minutes (<code>--away</code>)</td><td>Flag <code>away</code>: <code>where-are-you</code> and <code>knock-knock</code> join the daytime idle scenarios</td></tr>
-  <tr><td>The owner came back</td><td>Idle time resets</td><td>Plays <code>welcome-back</code></td></tr>
-  <tr><td>A BUSY session ended</td><td>Reads the bar's own HTTP API. The app is closed during a session</td><td>Plays <code>focus-done</code> at the app's next ask</td></tr>
-  <tr><td>A party is on</td><td>Fridays 17:00 to 17:05, or on request: <code>curl localhost:8642/party?minutes=5</code></td><td>Flag <code>party</code>: <code>disco</code> replaces the daytime idle scenarios</td></tr>
-  <tr><td>Camping on request</td><td><code>curl localhost:8642/camping?mode=on</code></td><td>Flag <code>camping</code> on any night: <code>campfire</code> replaces <code>asleep</code>. Without the companion the app camps on Friday and Saturday nights</td></tr>
-  <tr><td>Anything, by hand</td><td><code>curl localhost:8642/play?id=yay</code></td><td>Plays that scenario</td></tr>
+  <tr><th>After</th><th>Flag</th><th>What Pip does</th></tr>
+  <tr><td>Two hours without a press, by day</td><td><code>alone</code></td><td>Every second hour (the even ones), at the hour's random minute, Pip looks for you: <code>where-are-you</code> or <code>knock-knock</code>, drawn at random. In the morning the garden visit is in the same draw and gets half of the turns</td></tr>
+  <tr><td>Six hours without a press</td><td><code>missed</code></td><td>The next Start press by day plays <code>welcome-back</code> in place of a gift, once. A press at night or on the wheel's button does not use it up</td></tr>
 </table>
 
 <h2 id="replay">Replay on the emulator</h2>
@@ -134,15 +118,13 @@ busy-emulator time set 14:59:55     # hour-cheer five seconds later
 busy-emulator time set 22:00:00     # asleep
 busy-emulator time set 06:59:55     # good-morning five seconds later
 busy-emulator time reset</code></pre>
-<p>With the companion:</p>
-<pre><code>node companion/server.mjs
-busy-emulator allow-local 8642
-busy-emulator settings set companion=127.0.0.1:8642 --restart
-curl "localhost:8642/party?minutes=2"
-curl "localhost:8642/play?id=welcome-back"</code></pre>
+<p>The welcome back, with the app running and the emulator's clock at a daytime hour:</p>
+<pre><code>busy-emulator time advance 6h       # six hours without a press
+busy-emulator press start           # welcome-back in place of a gift
+busy-emulator press start           # a gift again</code></pre>
 
 <h2 id="left-out">Not verified</h2>
-<p>Everything here was recorded on BUSY Bar Emulator. Nothing has run on a physical BUSY Bar yet. Frame timing there is expected to be slower for the shortest frames and for frames that draw over the clock, since each frame change is one request to the bar's own server. Whether a bar reaches the companion over Wi-Fi is untested; on the emulator it does.</p>
+<p>Everything here was recorded on BUSY Bar Emulator. Nothing has run on a physical BUSY Bar yet. Frame timing there is expected to be slower for the shortest frames and for frames that draw over the clock, since each frame change is one request to the bar's own server.</p>
 </main>
 <script>
 const D = __DATA__;

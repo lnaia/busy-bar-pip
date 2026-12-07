@@ -21,9 +21,12 @@ const ORDER_SAVE_MS = 3600000;
 const DRAW_BACKOFF_MS = 5000;
 /** The middle of the clock's part of the display, right of the stage. */
 const CLOCK_X = STAGE_W + (72 - STAGE_W) / 2;
-/** How often the companion is asked, and the longest wait after it stops answering. */
-const CUE_MS = 15000;
-const CUE_MAX_MS = 300000;
+/** Without a button press for this long, Pip is "alone" and starts to look for the owner. */
+const ALONE_MS = 2 * 3600000;
+/** Without a button press for this long, Pip has "missed" the owner: the next Start press is a welcome back. */
+const MISSED_MS = 6 * 3600000;
+/** A time before this (1 January 2024) means the BUSY Bar's clock was not set yet when it was taken. */
+const CLOCK_SET_MS = 1704067200000;
 
 const NONE: Prop[] = [];
 
@@ -59,9 +62,12 @@ function main(): void {
   /** The "Preview scenario" setting: this one scenario plays over and over, and nothing else starts. */
   let preview: Scenario | null = null;
 
-  // What the scenarios may depend on: the time of day, and what the companion says.
+  // What the scenarios may depend on: the time of day, the garden, the season, and how long nobody pressed a button.
   let flags: Flags = {};
-  let companionFlags: string[] = [];
+  /** When a button was last pressed or the wheel turned. The app's start counts as one. Not kept between launches. */
+  let lastInput = Date.now();
+  /** Set once nobody pressed anything for MISSED_MS. It stays until a scenario that asks for it starts. */
+  let missed = false;
   let minuteText = "";
   /** The garden, and how it is drawn today: small at the left all day, across the display during a visit. */
   const garden = loadGarden();
@@ -76,11 +82,6 @@ function main(): void {
   /** The hour and the minute of this hour's "hourly" scenarios. -1: none left this hour. */
   let hourlyHour = "";
   let hourlyMinute = -1;
-
-  // The optional companion program on the owner's computer.
-  let companion = "";
-  let cueTimer: ReturnType<typeof setTimeout> | null = null;
-  let cueWait = CUE_MS;
 
   // What the display shows, and what it should show.
   let shownStage = "";
@@ -104,7 +105,13 @@ function main(): void {
     if (born) flags.born = true;
     if (month === 12 && day === 31) flags["new-year-eve"] = true;
     if (month === 1 && day === 1) flags["new-year-day"] = true;
-    for (const name of companionFlags) flags[name] = true;
+    // If the bar's clock was not set yet at the last press, the quiet is counted from now: the jump of the clock
+    // when it is set would otherwise look like years without a press.
+    if (lastInput < CLOCK_SET_MS) lastInput = now.getTime();
+    const quiet = now.getTime() - lastInput;
+    if (quiet >= MISSED_MS) missed = true;
+    if (quiet >= ALONE_MS) flags.alone = true;
+    if (missed) flags.missed = true;
 
     dayWear = flags.holiday ? seasonWear(day) : null;
     wear = flags["dress-up"] ? null : dayWear;
@@ -167,7 +174,7 @@ function main(): void {
   const showFrame = () => {
     frame = scenario.frames[frameIndex];
     draw();
-    frameTimer = setTimeout(nextFrame, Math.max(100, frame.ms));
+    frameTimer = setTimeout(step, Math.max(100, frame.ms));
   };
 
   const play = (next: Scenario) => {
@@ -274,6 +281,27 @@ function main(): void {
     go(next, false);
   };
 
+  /**
+   * The frame timer's callback. The timer that fired is forgotten first, so that nothing clears it a second time.
+   * If choosing or showing the next frame throws, the error is reported and Pip stands for a moment, then carries on:
+   * without this, one error would leave the stage frozen with no timer to move it.
+   */
+  const step = () => {
+    frameTimer = null;
+    try {
+      nextFrame();
+    } catch (err) {
+      report(err);
+      if (stopped || frameTimer !== null) return;
+      follow.length = 0;
+      pending.length = 0;
+      scenario = STAND;
+      frameIndex = 0;
+      frame = STAND.frames[0];
+      frameTimer = setTimeout(step, STAND.frames[0].ms);
+    }
+  };
+
   /** Plays an event's scenario: at once over an idle one, otherwise after the one an earlier event started. */
   const start = (next: Scenario, why: string) => {
     console.log(`${APP}: ${why} -> ${next.id}`);
@@ -292,6 +320,11 @@ function main(): void {
     }
     const next = pick(SCENARIOS, on, now);
     if (next === null) return false;
+    // The welcome back is given once: the scenario that asks for "missed" uses it up.
+    if (missed && next.if !== undefined && next.if.indexOf("missed") >= 0) {
+      missed = false;
+      readFlags();
+    }
     start(next, on);
     return true;
   };
@@ -318,46 +351,20 @@ function main(): void {
     if (minute === hourlyMinute) fire("hourly");
   };
 
-  /**
-   * Asks the companion what applies now. It answers with flags it sets ("party", "camping") and, at most,
-   * one scenario of this app to play, by id. It never sends a scenario: every scenario is in this app.
-   * Without an answer Pip carries on by itself, and the next ask waits longer each time.
-   */
-  const askCompanion = () => {
-    cueTimer = null;
-    if (stopped) return;
-    fetch(`http://${companion}/cue?playing=${encodeURIComponent(scenario.id)}`)
-      .then((res) => (res.ok ? res.json() : Promise.reject(`companion answered ${res.status}`)))
-      .then((answer: unknown) => {
-        const cue = (answer ?? {}) as { flags?: unknown; play?: unknown };
-        companionFlags = Array.isArray(cue.flags) ? cue.flags.filter((f): f is string => typeof f === "string") : [];
-        readFlags();
-        const next = byId(cue.play);
-        if (next !== undefined && preview === null) start(next, "companion");
-        cueWait = CUE_MS;
-      })
-      .catch(() => {
-        companionFlags = [];
-        readFlags();
-        cueWait = Math.min(cueWait * 2, CUE_MAX_MS);
-      })
-      .then(() => {
-        if (!stopped) cueTimer = setTimeout(askCompanion, cueWait);
-      });
-  };
-
   readClock();
   play(pick(SCENARIOS, "launch", flags) ?? pick(SCENARIOS, "idle", flags) ?? STAND);
 
-  const clockTimer = setInterval(readClock, CLOCK_MS);
+  // One failed tick must not stop the clock: the error is reported and the next tick runs as usual.
+  const clockTimer = setInterval(() => {
+    try {
+      readClock();
+    } catch (err) {
+      report(err);
+    }
+  }, CLOCK_MS);
 
   void loadValues().then((values) => {
     if (stopped || values === null) return;
-    if (typeof values.companion === "string" && values.companion.trim() !== "") {
-      companion = values.companion.trim().replace(/^http:\/\//, "").replace(/\/+$/, "");
-      askCompanion();
-    }
-
     if (typeof values.holiday === "string") {
       season.on = values.holiday !== "off";
       readFlags();
@@ -399,14 +406,22 @@ function main(): void {
       stopped = true;
       clearInterval(clockTimer);
       if (frameTimer !== null) clearTimeout(frameTimer);
-      if (cueTimer !== null) clearTimeout(cueTimer);
       // Not detached from inside the handler itself: the unbind would stop the app while this handler still runs.
       setTimeout(unbind, 0);
       return;
     }
 
-    if (event.key === "encoder") fire("wheel");
-    else if (event.action === "short") fire(`button:${event.key}`);
+    if (event.key !== "encoder" && event.action !== "short") return;
+    // The flags are read first, so that a press after a long quiet finds them set. Then the press is counted, before
+    // its scenario is chosen: a welcome back that uses up "missed" must not find the quiet still running.
+    try {
+      readFlags();
+      lastInput = Date.now();
+      fire(event.key === "encoder" ? "wheel" : `button:${event.key}`);
+      readFlags();
+    } catch (err) {
+      report(err);
+    }
   });
 }
 

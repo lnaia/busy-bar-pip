@@ -7,7 +7,7 @@ import type { FlagName } from "./flags";
 
 type Digit = "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9";
 /** What can start a scenario. The list is with `on`, below. */
-export type Trigger = "idle" | "rest" | "launch" | "hour" | "hourly" | "dress" | `time:${Digit}${Digit}:${Digit}${Digit}` | "button:start" | "button:ok" | "wheel" | "cue";
+export type Trigger = "idle" | "rest" | "launch" | "hour" | "hourly" | "dress" | `time:${Digit}${Digit}:${Digit}${Digit}` | "button:start" | "button:ok" | "wheel";
 /** What a scenario can change when it ends. */
 export type Effect = "garden:plant" | "garden:grow" | "holiday:dressed" | "birth:born";
 
@@ -50,7 +50,7 @@ export type Scenario = {
   id: string;
   /**
    * What starts it:
-   * - "idle": picked at random, by weight, whenever nothing else plays;
+   * - "idle": whenever nothing else plays. The ones that fit take turns in a shuffled order;
    * - "rest": the short pause between two idle scenarios;
    * - "launch": the app started;
    * - "hour": the minute became :00;
@@ -58,8 +58,7 @@ export type Scenario = {
    * - "dress": after any scenario ends, while Pip has not put on the day's holiday costume;
    * - "time:HH:MM": that minute began;
    * - "button:start", "button:ok": a short press. With several for one button, one is drawn by weight;
-   * - "wheel": the wheel turned;
-   * - "cue": only when the companion names it.
+   * - "wheel": the wheel turned.
    */
   on: Trigger;
   /** Flags that must all be set, e.g. ["night"]. */

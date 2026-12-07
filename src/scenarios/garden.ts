@@ -56,7 +56,8 @@ const flutter = (ms: number, path: number[][], pip: Partial<Frame>): Frame[] =>
   path.map((p, i) => ({ ...pip, ms, props: [at(i % 2 === 0 ? "fly-a" : "fly-b", p[0], p[1])] }));
 
 /** Every garden visit: in the morning, once an hour, across the whole display. A gift during it is a garden gift. */
-const GARDEN: Pick<Scenario, "on" | "sets" | "wide" | "unless"> = { on: "hourly", sets: ["gardening"], wide: true, unless: ["xmas"] };
+// The weight of 2 keeps half of the turns for the garden in the hours it shares with the two "alone" scenarios.
+const GARDEN: Pick<Scenario, "on" | "sets" | "wide" | "unless" | "weight"> = { on: "hourly", sets: ["gardening"], wide: true, unless: ["xmas"], weight: 2 };
 
 export const GARDEN_SCENARIOS: Scenario[] = [
   // Before there is a garden, whatever the hour: Pip digs and sows along the whole floor, and waters.

@@ -5,8 +5,6 @@ bunny-ball 10640
 campfire 4500
 chase-the-frog 8440
 dig 4510
-disco 4160
-focus-done 2340
 garden-enjoy-bloom 12040
 garden-enjoy-decay 9420
 garden-enjoy-growing 11130

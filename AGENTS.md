@@ -54,7 +54,7 @@ Read [Pip's code of ethics](./CODE_OF_ETHICS.md) before writing anything. Pip is
   },
 ```
 
-`at(name, x, y)` places a sprite by its top-left corner. `place(base, frames)` plays frames somewhere else or with company: it adds `base`'s `x` and `y` and puts `base`'s props behind each frame's own. `DAY` is the usual daytime condition: not at night, not during a party, not on 25 December. Import what you use at the top of the file: the actions from `../actions`, `at`, `DAY` and the clock colours from `./shared`. An unused import fails the type check.
+`at(name, x, y)` places a sprite by its top-left corner. `place(base, frames)` plays frames somewhere else or with company: it adds `base`'s `x` and `y` and puts `base`'s props behind each frame's own. `DAY` is the usual daytime condition: not at night, not on 25 December. Import what you use at the top of the file: the actions from `../actions`, `at`, `DAY` and the clock colours from `./shared`. An unused import fails the type check.
 
 This example was run on the emulator as written.
 

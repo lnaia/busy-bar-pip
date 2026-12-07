@@ -11,7 +11,7 @@ export const GIFT_SCENARIOS: Scenario[] = [
     // about: A gift box falls. Pip reaches up, catches it on the head, hops with it, and it turns into a heart.
     id: "gift",
     on: "button:start",
-    unless: ["night", "gardening", "playing"],
+    unless: ["night", "gardening", "playing", "missed"],
     weight: 2,
     frames: [
       { ms: 250, look: "up", mouth: "o", props: [at("gift", 7, -3)] },
@@ -33,7 +33,7 @@ export const GIFT_SCENARIOS: Scenario[] = [
     // about: An apple lands on the floor. Pip walks over, opens wide, eats it and is content.
     id: "gift-apple",
     on: "button:start",
-    unless: ["night", "gardening", "playing"],
+    unless: ["night", "gardening", "playing", "missed"],
     weight: 2,
     frames: [
       { ms: 250, look: "up", mouth: "o", props: [at("apple", 17, -2)] },
@@ -54,7 +54,7 @@ export const GIFT_SCENARIOS: Scenario[] = [
     // about: A shower of stars. Pip watches with an open mouth, then cheers with both arms.
     id: "gift-stars",
     on: "button:start",
-    unless: ["night", "gardening", "playing"],
+    unless: ["night", "gardening", "playing", "missed"],
     weight: 1,
     frames: [
       { ms: 250, look: "up", mouth: "o", props: [at("star", 2, -1), at("spark", 18, 0)] },

@@ -30,7 +30,7 @@ for i, (pos, sid) in enumerate(starts):
     head = body[pos:starts[i + 1][0] if i + 1 < len(starts) else len(body)]
     head = head[:head.index("frames")]
     get = lambda key: (re.search(rf"\b{key}: ([^\n]+?),?(?:\s+\w+:|\s*$)", head) or [None, None])[1]
-    lst = lambda v: [] if v is None else (["night", "party", "xmas"] if v.strip().startswith("DAY") else re.findall(r'"([a-z-]+)"', v))
+    lst = lambda v: [] if v is None else (["night", "xmas"] if v.strip().startswith("DAY") else re.findall(r'"([a-z-]+)"', v))
     colour = re.search(r"clock: ([A-Z_]+)", head)
     meta[sid] = {
         "on": "hourly" if "...GARDEN" in head else "idle" if "...SANTA_DAY" in head else re.search(r'on: "([^"]+)"', head).group(1),
@@ -106,7 +106,65 @@ data["HEAD"] = json.loads(re.search(r"export const HEAD = (\[[^\]]+\])", sprites
 data["FEET"] = json.loads(re.search(r"export const FEET = (\[[^\]]+\])", sprites).group(1))
 uses = dict(re.findall(r'^\s+([A-Z]): "#[0-9A-F]{6}", // (.+)$', sprites, re.M))
 
-NAV = '<a href="index.html">Pip</a><a href="manual.html">Manual</a><a href="scenarios.html">Scenarios</a><a href="ai.html">Build with AI</a><a href="reference.html">Reference</a><a href="contributing.html">Contributing</a><a href="ethics.html">Code of ethics</a><a href="character-licence.html">Character licence</a><a href="https://github.com/lnaia/busy-bar-pip">Source</a>'
+# ---- The site's menu: one bar on every page, fixed to the top while the page scrolls ----
+MENU_GROUPS = [
+    ("What Pip does", [("manual.html", "The manual", "How Pip works, piece by piece"), ("scenarios.html", "Every scenario", "Each one with its recording"),
+                       ("timeline.html", "A day with Pip", "What happens, hour by hour")]),
+    ("Make a scenario", [("ai.html", "Build with AI", "The recipe an AI agent follows"), ("reference.html", "Reference", "Every sprite, face, trigger and flag"),
+                         ("contributing.html", "Contributing", "How to send a scenario")]),
+    ("The rules", [("ethics.html", "Code of ethics", "What Pip is never used for"), ("character-licence.html", "Character licence", "How Pip may be used")]),
+]
+MENU_STYLE = """<style>
+  html { scroll-padding-top: 68px; }
+  nav.pm { position: sticky; top: 0; z-index: 50; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; margin: 0; padding: 8px max(16px, calc((100% - 1288px) / 2 + 20px));
+    background: rgba(18, 23, 51, .94); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border-bottom: 1px solid #2c356b;
+    font: 15px/1.3 ui-rounded, "SF Pro Rounded", "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif; color: #E9EDFF; }
+  nav.pm a { color: inherit; text-decoration: none; margin: 0; }
+  nav.pm .pm-home { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 18px; padding: 6px 12px 6px 4px; margin-right: 6px; }
+  nav.pm .pm-home i { width: 14px; height: 14px; border-radius: 5px 5px 4px 4px; background: #8CCBF2; display: inline-block; }
+  nav.pm details { position: relative; }
+  nav.pm summary { list-style: none; cursor: pointer; padding: 7px 12px; border-radius: 8px; user-select: none; white-space: nowrap; }
+  nav.pm summary::-webkit-details-marker { display: none; }
+  nav.pm summary::after { content: ""; display: inline-block; width: 6px; height: 6px; margin: 0 0 3px 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); opacity: .7; }
+  nav.pm summary:hover, nav.pm details[open] summary, nav.pm .pm-src:hover { background: #26306a; }
+  nav.pm summary.pm-here { color: #8CCBF2; }
+  nav.pm .pm-menu { position: absolute; top: calc(100% + 8px); left: 0; min-width: 270px; max-height: 70vh; overflow-y: auto; padding: 6px; border-radius: 12px;
+    background: #1c2348; border: 1px solid #2c356b; box-shadow: 0 14px 34px rgba(0, 0, 0, .45); }
+  nav.pm .pm-menu a { display: block; padding: 8px 12px; border-radius: 8px; font-weight: 600; }
+  nav.pm .pm-menu a small { display: block; font-weight: 400; font-size: 13px; color: #aab3de; }
+  nav.pm .pm-menu a:hover { background: #26306a; }
+  nav.pm .pm-menu a[aria-current] { color: #8CCBF2; }
+  nav.pm .pm-page .pm-menu { left: auto; right: 0; }
+  nav.pm .pm-space { flex: 1; }
+  nav.pm .pm-src { padding: 7px 12px; border-radius: 8px; white-space: nowrap; }
+  nav.pm a:focus-visible, nav.pm summary:focus-visible { outline: 2px solid #FFD966; outline-offset: 2px; }
+  @media (max-width: 640px) { nav.pm details { position: static; } nav.pm .pm-menu, nav.pm .pm-page .pm-menu { left: 8px; right: 8px; top: calc(100% + 6px); min-width: 0; } nav.pm .pm-space { display: none; } }
+</style>"""
+MENU_SCRIPT = """<script>
+(() => {
+  const menus = Array.from(document.querySelectorAll("nav.pm details"));
+  const closeAll = (keep) => menus.forEach((d) => { if (d !== keep) d.open = false; });
+  menus.forEach((d) => d.addEventListener("toggle", () => { if (d.open) closeAll(d); }));
+  document.addEventListener("click", (e) => { if (!e.target.closest("nav.pm details") || e.target.closest(".pm-menu a")) closeAll(null); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeAll(null); });
+})();
+</script>"""
+
+
+def site_menu(current, on_page=()):
+    """The menu for the page `current` (its file name). `on_page`: (anchor, label) pairs for a last group, "On this page"."""
+    out = [MENU_STYLE, '<nav class="pm" aria-label="Site">', f'<a class="pm-home" href="index.html"{" aria-current=" + chr(34) + "page" + chr(34) if current == "index.html" else ""}><i></i>Pip</a>']
+    for title, links in MENU_GROUPS:
+        here = any(href == current for href, _, _ in links)
+        items = "".join(f'<a href="{href}"{" aria-current=" + chr(34) + "page" + chr(34) if href == current else ""}>{label}<small>{note}</small></a>' for href, label, note in links)
+        out.append(f'<details><summary{" class=" + chr(34) + "pm-here" + chr(34) if here else ""}>{title}</summary><div class="pm-menu">{items}</div></details>')
+    out.append('<span class="pm-space"></span>')
+    if on_page:
+        out.append('<details class="pm-page"><summary>On this page</summary><div class="pm-menu">' + "".join(f'<a href="{a}">{html.escape(label)}</a>' for a, label in on_page) + "</div></details>")
+    out.append('<a class="pm-src" href="https://github.com/lnaia/busy-bar-pip">Source</a>')
+    out.append("</nav>")
+    return "\n".join(out) + "\n" + MENU_SCRIPT
+
 PAGE = open(f"{tools}/manual_template.html").read()
 act_rows = []
 actions_src = open(f"{project}/src/actions.ts").read()
@@ -116,13 +174,13 @@ for m in re.finditer(r"/\*\*((?:[^*]|\*(?!/))*)\*/\nexport (?:const|function) (\
     act_rows.append(f"  <tr><td><code>{m.group(2)}{html.escape(m.group(3))}</code></td><td>{re.sub(r"`([^`]+)`", r"<code>\1</code>", html.escape(text))}</td><td>{', '.join(f'<code>{u}</code>' for u in used) or 'only through helpers'}</td></tr>")
 used = [x["id"] for x in SCENES if re.search(r"\bblink\(", x["block"])]
 act_rows.append(f"  <tr><td><code>blink()</code></td><td>One blink.</td><td>{', '.join(f'<code>{u}</code>' for u in used) or 'only through helpers'}</td></tr>")
-page = (PAGE.replace("__COUNT__", str(len(meta))).replace("__SECTIONS__", sections).replace("__ACTIONS__", "\n".join(act_rows)).replace("__NACTIONS__", str(len(act_rows))).replace("__REST__", str(len(meta) - 5)).replace("__NAV__", NAV)
+page = (PAGE.replace("__COUNT__", str(len(meta))).replace("__SECTIONS__", sections).replace("__ACTIONS__", "\n".join(act_rows)).replace("__NACTIONS__", str(len(act_rows))).replace("__NAV__", site_menu("manual.html", [('#holiday', 'Holiday'), ('#garden', 'Garden'), ('#triggers', 'Triggers'), ('#faces-h', 'Faces'), ('#behaviours', 'Actions'), ('#alone', 'When nobody is around'), ('#replay', 'Replay on the emulator'), ('#left-out', 'Not verified')]))
         .replace("__DATA__", json.dumps(data)).replace("__USES__", json.dumps(uses)))
 open(out, "w").write(page)
 print(out, len(meta), "scenarios", len(page) // 1024, "KiB")
 
 # ---- The home page: Pip's story, hand-written in landing_template.html ----
-landing = open(f"{tools}/landing_template.html").read().replace("__NAV__", NAV.replace('<a href="index.html">', '<a href="index.html" aria-current="page">'))
+landing = open(f"{tools}/landing_template.html").read().replace("__NAV__", site_menu("index.html"))
 for gif in re.findall(r'src="gifs/([a-z0-9-]+)\.gif"', landing):
     assert os.path.exists(f"{project}/docs/gifs/{gif}.gif"), f"the home page shows {gif}.gif, which is not recorded"
 open(f"{project}/docs/index.html", "w").write(landing)
@@ -228,7 +286,8 @@ FLAG_TEXT = {
     "dress-up": "Pip has not yet put on today's holiday costume", "playing": "A play scenario with friends is running (set through `sets`)", "picnic": "The picnic is running", "frog": "The frog is on stage", "bunny": "The ball game is running", "bugs": "The butterfly and the ladybird are on stage",
     "born": "Pip has hatched: the birth has played once on this BUSY Bar",
     "new-year-eve": "31 December", "new-year-day": "1 January",
-    "party": "The companion says a party is on", "away": "The companion says nobody is at the computer",
+    "alone": "Nobody has pressed a button or turned the wheel for two hours. The app's start counts as a press",
+    "missed": "Nobody pressed anything for six hours. It stays set until the welcome back has played",
 }
 ref = ["# Pip reference", "",
        "Every name a scenario can use. Generated from `src/` by `tools/make_docs.py`: do not edit by hand. The step-by-step recipe is in [AGENTS.md](../AGENTS.md).", "",
@@ -309,9 +368,9 @@ agents = agents[agents.index("<!-- pip:start -->"):agents.index("<!-- pip:end --
 for name, page_name, title in [("docs/reference.md", "reference.html", "Pip reference"), ("CONTRIBUTING.md", "contributing.html", "Contributing to Pip"), ("CODE_OF_ETHICS.md", "ethics.html", "Pip's code of ethics"),
                                ("PIP_CHARACTER_LICENSE.md", "character-licence.html", "Pip character licence")]:
     body = markdown(open(f"{project}/{name}").read())
-    open(f"{project}/docs/{page_name}", "w").write(DOC.replace("__TITLE__", title).replace("__NAV__", NAV).replace("__BODY__", body))
+    open(f"{project}/docs/{page_name}", "w").write(DOC.replace("__TITLE__", title).replace("__NAV__", site_menu(page_name)).replace("__BODY__", body))
     print(f"docs/{page_name}")
-open(f"{project}/docs/ai.html", "w").write(DOC.replace("__TITLE__", "Build with AI").replace("__NAV__", NAV).replace("__BODY__", markdown(agents)))
+open(f"{project}/docs/ai.html", "w").write(DOC.replace("__TITLE__", "Build with AI").replace("__NAV__", site_menu("ai.html")).replace("__BODY__", markdown(agents)))
 print("docs/ai.html")
 
 # ---- Every scenario on one page, in detail ----
@@ -319,9 +378,9 @@ TRIGGER_TEXT = {
     "idle": "Idle: one of the scenarios that take turns while nothing else is happening", "rest": "The pause between two idle scenarios",
     "launch": "The app starts", "hour": "Every hour, on the hour", "hourly": "Once an hour, at a minute drawn at random",
     "dress": "After whatever scenario ends first, while the day's costume is not on yet", "button:start": "The Start button is pressed",
-    "button:ok": "The wheel's button is pressed", "wheel": "The wheel is turned", "cue": "The companion program asks for it",
+    "button:ok": "The wheel's button is pressed", "wheel": "The wheel is turned",
 }
-WINDOW_TEXT = {"night": "It is night, 22:00 to 07:00", "morning": "It is morning, 07:00 to 12:00", "camping": "It is a camping night: Friday or Saturday from 22:00 to 07:00, or the companion says so"}
+WINDOW_TEXT = {"night": "It is night, 22:00 to 07:00", "morning": "It is morning, 07:00 to 12:00", "camping": "It is a camping night: Friday or Saturday from 22:00 to 07:00"}
 EFFECT_TEXT = {"garden:plant": "The garden is planted today", "garden:grow": "A growing garden ages by a day, once a day", "holiday:dressed": "Pip has today's holiday costume on",
                "birth:born": "Pip has hatched, and the birth does not play again"}
 LAYOUT_TEXT = {"bare": "The small garden and the day's decoration are hidden while it plays", "wide": "The whole display is the stage, with the clock small in the top-right corner",
@@ -351,8 +410,6 @@ def detail(x):
         rows.append(("While it plays", "Sets " + ", ".join(f"<code>{f}</code>" for f in m["sets"])))
     if m["effect"]:
         rows.append(("When it ends", html.escape(EFFECT_TEXT[m["effect"]]) + f" (<code>{m['effect']}</code>)"))
-    needs = on == "cue" or any(f in ("party", "away") for f in m["if"])
-    rows.append(("Companion", "Needed: without the companion program it never plays" if needs else "Not needed"))
     rows.append(("Source", f'<a href="{REPO}{x["file"]}#L{x["line"]}"><code>{x["file"]}</code>, line {x["line"]}</a>'))
     dl = "".join(f"<dt>{k}</dt><dd>{v}</dd>" for k, v in rows)
     return f"""<article class="scn" id="{sid}">
@@ -364,27 +421,232 @@ def detail(x):
 
 
 by_id = {x["id"]: x for x in SCENES}
-index_rows, sections_all = [], ""
+index_rows, sections_all, scn_page = [], "", [("#top", "Index")]
 for title, intro, ids in GROUPS:
     anchor = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")
+    scn_page.append((f"#g-{anchor}", f"{title} ({len(ids)})"))
     index_rows.append(f'<li><a href="#g-{anchor}">{html.escape(title)}</a> ({len(ids)}): ' + ", ".join(f'<a href="#{i}"><code>{i}</code></a>' for i in ids) + "</li>")
-    sections_all += f'<h2 id="g-{anchor}">{html.escape(title)}</h2>\n' + (f"<p>{html.escape(intro)}</p>\n" if intro else "") + "\n".join(detail(by_id[i]) for i in ids) + "\n"
+    sections_all += f'<h2 id="g-{anchor}">{html.escape(title)}</h2>\n' + (f"<p>{html.escape(intro)}</p>\n" if intro else "") + '<div class="scn-grid">\n' + "\n".join(detail(by_id[i]) for i in ids) + "\n</div>\n"
 total_s = sum(int(dur[i]) for i in meta) / 1000
 scn_body = f"""<style>
-  .scn {{ background: #1a1d23; border: 1px solid #2a2e36; border-radius: 8px; padding: 14px; margin: 0 0 18px; }}
+  .scn {{ background: #1a1d23; border: 1px solid #2a2e36; border-radius: 8px; padding: 14px; margin: 0; }}
+  .scn-grid {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 520px), 1fr)); gap: 18px; align-items: start; margin: 10px 0 18px; }}
   .scn img {{ width: 100%; height: auto; display: block; border-radius: 4px; background: #000; image-rendering: pixelated; }}
   .scn h3 a {{ color: inherit; text-decoration: none; }}
   .scn dd a, .toc a {{ color: #8CCBF2; text-decoration: none; }}
   .scn dl {{ gap: 6px 18px; }}
   .toc {{ padding-left: 18px; }}
 </style>
-<h1>Every scenario</h1>
+<h1 id="top">Every scenario</h1>
 <p class="sub">All {len(meta)} scenarios Pip can play, {total_s / 60:.0f} minutes of animation in total, each with its recording, what starts it and what it depends on. Generated from the source, so it is always complete. The <a href="manual.html" style="color:#8CCBF2">manual</a> explains how the pieces work together.</p>
 <h2>Index</h2>
 <ul class="toc">
 {chr(10).join(index_rows)}
 </ul>
 {sections_all}"""
-open(f"{project}/docs/scenarios.html", "w").write(DOC.replace("__TITLE__", "Pip: every scenario").replace("__NAV__", NAV).replace("__BODY__", scn_body))
+open(f"{project}/docs/scenarios.html", "w").write(DOC.replace("__TITLE__", "Pip: every scenario").replace("__NAV__", site_menu("scenarios.html", scn_page)).replace("__BODY__", scn_body))
 print("docs/scenarios.html")
+# ---- A day with Pip: three example days on a 24-hour axis ----
+# Drawn from the trigger rules, with the random minutes rolled here from fixed seeds, so the page does not change
+# between two runs. The rules are restated in this block: when a trigger changes in src/, change it here too.
+import random
+
+T_IDLE = [s for s in meta if meta[s]["on"] == "idle" and not meta[s]["if"] and meta[s]["unless"] == ["night", "xmas"]]
+T_REST = [s for s in meta if meta[s]["on"] == "rest"]
+T_ALONE = [s for s in meta if meta[s]["on"] == "hourly" and "alone" in meta[s]["if"]]
+assert len(T_IDLE) >= 2 and T_REST and len(T_ALONE) == 2, "the timeline's rules no longer match the scenarios"
+T_SEC = {s: int(dur[s]) / 1000 for s in dur}
+TL_PAGE = []
+T_X0, T_W, T_LANE = 176, 1200, 58
+T_COL = {"night": "#5F7FB0", "camp": "#C9925A", "idle": "#8CCBF2", "clock": "#FFD966", "party": "#FF5A8A", "garden": "#7CE38B",
+         "alone": "#FF9A62", "welcome": "#FF5A8A", "gift": "#B9A4FF", "hi": "#8CCBF2"}
+t_px = lambda minutes: T_X0 + minutes * T_W / 1440
+t_hm = lambda m: f"{int(m) // 60:02d}:{int(m) % 60:02d}"
+T_SHORT = {"where-are-you": "where are you?", "knock-knock": "knock knock", "garden-tend-growing": "tends", "garden-enjoy-growing": "enjoys",
+           "welcome-back": "welcome back", "gift": "a gift", "say-hi": "a wave", "gift-asleep-peek": "a sleepy peek", "party-time": "the party"}
+
+
+def t_day(seed, presses, title, note, friday=False, last_press=-600):
+    """One day. presses: [(minute of the day, "start" | "wheel")]. last_press: the press before this day, in minutes from midnight."""
+    rnd = random.Random(seed)
+    ev, alone_spans, missed_spans = [], [], []
+    last, latched, missed_at, alone_at = last_press, False, None, None
+    minute_of = {h: rnd.randint(5, 55) for h in range(24)}
+    for t in range(1440):
+        h, m = divmod(t, 60)
+        night = h >= 22 or h < 7
+        alone = t - last >= 120
+        if t - last >= 360 and not latched:
+            latched, missed_at = True, t
+        if alone and alone_at is None:
+            alone_at = t
+        if m == 0 and not night:
+            ev.append((t, "clock", "good-morning" if h == 7 else "hour-cheer") if h != 17 else (t, "party", "party-time"))
+        if m == minute_of[h] and not night:
+            draw = []
+            if h < 12:
+                draw += [("garden", "garden-tend-growing" if h % 2 else "garden-enjoy-growing")] * 2
+            if alone and h % 2 == 0:
+                draw += [("alone", s) for s in T_ALONE]
+            if draw:
+                ev.append((t,) + rnd.choice(draw))
+        for p in presses:
+            if p[0] != t:
+                continue
+            if p[1] == "wheel":
+                if not night:
+                    ev.append((t, "press", "say-hi"))
+            elif night:
+                ev.append((t, "press", "gift-asleep-peek"))
+            elif latched:
+                ev.append((t, "press", "welcome-back"))
+                missed_spans.append((missed_at, t))
+                latched = False
+            else:
+                ev.append((t, "press", "gift"))
+            last = t
+            if alone_at is not None:
+                alone_spans.append((alone_at, t))
+                alone_at = None
+    if alone_at is not None:
+        alone_spans.append((alone_at, 1440))
+    if latched:
+        missed_spans.append((missed_at, 1440))
+
+    lanes = [("night", "Night", "22:00 to 07:00"), ("idle", "Keeping busy", "all day, in turns"), ("clock", "Hourly cheer", "on the hour"),
+             ("party", "The party", "17:00, every day"), ("garden", "The garden", "mornings, once an hour"), ("alone", "Looking for you", "every second hour, if left alone"),
+             ("press", "Your presses", "Start and the wheel"), ("flags", "Left alone", "2 h: alone. 6 h: missed")]
+    top, height = 34, 34 + T_LANE * len(lanes) + 8
+    s = [f'<svg viewBox="0 0 {T_X0 + T_W + 24} {height}" role="img" aria-label="{html.escape(title)}: a timeline of the day">']
+    for i in range(len(lanes)):
+        s.append(f'<rect x="0" y="{top + i * T_LANE}" width="{T_X0 + T_W + 24}" height="{T_LANE}" class="tl-lane{i % 2}"/>')
+    for h in range(25):
+        x = t_px(h * 60)
+        s.append(f'<line x1="{x}" y1="24" x2="{x}" y2="{height - 8}" class="tl-grid{" tl-major" if h % 6 == 0 else ""}"/>')
+        if h < 24:
+            s.append(f'<text x="{x + 3}" y="17" class="tl-hour">{h:02d}</text>')
+    for i, (key, name, sub) in enumerate(lanes):
+        y = top + i * T_LANE
+        s.append(f'<text x="10" y="{y + 25}" class="tl-name">{name}</text><text x="10" y="{y + 41}" class="tl-sub">{sub}</text>')
+        if key == "night":
+            sid, words = ("campfire", "by the campfire") if friday else ("asleep", "asleep")
+            s.append(f'<a href="scenarios.html#asleep"><rect x="{t_px(0)}" y="{y + 13}" width="{t_px(420) - t_px(0)}" height="{T_LANE - 26}" rx="5" fill="{T_COL["night"]}" opacity=".55"><title>asleep, 00:00 to 07:00</title></rect></a>')
+            s.append(f'<text x="{t_px(10)}" y="{y + 33}" class="tl-in">asleep</text>')
+            s.append(f'<a href="scenarios.html#{sid}"><rect x="{t_px(1320)}" y="{y + 13}" width="{t_px(1440) - t_px(1320)}" height="{T_LANE - 26}" rx="5" fill="{T_COL["camp" if friday else "night"]}" opacity=".6"><title>{words}, from 22:00</title></rect></a>')
+            s.append(f'<text x="{t_px(1320) - 6}" y="{y + 33}" class="tl-in" text-anchor="end">{words}</text>')
+        elif key == "idle":
+            s.append(f'<rect x="{t_px(420)}" y="{y + 13}" width="{t_px(1320) - t_px(420)}" height="{T_LANE - 26}" rx="5" fill="{T_COL["idle"]}" opacity=".22"><title>07:00 to 22:00</title></rect>')
+            s.append(f'<text x="{t_px(430)}" y="{y + 33}" class="tl-in">{len(T_IDLE)} small scenarios take turns. Everything below cuts in for a few seconds</text>')
+        elif key == "flags":
+            for spans, dy, colour, word in ((alone_spans, 12, T_COL["alone"], "alone"), (missed_spans, 31, T_COL["welcome"], "missed")):
+                for a, b in spans:
+                    a = max(a, 0)
+                    if b > a:
+                        s.append(f'<rect x="{t_px(a)}" y="{y + dy}" width="{t_px(b) - t_px(a)}" height="14" rx="4" fill="{colour}" opacity=".45"><title>{word}: {t_hm(a)} to {t_hm(b % 1440)}</title></rect>')
+                        if t_px(b) - t_px(a) > 50:
+                            s.append(f'<text x="{t_px(a) + 6}" y="{y + dy + 11}" class="tl-tiny">{word}</text>')
+        else:
+            k = 0
+            for t, lane, sid in ev:
+                if lane != key:
+                    continue
+                k += 1
+                x = t_px(t)
+                colour = T_COL["welcome" if sid == "welcome-back" else "hi" if sid == "say-hi" else "gift" if lane == "press" else lane]
+                s.append(f'<a href="scenarios.html#{sid}"><title>{t_hm(t)}  {sid}, {T_SEC[sid]:.1f} s</title><line x1="{x}" y1="{y + 9}" x2="{x}" y2="{y + T_LANE - 7}" stroke="{colour}" stroke-width="3" stroke-linecap="round"/><circle cx="{x}" cy="{y + 10}" r="4.5" fill="{colour}"/></a>')
+                if sid in T_SHORT:
+                    late = t > 1290
+                    s.append(f'<text x="{x - 7 if late else x + 7}" y="{y + (22, 36, 50)[(k - 1) % 3]}" class="tl-evt"{' text-anchor="end"' if late else ""}>{t_hm(t)} {T_SHORT[sid]}</text>')
+    s.append("</svg>")
+    why = {"clock": "The clock", "party": "The clock", "garden": "A random minute of the hour", "alone": "A random minute, after two hours alone", "press": "A button press"}
+    row = lambda when, sid, text: f'<tr><td>{when}</td><td><img src="gifs/{sid}.gif" alt="" width="144" height="32" loading="lazy"></td><td><a href="scenarios.html#{sid}"><code>{sid}</code></a></td><td>{T_SEC[sid]:.1f} s</td><td>{text}</td></tr>'
+    cheers = [t for t, _, sid in ev if sid == "hour-cheer"]
+    # The cheer is the same every hour: one row for all of them, then everything else in order.
+    rows = row(f"{t_hm(cheers[0])} to {t_hm(cheers[-1])}", "hour-cheer", f"Every hour on the hour, {len(cheers)} times") + "".join(row(t_hm(t), sid, why[lane]) for t, lane, sid in ev if sid != "hour-cheer")
+    count = lambda lane: sum(1 for e in ev if e[1] == lane)
+    anchor = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")
+    TL_PAGE.append((f"#{anchor}", title))
+    return (f'<h2 id="{anchor}">{html.escape(title)}</h2>\n<p>{note}</p>\n<div class="tl-scroll">{"".join(s)}</div>\n'
+            f'<details><summary>The events of this day, with their recordings</summary><table class="tl-events"><tr><th>Time</th><th></th><th>Scenario</th><th>Length</th><th>Started by</th></tr>{rows}</table></details>\n')
+
+
+def t_zoom(seed, total=360):
+    """A few minutes of the daytime rotation, to scale."""
+    rnd = random.Random(seed)
+    palette = ["#8CCBF2", "#FFD966", "#7CE38B", "#FF5A8A", "#C9925A", "#B9A4FF", "#FF9A62", "#5F7FB0", "#E8E8E8", "#6FD6C9", "#D98BD0"]
+    t, items, deck, last = 0.0, [], [], None
+    while t < total:
+        if not deck:
+            deck = T_IDLE[:]
+            rnd.shuffle(deck)
+            if deck[0] == last:
+                deck.append(deck.pop(0))
+        last = deck.pop(0)
+        items.append((t, T_SEC[last], last, True))
+        t += T_SEC[last] + 0.4
+        r = rnd.choice(T_REST)
+        items.append((t, T_SEC[r], r, False))
+        t += T_SEC[r] + 0.4
+    width, x_of = T_X0 + T_W + 24, lambda sec: 12 + sec * (T_X0 + T_W) / total
+    s = [f'<svg viewBox="0 0 {width} 84" role="img" aria-label="Six minutes of the daytime scenarios, to scale">']
+    for sec in range(0, total, 30):
+        s.append(f'<line x1="{x_of(sec)}" y1="24" x2="{x_of(sec)}" y2="76" class="tl-grid"/><text x="{x_of(sec) + 3}" y="17" class="tl-hour">{sec // 60}:{sec % 60:02d}</text>')
+    for a, d, sid, idle in items:
+        if a < total:
+            fill = palette[T_IDLE.index(sid) % len(palette)] if idle else "#3a404a"
+            s.append(f'<a href="scenarios.html#{sid}"><rect x="{x_of(a)}" y="34" width="{(min(a + d, total) - a) * (T_X0 + T_W) / total}" height="34" rx="4" fill="{fill}"><title>{sid}, {d:.1f} s</title></rect></a>')
+    s.append("</svg>")
+    key = "".join(f'<li><span class="sw" style="background:{palette[i % len(palette)]}"></span><a href="scenarios.html#{sid}"><code>{sid}</code></a> {T_SEC[sid]:.1f} s</li>' for i, sid in enumerate(T_IDLE))
+    return "".join(s), key + '<li><span class="sw" style="background:#3a404a"></span>a rest, 2 to 2.5 s</li>'
+
+
+t_strip, t_key = t_zoom(5)
+t_round = sum(T_SEC[s] for s in T_IDLE) + len(T_IDLE) * (sum(T_SEC[r] for r in T_REST) / len(T_REST) + 0.8)
+tl_body = f"""<style>
+  .tl-scroll {{ overflow-x: auto; border: 1px solid #2a2e36; border-radius: 8px; background: #0b0c0e; margin: 10px 0 8px; }}
+  .tl-scroll svg {{ display: block; min-width: 1080px; width: 100%; height: auto; }}
+  .tl-lane0 {{ fill: #0b0c0e; }} .tl-lane1 {{ fill: #14161a; }}
+  .tl-grid {{ stroke: #20242b; stroke-width: 1; }} .tl-major {{ stroke: #3a404a; }}
+  .tl-hour {{ font-size: 11px; fill: #8b93a1; }}
+  .tl-name {{ font-size: 13px; font-weight: 600; fill: #d9dde3; }} .tl-sub {{ font-size: 10.5px; fill: #8b93a1; }}
+  .tl-in {{ font-size: 11.5px; fill: #c9d6e2; }} .tl-evt {{ font-size: 10.5px; fill: #d9dde3; }} .tl-tiny {{ font-size: 10px; fill: #f2e6e0; }}
+  .tl-key {{ display: flex; flex-wrap: wrap; gap: 4px 20px; list-style: none; padding: 0; margin: 10px 0 0; font-size: 13.5px; }}
+  .tl-key .sw {{ border-radius: 50%; }} .tl-key li {{ margin: 0; }}
+  .tl-events img {{ display: block; background: #000; border-radius: 3px; image-rendering: pixelated; }}
+  .tl-events td {{ vertical-align: middle; }}
+  details {{ margin: 6px 0 4px; }} summary {{ cursor: pointer; color: #8CCBF2; }}
+  h2 {{ max-width: none; }}
+  .tl-rules td:first-child {{ white-space: nowrap; font-weight: 600; }}
+</style>
+<h1>A day with Pip</h1>
+<p class="sub">Three example days, hour by hour. A pin is a scenario a few seconds long: hover it for the time, select it for the recording.</p>
+<ul class="tl-key">
+<li><span class="sw" style="background:{T_COL['clock']}"></span>Hourly cheer</li><li><span class="sw" style="background:{T_COL['party']}"></span>The party, and the welcome back</li>
+<li><span class="sw" style="background:{T_COL['garden']}"></span>A garden visit</li><li><span class="sw" style="background:{T_COL['alone']}"></span>Looking for you</li>
+<li><span class="sw" style="background:{T_COL['gift']}"></span>A gift</li><li><span class="sw" style="background:{T_COL['hi']}"></span>A wave</li>
+</ul>
+{t_day(11, [], "A day nobody touches the bar", "Last press: 14:00 the day before. Every second hour Pip looks for you.", last_press=-600)}
+{t_day(23, [(520, "start"), (521, "start"), (795, "wheel"), (1170, "start")], "A day you drop by a few times", "Start at 08:40 and 08:41, the wheel at 13:15, Start at 19:30. After six hours without a press, Start gets a welcome back.", last_press=-90)}
+{t_day(37, [(1400, "start")], "A Friday, with one press at night", "From 22:00 Pip camps by a fire. Start at 23:20 gets a sleepy reaction, and the welcome back waits for the morning.", friday=True, last_press=-900)}
+<h2 id="keeping-busy">Six minutes of keeping busy, to scale</h2>
+<p>Each of the {len(T_IDLE)} daytime scenarios plays once, in a shuffled order, before any repeats. A round takes about {t_round / 60:.1f} minutes.</p>
+<div class="tl-scroll">{t_strip}</div>
+<ul class="tl-key">{t_key}</ul>
+<h2 id="rules">The rules</h2>
+<table class="tl-rules">
+<tr><th>What</th><th>When</th><th>Length</th></tr>
+<tr><td>Keeping busy</td><td>07:00 to 22:00, whenever nothing else is happening</td><td>{min(T_SEC[s] for s in T_IDLE):.0f} to {max(T_SEC[s] for s in T_IDLE):.0f} s each</td></tr>
+<tr><td>Hourly cheer</td><td>Every hour on the hour, by day</td><td>{T_SEC['hour-cheer']:.1f} s</td></tr>
+<tr><td>Good morning</td><td>07:00</td><td>{T_SEC['good-morning']:.1f} s</td></tr>
+<tr><td>The party</td><td>17:00, every day</td><td>{T_SEC['party-time']:.1f} s</td></tr>
+<tr><td>Garden visit</td><td>07:00 to 12:00, once an hour at a random minute</td><td>9 to 15 s</td></tr>
+<tr><td>Looking for you</td><td>By day, after two hours without a press: every second hour, at a random minute</td><td>{' or '.join(f'{T_SEC[s]:.1f}' for s in T_ALONE)} s</td></tr>
+<tr><td>Welcome back</td><td>The first Start press by day, after six hours without a press. Once</td><td>{T_SEC['welcome-back']:.1f} s</td></tr>
+<tr><td>A gift</td><td>Start, at any other time</td><td>2.5 to 4 s</td></tr>
+<tr><td>A wave</td><td>The wheel's button, by day</td><td>{T_SEC['say-hi']:.1f} s</td></tr>
+<tr><td>Night</td><td>22:00 to 07:00. A campfire on Friday and Saturday nights</td><td>all night</td></tr>
+</table>
+<p class="sub">Pip counts from the last button press, in memory, starting when the app starts. Nothing leaves the BUSY Bar.</p>"""
+open(f"{project}/docs/timeline.html", "w").write(DOC.replace("__TITLE__", "Pip: a day, hour by hour").replace("__NAV__", site_menu("timeline.html", TL_PAGE + [("#keeping-busy", "Six minutes, to scale"), ("#rules", "The rules")])).replace("__BODY__", tl_body))
+print("docs/timeline.html")
 open(f"{project}/docs/.nojekyll", "w").write("")
