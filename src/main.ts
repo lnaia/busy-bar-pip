@@ -2,7 +2,7 @@ import { device } from "@shared/device";
 import { loadValues } from "@shared/settings";
 import { formatHM } from "@shared/datetime";
 import manifest from "./appmeta/manifest.json";
-import { bridge, compose, EMPTY_OVER, fitting, pick, shuffled, STAGE_W, type Layout, timeFlags, type Flags, type Frame, type Prop, type Scenario } from "./engine";
+import { bridge, compose, EMPTY_OVER, fitting, pick, shuffled, STAGE_W, type Layout, timeFlags, type Flags, type Frame, type Prop, type Scenario, type Trigger } from "./engine";
 import { build, CLOCK_COLOR, FLAGS, SCENARIOS } from "./scenarios";
 import { dayNumber, gardenEffect, gardenFlags, loadGarden, smallGarden, wideGarden } from "./garden";
 import { dressSeason, loadSeason, seasonDecor, seasonFlags, seasonWear } from "./season";
@@ -36,6 +36,14 @@ const MAX_PENDING = 3;
 /** Shown when no scenario fits, so the stage is never empty. */
 const STAND_FRAMES: Frame[] = [{ ms: 2000 }];
 const STAND: Scenario = { id: "stand", on: "idle", frames: () => STAND_FRAMES };
+/** How long the stretch of an "around" trigger is, in minutes. */
+const AROUND_MINUTES = 15;
+/** The "around" triggers the scenarios use, each once, with the minute of the day its stretch begins. */
+const AROUND: { on: Trigger; begins: number }[] = [];
+for (const s of SCENARIOS) {
+  if (s.on.indexOf("around:") !== 0 || AROUND.some((a) => a.on === s.on)) continue;
+  AROUND.push({ on: s.on, begins: Number(s.on.slice(7, 9)) * 60 + Number(s.on.slice(10)) });
+}
 /** A scenario's frames, built now. One that builds none is reported and stands still for a moment in its place. */
 const framesOf = (s: Scenario): Frame[] => {
   const built = build(s);
@@ -92,6 +100,10 @@ function main(): void {
   /** The hour and the minute of this hour's "hourly" scenarios. -1: none left this hour. */
   let hourlyHour = "";
   let hourlyMinute = -1;
+  /** The "around" triggers whose quarter of an hour has begun, each with the minute of the day drawn for it. */
+  const around: { on: Trigger; minute: number }[] = [];
+  /** The minute of the day at the last reading of the clock. */
+  let lastMinute = 0;
 
   // What the display shows, and what it should show.
   let shownStage = "";
@@ -361,10 +373,28 @@ function main(): void {
       const from = Math.max(5, minute + (first ? 1 : 0));
       hourlyMinute = from > 55 ? -1 : from + Math.floor(Math.random() * (56 - from));
     }
+    // An "around" trigger gets its minute when the clock enters its quarter of an hour: at its first minute, at a
+    // later one if the clock jumped, or when the app starts during it.
+    const now = Number(text.slice(0, 2)) * 60 + minute;
+    for (const a of AROUND) {
+      const into = (now - a.begins + 1440) % 1440;
+      const wasIn = !first && (lastMinute - a.begins + 1440) % 1440 < AROUND_MINUTES;
+      const from = first ? into + 1 : into;
+      if (!wasIn && from < AROUND_MINUTES) around.push({ on: a.on, minute: (a.begins + from + Math.floor(Math.random() * (AROUND_MINUTES - from))) % 1440 });
+    }
+    lastMinute = now;
     if (first) return;
     // A scenario for this very minute stands in for the hourly cheer.
     if (!fire(`time:${text}`) && minute === 0) fire("hour");
     if (minute === hourlyMinute) fire("hourly");
+    // It fires when its minute comes. If the clock jumped over that minute it fires at the next one seen, and not
+    // at all once a quarter of an hour late.
+    for (let i = around.length - 1; i >= 0; i--) {
+      const late = (now - around[i].minute + 1440) % 1440;
+      if (late >= 720) continue;
+      if (late < AROUND_MINUTES) fire(around[i].on);
+      around.splice(i, 1);
+    }
   };
 
   readClock();

@@ -25,7 +25,9 @@ NIGHT = {"asleep", "campfire", "gift-asleep-snore", "gift-asleep-peek", "gift-as
 DAYS = {"garden-plant": "new", "garden-tend-growing": 1, "garden-tend-bloom": 4, "garden-tend-decay": 7, "garden-enjoy-growing": 2,
         "garden-enjoy-bloom": 5, "garden-enjoy-decay": 6, "garden-gift-grow": 1, "garden-gift": 4}
 DATES = {"holiday-dress": "12-01", "new-year-eve": "12-31", "new-year": "01-01", "new-year-clock": "01-01", **{k: "12-25" for k in ["santa-eve", "santa-cookies", "santa-morning", "santa-gifts", "santa-friend-green", "santa-friend-pink", "santa-friend-yellow", "santa-friend-elf"]}}
-TIMES = {"new-year-eve": "23:59:02", "new-year": "00:00:02", "new-year-clock": "00:01:02", "good-morning": "07:00:20", "hour-cheer": "15:00:20", "party-time": "17:00:20"}
+TIMES = {"new-year-eve": "23:59:02", "new-year": "00:00:02", "new-year-clock": "00:01:02", "good-morning": "07:00:20", "hour-cheer": "15:00:20", "party-time": "17:00:20",
+         "lunch-soup": "12:35:20", "lunch-sandwich": "12:35:20", "lunch-pizza": "12:35:20", "snack-cookies": "15:35:20", "snack-apple": "15:35:20",
+         "ice-cream-cart": "14:20:20", "dinner-with-cat": "19:35:20"}
 
 
 def run(*args):
