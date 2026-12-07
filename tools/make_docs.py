@@ -38,8 +38,12 @@ for i, (pos, sid) in enumerate(starts):
         "unless": ["night"] if "...SANTA_DAY" in head else ["xmas"] if "...GARDEN" in head else lst((re.search(r"\bunless: (\[[^\]]*\]|DAY)", head) or [None, None])[1]),
         "weight": (re.search(r"weight: (\d+)", head) or [None, None])[1],
         "clock": colour.group(1) if colour else None,
+        "sets": lst((re.search(r"\bsets: (\[[^\]]*\])", head) or [None, None])[1]),
+        "effect": (re.search(r'effect: "([a-z:]+)"', head) or [None, None])[1],
+        "layout": [k for k in ["bare", "wide", "corner", "yields"] if re.search(rf"\b{k}: true", head)],
     }
-colours = dict(re.findall(r'const ([A-Z_]+) = "(#[0-9A-F]{6})FF";', src))
+# The clock colours: the shared ones, and any a scenario file declares for itself.
+colours = dict(re.findall(r'const ([A-Z_]+) = "(#[0-9A-F]{6})FF";', src + "".join(open(f"{project}/{path}").read() for path in pipsrc.scenario_files())))
 
 # A scenario's description and its group are comments next to it in src/scenarios/: "// about:" and "// group:".
 TEXT = {x["id"]: x["about"] for x in SCENES if x["about"]}
@@ -102,7 +106,7 @@ data["HEAD"] = json.loads(re.search(r"export const HEAD = (\[[^\]]+\])", sprites
 data["FEET"] = json.loads(re.search(r"export const FEET = (\[[^\]]+\])", sprites).group(1))
 uses = dict(re.findall(r'^\s+([A-Z]): "#[0-9A-F]{6}", // (.+)$', sprites, re.M))
 
-NAV = '<a href="index.html">Pip</a><a href="manual.html">Manual</a><a href="ai.html">Build with AI</a><a href="reference.html">Reference</a><a href="contributing.html">Contributing</a><a href="ethics.html">Code of ethics</a><a href="character-licence.html">Character licence</a><a href="https://github.com/lnaia/busy-bar-pip">Source</a>'
+NAV = '<a href="index.html">Pip</a><a href="manual.html">Manual</a><a href="scenarios.html">Scenarios</a><a href="ai.html">Build with AI</a><a href="reference.html">Reference</a><a href="contributing.html">Contributing</a><a href="ethics.html">Code of ethics</a><a href="character-licence.html">Character licence</a><a href="https://github.com/lnaia/busy-bar-pip">Source</a>'
 PAGE = open(f"{tools}/manual_template.html").read()
 act_rows = []
 actions_src = open(f"{project}/src/actions.ts").read()
@@ -309,4 +313,78 @@ for name, page_name, title in [("docs/reference.md", "reference.html", "Pip refe
     print(f"docs/{page_name}")
 open(f"{project}/docs/ai.html", "w").write(DOC.replace("__TITLE__", "Build with AI").replace("__NAV__", NAV).replace("__BODY__", markdown(agents)))
 print("docs/ai.html")
+
+# ---- Every scenario on one page, in detail ----
+TRIGGER_TEXT = {
+    "idle": "Idle: one of the scenarios that take turns while nothing else is happening", "rest": "The pause between two idle scenarios",
+    "launch": "The app starts", "hour": "Every hour, on the hour", "hourly": "Once an hour, at a minute drawn at random",
+    "dress": "After whatever scenario ends first, while the day's costume is not on yet", "button:start": "The Start button is pressed",
+    "button:ok": "The wheel's button is pressed", "wheel": "The wheel is turned", "cue": "The companion program asks for it",
+}
+WINDOW_TEXT = {"night": "It is night, 22:00 to 07:00", "morning": "It is morning, 07:00 to 12:00", "camping": "It is a camping night: Friday or Saturday from 22:00 to 07:00, or the companion says so"}
+EFFECT_TEXT = {"garden:plant": "The garden is planted today", "garden:grow": "A growing garden ages by a day, once a day", "holiday:dressed": "Pip has today's holiday costume on",
+               "birth:born": "Pip has hatched, and the birth does not play again"}
+LAYOUT_TEXT = {"bare": "The small garden and the day's decoration are hidden while it plays", "wide": "The whole display is the stage, with the clock small in the top-right corner",
+               "corner": "The clock is small in the top-right corner", "yields": "The next minute's scenario may cut it short"}
+flag_words = lambda f: re.sub(r"`([^`]+)`", r"<code>\1</code>", html.escape(WINDOW_TEXT.get(f) or FLAG_TEXT[f]))
+
+
+def detail(x):
+    sid, m = x["id"], meta[x["id"]]
+    on = m["on"]
+    rows = [("Starts when", html.escape("The clock shows " + on[5:] if on.startswith("time:") else TRIGGER_TEXT[on]) + f" (<code>{html.escape(on)}</code>)")]
+    if m["if"]:
+        rows.append(("Only if", "<br>".join(f"{flag_words(f)} (<code>{f}</code>)" for f in m["if"])))
+    if m["unless"]:
+        rows.append(("Never while", "<br>".join(f"{flag_words(f)} (<code>{f}</code>)" for f in m["unless"])))
+    rows.append(("Length", f"{int(dur[sid]) / 1000:.1f} seconds"))
+    if on in ("idle", "rest"):
+        rows.append(("Turn", "Shares its turn with the other scenarios of this kind that fit at the moment: each plays once, in a shuffled order, before any repeats"))
+    elif pool_weight(sid):
+        rows.append(("Chance", pool_weight(sid) + " among the scenarios with the same trigger and conditions"))
+    if m["clock"] in colours:
+        c = colours[m["clock"]]
+        rows.append(("Clock", "Hidden: black on black, the time is not shown" if c == "#000000" else f'<span class="sw" style="background:{c}"></span><code>{c}</code>'))
+    if m["layout"]:
+        rows.append(("Display", "<br>".join(LAYOUT_TEXT[k] for k in m["layout"])))
+    if m["sets"]:
+        rows.append(("While it plays", "Sets " + ", ".join(f"<code>{f}</code>" for f in m["sets"])))
+    if m["effect"]:
+        rows.append(("When it ends", html.escape(EFFECT_TEXT[m["effect"]]) + f" (<code>{m['effect']}</code>)"))
+    needs = on == "cue" or any(f in ("party", "away") for f in m["if"])
+    rows.append(("Companion", "Needed: without the companion program it never plays" if needs else "Not needed"))
+    rows.append(("Source", f'<a href="{REPO}{x["file"]}#L{x["line"]}"><code>{x["file"]}</code>, line {x["line"]}</a>'))
+    dl = "".join(f"<dt>{k}</dt><dd>{v}</dd>" for k, v in rows)
+    return f"""<article class="scn" id="{sid}">
+  <img src="gifs/{sid}.gif" alt="Recording of {sid}" width="576" height="128" loading="lazy">
+  <h3><a href="#{sid}"><code>{sid}</code></a></h3>
+  <p>{html.escape(TEXT[sid])}</p>
+  <dl>{dl}</dl>
+</article>"""
+
+
+by_id = {x["id"]: x for x in SCENES}
+index_rows, sections_all = [], ""
+for title, intro, ids in GROUPS:
+    anchor = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")
+    index_rows.append(f'<li><a href="#g-{anchor}">{html.escape(title)}</a> ({len(ids)}): ' + ", ".join(f'<a href="#{i}"><code>{i}</code></a>' for i in ids) + "</li>")
+    sections_all += f'<h2 id="g-{anchor}">{html.escape(title)}</h2>\n' + (f"<p>{html.escape(intro)}</p>\n" if intro else "") + "\n".join(detail(by_id[i]) for i in ids) + "\n"
+total_s = sum(int(dur[i]) for i in meta) / 1000
+scn_body = f"""<style>
+  .scn {{ background: #1a1d23; border: 1px solid #2a2e36; border-radius: 8px; padding: 14px; margin: 0 0 18px; }}
+  .scn img {{ width: 100%; height: auto; display: block; border-radius: 4px; background: #000; image-rendering: pixelated; }}
+  .scn h3 a {{ color: inherit; text-decoration: none; }}
+  .scn dd a, .toc a {{ color: #8CCBF2; text-decoration: none; }}
+  .scn dl {{ gap: 6px 18px; }}
+  .toc {{ padding-left: 18px; }}
+</style>
+<h1>Every scenario</h1>
+<p class="sub">All {len(meta)} scenarios Pip can play, {total_s / 60:.0f} minutes of animation in total, each with its recording, what starts it and what it depends on. Generated from the source, so it is always complete. The <a href="manual.html" style="color:#8CCBF2">manual</a> explains how the pieces work together.</p>
+<h2>Index</h2>
+<ul class="toc">
+{chr(10).join(index_rows)}
+</ul>
+{sections_all}"""
+open(f"{project}/docs/scenarios.html", "w").write(DOC.replace("__TITLE__", "Pip: every scenario").replace("__NAV__", NAV).replace("__BODY__", scn_body))
+print("docs/scenarios.html")
 open(f"{project}/docs/.nojekyll", "w").write("")
