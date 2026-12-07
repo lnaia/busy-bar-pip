@@ -374,6 +374,12 @@ open(f"{project}/docs/ai.html", "w").write(DOC.replace("__TITLE__", "Build with 
 print("docs/ai.html")
 
 # ---- Every scenario on one page, in detail ----
+def around_text(on):
+    """An "around" trigger in words: its quarter of an hour."""
+    begins = int(on[7:9]) * 60 + int(on[10:12])
+    return f"Once a day, at a minute drawn at random from {on[7:]} to {(begins + 14) // 60 % 24:02d}:{(begins + 14) % 60:02d}"
+
+
 TRIGGER_TEXT = {
     "idle": "Idle: one of the scenarios that take turns while nothing else is happening", "rest": "The pause between two idle scenarios",
     "launch": "The app starts", "hour": "Every hour, on the hour", "hourly": "Once an hour, at a minute drawn at random",
@@ -391,7 +397,7 @@ flag_words = lambda f: re.sub(r"`([^`]+)`", r"<code>\1</code>", html.escape(WIND
 def detail(x):
     sid, m = x["id"], meta[x["id"]]
     on = m["on"]
-    rows = [("Starts when", html.escape("The clock shows " + on[5:] if on.startswith("time:") else TRIGGER_TEXT[on]) + f" (<code>{html.escape(on)}</code>)")]
+    rows = [("Starts when", html.escape("The clock shows " + on[5:] if on.startswith("time:") else around_text(on) if on.startswith("around:") else TRIGGER_TEXT[on]) + f" (<code>{html.escape(on)}</code>)")]
     if m["if"]:
         rows.append(("Only if", "<br>".join(f"{flag_words(f)} (<code>{f}</code>)" for f in m["if"])))
     if m["unless"]:
@@ -455,15 +461,22 @@ T_IDLE = [s for s in meta if meta[s]["on"] == "idle" and not meta[s]["if"] and m
 T_REST = [s for s in meta if meta[s]["on"] == "rest"]
 T_ALONE = [s for s in meta if meta[s]["on"] == "hourly" and "alone" in meta[s]["if"]]
 assert len(T_IDLE) >= 2 and T_REST and len(T_ALONE) == 2, "the timeline's rules no longer match the scenarios"
+# The meals: each "around" trigger with the scenarios one is drawn from.
+T_MEALS = {}
+for s in meta:
+    if meta[s]["on"].startswith("around:"):
+        T_MEALS.setdefault(int(meta[s]["on"][7:9]) * 60 + int(meta[s]["on"][10:12]), []).append(s)
+assert T_MEALS, "the timeline's rules no longer match the scenarios"
 T_SEC = {s: int(dur[s]) / 1000 for s in dur}
 TL_PAGE = []
 T_X0, T_W, T_LANE = 176, 1200, 58
 T_COL = {"night": "#5F7FB0", "camp": "#C9925A", "idle": "#8CCBF2", "clock": "#FFD966", "party": "#FF5A8A", "garden": "#7CE38B",
-         "alone": "#FF9A62", "welcome": "#FF5A8A", "gift": "#B9A4FF", "hi": "#8CCBF2"}
+         "alone": "#FF9A62", "meal": "#FFC78A", "welcome": "#FF5A8A", "gift": "#B9A4FF", "hi": "#8CCBF2"}
 t_px = lambda minutes: T_X0 + minutes * T_W / 1440
 t_hm = lambda m: f"{int(m) // 60:02d}:{int(m) % 60:02d}"
 T_SHORT = {"where-are-you": "where are you?", "knock-knock": "knock knock", "garden-tend-growing": "tends", "garden-enjoy-growing": "enjoys",
-           "welcome-back": "welcome back", "gift": "a gift", "say-hi": "a wave", "gift-asleep-peek": "a sleepy peek", "party-time": "the party"}
+           "welcome-back": "welcome back", "gift": "a gift", "say-hi": "a wave", "gift-asleep-peek": "a sleepy peek", "party-time": "the party",
+           **{s: s.split("-")[0].replace("ice", "ice cream") for group in T_MEALS.values() for s in group}}
 
 
 def t_day(seed, presses, title, note, friday=False, last_press=-600):
@@ -472,6 +485,9 @@ def t_day(seed, presses, title, note, friday=False, last_press=-600):
     ev, alone_spans, missed_spans = [], [], []
     last, latched, missed_at, alone_at = last_press, False, None, None
     minute_of = {h: rnd.randint(5, 55) for h in range(24)}
+    # A generator of their own, so that adding a meal does not move the other events of the day.
+    meal_rnd = random.Random(seed + 1000)
+    meal_at = {begins + meal_rnd.randint(0, 14): meal_rnd.choice(T_MEALS[begins]) for begins in sorted(T_MEALS)}
     for t in range(1440):
         h, m = divmod(t, 60)
         night = h >= 22 or h < 7
@@ -490,6 +506,8 @@ def t_day(seed, presses, title, note, friday=False, last_press=-600):
                 draw += [("alone", s) for s in T_ALONE]
             if draw:
                 ev.append((t,) + rnd.choice(draw))
+        if t in meal_at:
+            ev.append((t, "meal", meal_at[t]))
         for p in presses:
             if p[0] != t:
                 continue
@@ -514,7 +532,7 @@ def t_day(seed, presses, title, note, friday=False, last_press=-600):
         missed_spans.append((missed_at, 1440))
 
     lanes = [("night", "Night", "22:00 to 07:00"), ("idle", "Keeping busy", "all day, in turns"), ("clock", "Hourly cheer", "on the hour"),
-             ("party", "The party", "17:00, every day"), ("garden", "The garden", "mornings, once an hour"), ("alone", "Looking for you", "every second hour, if left alone"),
+             ("party", "The party", "17:00, every day"), ("meal", "Meals and treats", "lunch, ice cream, snack, dinner"), ("garden", "The garden", "mornings, once an hour"), ("alone", "Looking for you", "every second hour, if left alone"),
              ("press", "Your presses", "Start and the wheel"), ("flags", "Left alone", "2 h: alone. 6 h: missed")]
     top, height = 34, 34 + T_LANE * len(lanes) + 8
     s = [f'<svg viewBox="0 0 {T_X0 + T_W + 24} {height}" role="img" aria-label="{html.escape(title)}: a timeline of the day">']
@@ -558,7 +576,7 @@ def t_day(seed, presses, title, note, friday=False, last_press=-600):
                     late = t > 1290
                     s.append(f'<text x="{x - 7 if late else x + 7}" y="{y + (22, 36, 50)[(k - 1) % 3]}" class="tl-evt"{' text-anchor="end"' if late else ""}>{t_hm(t)} {T_SHORT[sid]}</text>')
     s.append("</svg>")
-    why = {"clock": "The clock", "party": "The clock", "garden": "A random minute of the hour", "alone": "A random minute, after two hours alone", "press": "A button press"}
+    why = {"clock": "The clock", "party": "The clock", "garden": "A random minute of the hour", "meal": "A random minute in its quarter of an hour", "alone": "A random minute, after two hours alone", "press": "A button press"}
     row = lambda when, sid, text: f'<tr><td>{when}</td><td><img src="gifs/{sid}.gif" alt="" width="144" height="32" loading="lazy"></td><td><a href="scenarios.html#{sid}"><code>{sid}</code></a></td><td>{T_SEC[sid]:.1f} s</td><td>{text}</td></tr>'
     cheers = [t for t, _, sid in ev if sid == "hour-cheer"]
     # The cheer is the same every hour: one row for all of them, then everything else in order.
@@ -623,7 +641,7 @@ tl_body = f"""<style>
 <ul class="tl-key">
 <li><span class="sw" style="background:{T_COL['clock']}"></span>Hourly cheer</li><li><span class="sw" style="background:{T_COL['party']}"></span>The party, and the welcome back</li>
 <li><span class="sw" style="background:{T_COL['garden']}"></span>A garden visit</li><li><span class="sw" style="background:{T_COL['alone']}"></span>Looking for you</li>
-<li><span class="sw" style="background:{T_COL['gift']}"></span>A gift</li><li><span class="sw" style="background:{T_COL['hi']}"></span>A wave</li>
+<li><span class="sw" style="background:{T_COL['meal']}"></span>A meal or a treat</li><li><span class="sw" style="background:{T_COL['gift']}"></span>A gift</li><li><span class="sw" style="background:{T_COL['hi']}"></span>A wave</li>
 </ul>
 {t_day(11, [], "A day nobody touches the bar", "Last press: 14:00 the day before. Every second hour Pip looks for you.", last_press=-600)}
 {t_day(23, [(520, "start"), (521, "start"), (795, "wheel"), (1170, "start")], "A day you drop by a few times", "Start at 08:40 and 08:41, the wheel at 13:15, Start at 19:30. After six hours without a press, Start gets a welcome back.", last_press=-90)}
@@ -639,6 +657,7 @@ tl_body = f"""<style>
 <tr><td>Hourly cheer</td><td>Every hour on the hour, by day</td><td>{T_SEC['hour-cheer']:.1f} s</td></tr>
 <tr><td>Good morning</td><td>07:00</td><td>{T_SEC['good-morning']:.1f} s</td></tr>
 <tr><td>The party</td><td>17:00, every day</td><td>{T_SEC['party-time']:.1f} s</td></tr>
+{"".join(f"<tr><td>{' or '.join(sorted(set(T_SHORT[s] for s in T_MEALS[b]))).capitalize()}</td><td>Once a day, at a random minute from {t_hm(b)} to {t_hm(b + 14)}{', with one of ' + str(len(T_MEALS[b])) + ' guests' if len(T_MEALS[b]) > 1 else ''}</td><td>{' or '.join(sorted(set(f'{T_SEC[s]:.1f}' for s in T_MEALS[b])))} s</td></tr>" for b in sorted(T_MEALS))}
 <tr><td>Garden visit</td><td>07:00 to 12:00, once an hour at a random minute</td><td>9 to 15 s</td></tr>
 <tr><td>Looking for you</td><td>By day, after two hours without a press: every second hour, at a random minute</td><td>{' or '.join(f'{T_SEC[s]:.1f}' for s in T_ALONE)} s</td></tr>
 <tr><td>Welcome back</td><td>The first Start press by day, after six hours without a press. Once</td><td>{T_SEC['welcome-back']:.1f} s</td></tr>

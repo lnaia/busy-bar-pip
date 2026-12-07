@@ -57,6 +57,7 @@ Every name a scenario can use. Generated from `src/` by `tools/make_docs.py`: do
 | `hourly` | once an hour, at a minute drawn at random from :05 to :55 |
 | `dress` | after any scenario ends, while Pip has not put on the day's holiday costume |
 | `time:HH:MM` | that minute began |
+| `around:HH:MM` | once a day, at a minute drawn at random in the quarter of an hour that starts then. With several, one is drawn by weight |
 | `button:start, button:ok` | a short press. With several for one button, one is drawn by weight |
 | `wheel` | the wheel turned |
 
@@ -259,6 +260,24 @@ A sprite row is a string, one letter per pixel; `.` is empty.
 | `cookies` | 5 | 2 |
 | `milk` | 2 | 4 |
 | `sack` | 5 | 5 |
+| `side-table` | 7 | 3 |
+| `bowl` | 5 | 2 |
+| `steam` | 2 | 3 |
+| `sandwich` | 4 | 3 |
+| `pizza` | 3 | 3 |
+| `pasta` | 5 | 2 |
+| `meatball` | 2 | 2 |
+| `candle` | 1 | 3 |
+| `crumb` | 2 | 1 |
+| `cat` | 6 | 5 |
+| `cat-nap` | 7 | 3 |
+| `mouse` | 5 | 3 |
+| `cart` | 7 | 5 |
+| `cone` | 3 | 2 |
+| `scoop-h` | 3 | 2 |
+| `scoop-n` | 3 | 2 |
+| `scoop-s` | 3 | 2 |
+| `balloon` | 4 | 5 |
 | `chunk` | 2 | 2 |
 | `damage-3` | 7 | 6 |
 | `damage-2` | 7 | 5 |
@@ -294,6 +313,8 @@ A sprite row is a string, one letter per pixel; `.` is empty.
 | `little-clock` | `idle` | not night, not xmas | `src/scenarios/day.ts` | A small clock appears. Pip pushes it across the stage, hops beside it, winks, and it sparkles away. |
 | `juggle` | `idle` | not night, not xmas | `src/scenarios/day.ts` | Pip juggles three stars and drops them. |
 | `peekaboo` | `idle` | not night, not xmas | `src/scenarios/day.ts` | Pip ducks below the stage, peeks out, ducks again and jumps up. |
+| `balloon-ride` | `idle` | not night, not xmas | `src/scenarios/day.ts` | Idle, by day. A balloon drifts by. Pip catches its string and is lifted off the floor, floats across the stage and back, lands, and lets the balloon go. |
+| `cat-on-the-clock` | `idle` | not night, not xmas | `src/scenarios/day.ts` | Idle, by day. A cat walks along the top of the clock, curls up there and naps. Pip waves, the cat wakes and jumps down to be petted, a heart rises, and the cat goes back the way it came. |
 | `say-hi` | `button:ok` | not night | `src/scenarios/day.ts` | The wheel's button. Pip waves back and winks. |
 | `picnic` | `idle` | not night, not xmas | `src/scenarios/play.ts` | Idle, by day. Pip walks in carrying a rolled blanket, spreads it along the floor and sets down a basket. A pink friend and a green friend arrive and sit on either side. An apple comes out of the basket, everybody munches, a heart rises, and the friends hop off home. |
 | `chase-the-frog` | `idle` | not night, not xmas | `src/scenarios/play.ts` | Idle, by day. A frog hops in. Pip goes after it, the frog leaps clean over Pip, Pip turns and follows, and the frog jumps onto Pip's head. Both hold still, pleased, then the frog hops away and Pip waves. |
@@ -322,3 +343,10 @@ A sprite row is a string, one letter per pixel; `.` is empty.
 | `welcome-back` | `button:start` | missed, not night, not gardening | `src/scenarios/alone.ts` | The first Start press after six hours without any button press, by day, in place of the gift, also while friends are on stage. Pip, still looking left and right, spots you, jumps, waves both arms and sends a heart. |
 | `where-are-you` | `hourly` | alone, even-hour, not night, not xmas | `src/scenarios/alone.ts` | By day, after two hours without a button press, every second hour at a random minute. Pip looks around, wonders where you are, walks to the clock, calls out twice, wonders again, and walks home with a smile. |
 | `knock-knock` | `hourly` | alone, even-hour, not night, not xmas | `src/scenarios/alone.ts` | By day, after two hours without a button press, every second hour at a random minute. Pip leans in and knocks on the glass three times, listens left and right, knocks again, waves, and settles with a smile. |
+| `lunch-soup` | `around:12:30` | not night, not xmas | `src/scenarios/meals.ts` | Lunch, at a minute between 12:30 and 12:44. A small table drops in and a green friend hops in. A bowl of soup lands. It is hot: steam rises and they both blow on it. Then they eat, a heart rises and the friend leaves. |
+| `lunch-sandwich` | `around:12:30` | not night, not xmas | `src/scenarios/meals.ts` | Lunch, at a minute between 12:30 and 12:44. A frog hops in and a sandwich lands on the table. They eat, then the frog leaps onto the table, takes the sandwich and holds it up. Pip laughs. A heart rises and the frog leaves. |
+| `lunch-pizza` | `around:12:30` | not night, not xmas | `src/scenarios/meals.ts` | Lunch, at a minute between 12:30 and 12:44. The bunny hops in and a pizza lands on the table. They eat, then the pizza becomes a slice each, lifted in a toast. A heart rises and the bunny leaves. |
+| `snack-cookies` | `around:15:30` | not night, not xmas | `src/scenarios/meals.ts` | A snack, at a minute between 15:30 and 15:44. A mouse scurries in and cookies land on the table. They eat, then the mouse lifts a crumb to take home. A heart rises and the mouse leaves. |
+| `snack-apple` | `around:15:30` | not night, not xmas | `src/scenarios/meals.ts` | A snack, at a minute between 15:30 and 15:44. A ladybird walks in and an apple lands on the table. They eat, then the ladybird flies up and sits on the apple. A heart rises and the ladybird leaves. |
+| `dinner-with-cat` | `around:19:30` | not night, not xmas | `src/scenarios/meals.ts` | Dinner, at a minute between 19:30 and 19:44, by candlelight: the clock turns warm. A cat comes in and a plate of pasta lands on the table. They eat, then Pip gives the last meatball to the cat. A heart rises and the cat leaves. |
+| `ice-cream-cart` | `around:14:15` | not night, not xmas | `src/scenarios/meals.ts` | Ice cream, at a minute between 14:15 and 14:29. A cart rolls in and Pip gets a cone with three scoops. The cart leaves, the top scoop wobbles and falls, and Pip is sad for a moment. A cat comes in and licks it up, Pip eats the rest, and a heart rises. |

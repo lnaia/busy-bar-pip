@@ -134,6 +134,7 @@
 <tr><td><code>hourly</code></td><td>once an hour, at a minute drawn at random from :05 to :55</td></tr>
 <tr><td><code>dress</code></td><td>after any scenario ends, while Pip has not put on the day's holiday costume</td></tr>
 <tr><td><code>time:HH:MM</code></td><td>that minute began</td></tr>
+<tr><td><code>around:HH:MM</code></td><td>once a day, at a minute drawn at random in the quarter of an hour that starts then. With several, one is drawn by weight</td></tr>
 <tr><td><code>button:start, button:ok</code></td><td>a short press. With several for one button, one is drawn by weight</td></tr>
 <tr><td><code>wheel</code></td><td>the wheel turned</td></tr>
 </table>
@@ -328,6 +329,24 @@
 <tr><td><code>cookies</code></td><td>5</td><td>2</td></tr>
 <tr><td><code>milk</code></td><td>2</td><td>4</td></tr>
 <tr><td><code>sack</code></td><td>5</td><td>5</td></tr>
+<tr><td><code>side-table</code></td><td>7</td><td>3</td></tr>
+<tr><td><code>bowl</code></td><td>5</td><td>2</td></tr>
+<tr><td><code>steam</code></td><td>2</td><td>3</td></tr>
+<tr><td><code>sandwich</code></td><td>4</td><td>3</td></tr>
+<tr><td><code>pizza</code></td><td>3</td><td>3</td></tr>
+<tr><td><code>pasta</code></td><td>5</td><td>2</td></tr>
+<tr><td><code>meatball</code></td><td>2</td><td>2</td></tr>
+<tr><td><code>candle</code></td><td>1</td><td>3</td></tr>
+<tr><td><code>crumb</code></td><td>2</td><td>1</td></tr>
+<tr><td><code>cat</code></td><td>6</td><td>5</td></tr>
+<tr><td><code>cat-nap</code></td><td>7</td><td>3</td></tr>
+<tr><td><code>mouse</code></td><td>5</td><td>3</td></tr>
+<tr><td><code>cart</code></td><td>7</td><td>5</td></tr>
+<tr><td><code>cone</code></td><td>3</td><td>2</td></tr>
+<tr><td><code>scoop-h</code></td><td>3</td><td>2</td></tr>
+<tr><td><code>scoop-n</code></td><td>3</td><td>2</td></tr>
+<tr><td><code>scoop-s</code></td><td>3</td><td>2</td></tr>
+<tr><td><code>balloon</code></td><td>4</td><td>5</td></tr>
 <tr><td><code>chunk</code></td><td>2</td><td>2</td></tr>
 <tr><td><code>damage-3</code></td><td>7</td><td>6</td></tr>
 <tr><td><code>damage-2</code></td><td>7</td><td>5</td></tr>
@@ -362,6 +381,8 @@
 <tr><td><code>little-clock</code></td><td><code>idle</code></td><td>not night, not xmas</td><td><code>src/scenarios/day.ts</code></td><td>A small clock appears. Pip pushes it across the stage, hops beside it, winks, and it sparkles away.</td></tr>
 <tr><td><code>juggle</code></td><td><code>idle</code></td><td>not night, not xmas</td><td><code>src/scenarios/day.ts</code></td><td>Pip juggles three stars and drops them.</td></tr>
 <tr><td><code>peekaboo</code></td><td><code>idle</code></td><td>not night, not xmas</td><td><code>src/scenarios/day.ts</code></td><td>Pip ducks below the stage, peeks out, ducks again and jumps up.</td></tr>
+<tr><td><code>balloon-ride</code></td><td><code>idle</code></td><td>not night, not xmas</td><td><code>src/scenarios/day.ts</code></td><td>Idle, by day. A balloon drifts by. Pip catches its string and is lifted off the floor, floats across the stage and back, lands, and lets the balloon go.</td></tr>
+<tr><td><code>cat-on-the-clock</code></td><td><code>idle</code></td><td>not night, not xmas</td><td><code>src/scenarios/day.ts</code></td><td>Idle, by day. A cat walks along the top of the clock, curls up there and naps. Pip waves, the cat wakes and jumps down to be petted, a heart rises, and the cat goes back the way it came.</td></tr>
 <tr><td><code>say-hi</code></td><td><code>button:ok</code></td><td>not night</td><td><code>src/scenarios/day.ts</code></td><td>The wheel's button. Pip waves back and winks.</td></tr>
 <tr><td><code>picnic</code></td><td><code>idle</code></td><td>not night, not xmas</td><td><code>src/scenarios/play.ts</code></td><td>Idle, by day. Pip walks in carrying a rolled blanket, spreads it along the floor and sets down a basket. A pink friend and a green friend arrive and sit on either side. An apple comes out of the basket, everybody munches, a heart rises, and the friends hop off home.</td></tr>
 <tr><td><code>chase-the-frog</code></td><td><code>idle</code></td><td>not night, not xmas</td><td><code>src/scenarios/play.ts</code></td><td>Idle, by day. A frog hops in. Pip goes after it, the frog leaps clean over Pip, Pip turns and follows, and the frog jumps onto Pip's head. Both hold still, pleased, then the frog hops away and Pip waves.</td></tr>
@@ -390,6 +411,13 @@
 <tr><td><code>welcome-back</code></td><td><code>button:start</code></td><td>missed, not night, not gardening</td><td><code>src/scenarios/alone.ts</code></td><td>The first Start press after six hours without any button press, by day, in place of the gift, also while friends are on stage. Pip, still looking left and right, spots you, jumps, waves both arms and sends a heart.</td></tr>
 <tr><td><code>where-are-you</code></td><td><code>hourly</code></td><td>alone, even-hour, not night, not xmas</td><td><code>src/scenarios/alone.ts</code></td><td>By day, after two hours without a button press, every second hour at a random minute. Pip looks around, wonders where you are, walks to the clock, calls out twice, wonders again, and walks home with a smile.</td></tr>
 <tr><td><code>knock-knock</code></td><td><code>hourly</code></td><td>alone, even-hour, not night, not xmas</td><td><code>src/scenarios/alone.ts</code></td><td>By day, after two hours without a button press, every second hour at a random minute. Pip leans in and knocks on the glass three times, listens left and right, knocks again, waves, and settles with a smile.</td></tr>
+<tr><td><code>lunch-soup</code></td><td><code>around:12:30</code></td><td>not night, not xmas</td><td><code>src/scenarios/meals.ts</code></td><td>Lunch, at a minute between 12:30 and 12:44. A small table drops in and a green friend hops in. A bowl of soup lands. It is hot: steam rises and they both blow on it. Then they eat, a heart rises and the friend leaves.</td></tr>
+<tr><td><code>lunch-sandwich</code></td><td><code>around:12:30</code></td><td>not night, not xmas</td><td><code>src/scenarios/meals.ts</code></td><td>Lunch, at a minute between 12:30 and 12:44. A frog hops in and a sandwich lands on the table. They eat, then the frog leaps onto the table, takes the sandwich and holds it up. Pip laughs. A heart rises and the frog leaves.</td></tr>
+<tr><td><code>lunch-pizza</code></td><td><code>around:12:30</code></td><td>not night, not xmas</td><td><code>src/scenarios/meals.ts</code></td><td>Lunch, at a minute between 12:30 and 12:44. The bunny hops in and a pizza lands on the table. They eat, then the pizza becomes a slice each, lifted in a toast. A heart rises and the bunny leaves.</td></tr>
+<tr><td><code>snack-cookies</code></td><td><code>around:15:30</code></td><td>not night, not xmas</td><td><code>src/scenarios/meals.ts</code></td><td>A snack, at a minute between 15:30 and 15:44. A mouse scurries in and cookies land on the table. They eat, then the mouse lifts a crumb to take home. A heart rises and the mouse leaves.</td></tr>
+<tr><td><code>snack-apple</code></td><td><code>around:15:30</code></td><td>not night, not xmas</td><td><code>src/scenarios/meals.ts</code></td><td>A snack, at a minute between 15:30 and 15:44. A ladybird walks in and an apple lands on the table. They eat, then the ladybird flies up and sits on the apple. A heart rises and the ladybird leaves.</td></tr>
+<tr><td><code>dinner-with-cat</code></td><td><code>around:19:30</code></td><td>not night, not xmas</td><td><code>src/scenarios/meals.ts</code></td><td>Dinner, at a minute between 19:30 and 19:44, by candlelight: the clock turns warm. A cat comes in and a plate of pasta lands on the table. They eat, then Pip gives the last meatball to the cat. A heart rises and the cat leaves.</td></tr>
+<tr><td><code>ice-cream-cart</code></td><td><code>around:14:15</code></td><td>not night, not xmas</td><td><code>src/scenarios/meals.ts</code></td><td>Ice cream, at a minute between 14:15 and 14:29. A cart rolls in and Pip gets a cone with three scoops. The cart leaves, the top scoop wobbles and falls, and Pip is sad for a moment. A cat comes in and licks it up, Pip eats the rest, and a heart rises.</td></tr>
 </table>
 </main>
 </body>

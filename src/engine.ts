@@ -7,7 +7,7 @@ import type { FlagName } from "./flags";
 
 type Digit = "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9";
 /** What can start a scenario. The list is with `on`, below. */
-export type Trigger = "idle" | "rest" | "launch" | "hour" | "hourly" | "dress" | `time:${Digit}${Digit}:${Digit}${Digit}` | "button:start" | "button:ok" | "wheel";
+export type Trigger = "idle" | "rest" | "launch" | "hour" | "hourly" | "dress" | `time:${Digit}${Digit}:${Digit}${Digit}` | `around:${Digit}${Digit}:${Digit}${Digit}` | "button:start" | "button:ok" | "wheel";
 /** What a scenario can change when it ends. */
 export type Effect = "garden:plant" | "garden:grow" | "holiday:dressed" | "birth:born";
 
@@ -57,6 +57,7 @@ export type Scenario = {
    * - "hourly": once an hour, at a minute drawn at random from :05 to :55;
    * - "dress": after any scenario ends, while Pip has not put on the day's holiday costume;
    * - "time:HH:MM": that minute began;
+   * - "around:HH:MM": once a day, at a minute drawn at random in the quarter of an hour that starts then. With several, one is drawn by weight;
    * - "button:start", "button:ok": a short press. With several for one button, one is drawn by weight;
    * - "wheel": the wheel turned.
    */

@@ -1,10 +1,13 @@
 asleep 5100
+balloon-ride 5600
 birth 27980
 bug-parade 7520
 bunny-ball 10640
 campfire 4500
+cat-on-the-clock 9900
 chase-the-frog 8440
 dig 4510
+dinner-with-cat 6680
 garden-enjoy-bloom 12040
 garden-enjoy-decay 9420
 garden-enjoy-growing 11130
@@ -24,9 +27,13 @@ gift-stars 2460
 good-morning 6060
 holiday-dress 3120
 hour-cheer 3220
+ice-cream-cart 8520
 juggle 2960
 knock-knock 6520
 little-clock 5280
+lunch-pizza 6680
+lunch-sandwich 6680
+lunch-soup 6830
 new-year 64000
 new-year-clock 4900
 new-year-eve 63050
@@ -50,5 +57,7 @@ santa-friend-yellow 5600
 santa-gifts 5420
 santa-morning 4420
 say-hi 2460
+snack-apple 6680
+snack-cookies 6680
 welcome-back 3660
 where-are-you 7340

@@ -15,6 +15,7 @@ import { BIRTH_SCENARIOS } from "./birth";
 import { TIME_SCENARIOS } from "./time";
 import { GIFT_SCENARIOS } from "./gifts";
 import { ALONE_SCENARIOS } from "./alone";
+import { MEAL_SCENARIOS } from "./meals";
 import type { Scenario } from "../engine";
 import { WHITE, built } from "./shared";
 
@@ -31,6 +32,7 @@ export const SCENARIOS: Scenario[] = [
   ...TIME_SCENARIOS,
   ...GIFT_SCENARIOS,
   ...ALONE_SCENARIOS,
+  ...MEAL_SCENARIOS,
 ];
 built();
 

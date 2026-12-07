@@ -9,6 +9,7 @@ Pip is always doing something: a picnic on a blanket with two friends, a ball ga
 | The first time the app runs, by day | A bird crashes into the clock, breaks a piece off and leaves an egg. Pip hatches, picks up the pieces, mends the clock and celebrates |
 | Every hour, on the hour | Cheers, and the clock turns Pip's blue |
 | Mornings, once an hour | Visits its garden: plants it, waters it, watches it grow, smells the flowers, mourns them when they fade. During a visit the garden covers the whole display and the clock moves, small, to the top-right corner. The garden takes three days to grow, blooms for three and decays for three, then starts over |
+| Around 12:30, 14:15, 15:30 and 19:30 | Has lunch, an ice cream, a snack and dinner, each at a minute drawn at random in a quarter of an hour, with a guest: a friend, the frog, the bunny, a mouse, the ladybird or a cat. Lunch and the snack have several guests, and one is drawn a day |
 | 17:00 | Throws a party: a speaker, the friends Pip invited, and a clock that changes colour on the beat |
 | 22:00 to 07:00 | Sleeps, and the clock dims. On Friday and Saturday nights Pip camps by a fire instead |
 | 07:00 | Wakes up, yawns, stretches and waves |
@@ -61,6 +62,7 @@ Everything Pip does is data in [`src/scenarios/`](./src/scenarios), one file per
 | `hour` | The minute becomes :00 |
 | `hourly` | Once an hour, at a minute drawn at random from :05 to :55 |
 | `time:HH:MM` | That minute begins, for example `time:07:00`. It replaces `hour` for that minute |
+| `around:HH:MM` | Once a day, at a minute drawn at random in the quarter of an hour that starts then, for example `around:12:30` for lunch between 12:30 and 12:44. With several, one is drawn by weight |
 | `button:start`, `button:ok` | A short press. With several scenarios for one button, one is drawn by `weight` |
 | `wheel` | The wheel turns |
 
