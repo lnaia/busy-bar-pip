@@ -7,7 +7,7 @@
 <style>
   :root { color-scheme: dark; }
   body { margin: 0; background: #14161a; color: #d9dde3; font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
-  main { max-width: 780px; margin: 0 auto; padding: 32px 24px 64px; }
+  main { max-width: 1240px; margin: 0 auto; padding: 32px 24px 64px; }
   h1 { font-size: 26px; margin: 0 0 4px; }
   h2 { font-size: 19px; margin: 40px 0 6px; padding-top: 16px; border-top: 1px solid #2a2e36; }
   h3 { font-size: 15px; margin: 14px 0 2px; }
@@ -42,8 +42,50 @@
 </style>
 </head>
 <body>
+<style>
+  html { scroll-padding-top: 68px; }
+  nav.pm { position: sticky; top: 0; z-index: 50; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; margin: 0; padding: 8px max(16px, calc((100% - 1288px) / 2 + 20px));
+    background: rgba(18, 23, 51, .94); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border-bottom: 1px solid #2c356b;
+    font: 15px/1.3 ui-rounded, "SF Pro Rounded", "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif; color: #E9EDFF; }
+  nav.pm a { color: inherit; text-decoration: none; margin: 0; }
+  nav.pm .pm-home { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 18px; padding: 6px 12px 6px 4px; margin-right: 6px; }
+  nav.pm .pm-home i { width: 14px; height: 14px; border-radius: 5px 5px 4px 4px; background: #8CCBF2; display: inline-block; }
+  nav.pm details { position: relative; }
+  nav.pm summary { list-style: none; cursor: pointer; padding: 7px 12px; border-radius: 8px; user-select: none; white-space: nowrap; }
+  nav.pm summary::-webkit-details-marker { display: none; }
+  nav.pm summary::after { content: ""; display: inline-block; width: 6px; height: 6px; margin: 0 0 3px 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); opacity: .7; }
+  nav.pm summary:hover, nav.pm details[open] summary, nav.pm .pm-src:hover { background: #26306a; }
+  nav.pm summary.pm-here { color: #8CCBF2; }
+  nav.pm .pm-menu { position: absolute; top: calc(100% + 8px); left: 0; min-width: 270px; max-height: 70vh; overflow-y: auto; padding: 6px; border-radius: 12px;
+    background: #1c2348; border: 1px solid #2c356b; box-shadow: 0 14px 34px rgba(0, 0, 0, .45); }
+  nav.pm .pm-menu a { display: block; padding: 8px 12px; border-radius: 8px; font-weight: 600; }
+  nav.pm .pm-menu a small { display: block; font-weight: 400; font-size: 13px; color: #aab3de; }
+  nav.pm .pm-menu a:hover { background: #26306a; }
+  nav.pm .pm-menu a[aria-current] { color: #8CCBF2; }
+  nav.pm .pm-page .pm-menu { left: auto; right: 0; }
+  nav.pm .pm-space { flex: 1; }
+  nav.pm .pm-src { padding: 7px 12px; border-radius: 8px; white-space: nowrap; }
+  nav.pm a:focus-visible, nav.pm summary:focus-visible { outline: 2px solid #FFD966; outline-offset: 2px; }
+  @media (max-width: 640px) { nav.pm details { position: static; } nav.pm .pm-menu, nav.pm .pm-page .pm-menu { left: 8px; right: 8px; top: calc(100% + 6px); min-width: 0; } nav.pm .pm-space { display: none; } }
+</style>
+<nav class="pm" aria-label="Site">
+<a class="pm-home" href="index.html"><i></i>Pip</a>
+<details><summary>What Pip does</summary><div class="pm-menu"><a href="manual.html">The manual<small>How Pip works, piece by piece</small></a><a href="scenarios.html">Every scenario<small>Each one with its recording</small></a><a href="timeline.html">A day with Pip<small>What happens, hour by hour</small></a></div></details>
+<details><summary class="pm-here">Make a scenario</summary><div class="pm-menu"><a href="ai.html">Build with AI<small>The recipe an AI agent follows</small></a><a href="reference.html" aria-current="page">Reference<small>Every sprite, face, trigger and flag</small></a><a href="contributing.html">Contributing<small>How to send a scenario</small></a></div></details>
+<details><summary>The rules</summary><div class="pm-menu"><a href="ethics.html">Code of ethics<small>What Pip is never used for</small></a><a href="character-licence.html">Character licence<small>How Pip may be used</small></a></div></details>
+<span class="pm-space"></span>
+<a class="pm-src" href="https://github.com/lnaia/busy-bar-pip">Source</a>
+</nav>
+<script>
+(() => {
+  const menus = Array.from(document.querySelectorAll("nav.pm details"));
+  const closeAll = (keep) => menus.forEach((d) => { if (d !== keep) d.open = false; });
+  menus.forEach((d) => d.addEventListener("toggle", () => { if (d.open) closeAll(d); }));
+  document.addEventListener("click", (e) => { if (!e.target.closest("nav.pm details") || e.target.closest(".pm-menu a")) closeAll(null); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeAll(null); });
+})();
+</script>
 <main>
-<nav class="site"><a href="index.html">Pip</a><a href="manual.html">Manual</a><a href="scenarios.html">Scenarios</a><a href="ai.html">Build with AI</a><a href="reference.html">Reference</a><a href="contributing.html">Contributing</a><a href="ethics.html">Code of ethics</a><a href="character-licence.html">Character licence</a><a href="https://github.com/lnaia/busy-bar-pip">Source</a></nav>
 <h1>Pip reference</h1>
 <p>Every name a scenario can use. Generated from <code>src/</code> by <code>tools/make_docs.py</code>: do not edit by hand. The step-by-step recipe is in <a href="ai.html">AGENTS.md</a>.</p>
 <h2>The display</h2>
@@ -85,7 +127,7 @@
 <h2>Triggers (<code>on</code>)</h2>
 <table>
 <tr><th>Trigger</th><th>Starts the scenario when</th></tr>
-<tr><td><code>idle</code></td><td>picked at random, by weight, whenever nothing else plays</td></tr>
+<tr><td><code>idle</code></td><td>whenever nothing else plays. The ones that fit take turns in a shuffled order</td></tr>
 <tr><td><code>rest</code></td><td>the short pause between two idle scenarios</td></tr>
 <tr><td><code>launch</code></td><td>the app started</td></tr>
 <tr><td><code>hour</code></td><td>the minute became :00</td></tr>
@@ -94,7 +136,6 @@
 <tr><td><code>time:HH:MM</code></td><td>that minute began</td></tr>
 <tr><td><code>button:start, button:ok</code></td><td>a short press. With several for one button, one is drawn by weight</td></tr>
 <tr><td><code>wheel</code></td><td>the wheel turned</td></tr>
-<tr><td><code>cue</code></td><td>only when the companion names it</td></tr>
 </table>
 <h2>Flags (<code>if</code>, <code>unless</code>, <code>sets</code>)</h2>
 <table>
@@ -122,8 +163,8 @@
 <tr><td><code>bugs</code></td><td>The butterfly and the ladybird are on stage</td></tr>
 <tr><td><code>new-year-eve</code></td><td>31 December</td></tr>
 <tr><td><code>new-year-day</code></td><td>1 January</td></tr>
-<tr><td><code>party</code></td><td>The companion says a party is on</td></tr>
-<tr><td><code>away</code></td><td>The companion says nobody is at the computer</td></tr>
+<tr><td><code>alone</code></td><td>Nobody has pressed a button or turned the wheel for two hours. The app's start counts as a press</td></tr>
+<tr><td><code>missed</code></td><td>Nobody pressed anything for six hours. It stays set until the welcome back has played</td></tr>
 </table>
 <h2>Effects (<code>effect</code>)</h2>
 <table>
@@ -313,44 +354,42 @@
 <tr><td><code>santa-friend-pink</code></td><td><code>idle</code></td><td>xmas, not night</td><td><code>src/scenarios/holiday.ts</code></td><td>The same from the left, with the pink friend.</td></tr>
 <tr><td><code>santa-friend-yellow</code></td><td><code>idle</code></td><td>xmas, not night</td><td><code>src/scenarios/holiday.ts</code></td><td>The same from the right, with the yellow friend.</td></tr>
 <tr><td><code>santa-friend-elf</code></td><td><code>idle</code></td><td>xmas, not night</td><td><code>src/scenarios/holiday.ts</code></td><td>The same from the left, with the elf.</td></tr>
-<tr><td><code>rest</code></td><td><code>rest</code></td><td>not night, not party, not xmas</td><td><code>src/scenarios/day.ts</code></td><td>The pause between two idle scenarios: one slow breath and a blink. Built from the breathe and blink actions.</td></tr>
-<tr><td><code>rest-glance</code></td><td><code>rest</code></td><td>not night, not party, not xmas</td><td><code>src/scenarios/day.ts</code></td><td>The pause between two idle scenarios, second variant: Pip glances left and right, then blinks.</td></tr>
-<tr><td><code>rest-stretch</code></td><td><code>rest</code></td><td>not night, not party, not xmas</td><td><code>src/scenarios/day.ts</code></td><td>The pause between two idle scenarios, third variant: Pip settles, stretches both arms with a small yawn, and blinks.</td></tr>
-<tr><td><code>nibble-the-clock</code></td><td><code>idle</code></td><td>not night, not party, not xmas</td><td><code>src/scenarios/day.ts</code></td><td>Pip walks to the clock, opens wide and bites it twice. The clock flashes and does not give. Pip frowns, shakes its head and walks back.</td></tr>
-<tr><td><code>dig</code></td><td><code>idle</code></td><td>not night, not party, not xmas</td><td><code>src/scenarios/day.ts</code></td><td>Pip digs at the ground, a root comes up, Pip eats it and is content.</td></tr>
-<tr><td><code>little-clock</code></td><td><code>idle</code></td><td>not night, not party, not xmas</td><td><code>src/scenarios/day.ts</code></td><td>A small clock appears. Pip pushes it across the stage, hops beside it, winks, and it sparkles away.</td></tr>
+<tr><td><code>rest</code></td><td><code>rest</code></td><td>not night, not xmas</td><td><code>src/scenarios/day.ts</code></td><td>The pause between two idle scenarios: one slow breath and a blink. Built from the breathe and blink actions.</td></tr>
+<tr><td><code>rest-glance</code></td><td><code>rest</code></td><td>not night, not xmas</td><td><code>src/scenarios/day.ts</code></td><td>The pause between two idle scenarios, second variant: Pip glances left and right, then blinks.</td></tr>
+<tr><td><code>rest-stretch</code></td><td><code>rest</code></td><td>not night, not xmas</td><td><code>src/scenarios/day.ts</code></td><td>The pause between two idle scenarios, third variant: Pip settles, stretches both arms with a small yawn, and blinks.</td></tr>
+<tr><td><code>nibble-the-clock</code></td><td><code>idle</code></td><td>not night, not xmas</td><td><code>src/scenarios/day.ts</code></td><td>Pip walks to the clock, opens wide and bites it twice. The clock flashes and does not give. Pip frowns, shakes its head and walks back.</td></tr>
+<tr><td><code>dig</code></td><td><code>idle</code></td><td>not night, not xmas</td><td><code>src/scenarios/day.ts</code></td><td>Pip digs at the ground, a root comes up, Pip eats it and is content.</td></tr>
+<tr><td><code>little-clock</code></td><td><code>idle</code></td><td>not night, not xmas</td><td><code>src/scenarios/day.ts</code></td><td>A small clock appears. Pip pushes it across the stage, hops beside it, winks, and it sparkles away.</td></tr>
+<tr><td><code>juggle</code></td><td><code>idle</code></td><td>not night, not xmas</td><td><code>src/scenarios/day.ts</code></td><td>Pip juggles three stars and drops them.</td></tr>
+<tr><td><code>peekaboo</code></td><td><code>idle</code></td><td>not night, not xmas</td><td><code>src/scenarios/day.ts</code></td><td>Pip ducks below the stage, peeks out, ducks again and jumps up.</td></tr>
 <tr><td><code>say-hi</code></td><td><code>button:ok</code></td><td>not night</td><td><code>src/scenarios/day.ts</code></td><td>The wheel's button. Pip waves back and winks.</td></tr>
-<tr><td><code>picnic</code></td><td><code>idle</code></td><td>not night, not party, not xmas</td><td><code>src/scenarios/play.ts</code></td><td>Idle, by day. Pip walks in carrying a rolled blanket, spreads it along the floor and sets down a basket. A pink friend and a green friend arrive and sit on either side. An apple comes out of the basket, everybody munches, a heart rises, and the friends hop off home.</td></tr>
-<tr><td><code>chase-the-frog</code></td><td><code>idle</code></td><td>not night, not party, not xmas</td><td><code>src/scenarios/play.ts</code></td><td>Idle, by day. A frog hops in. Pip goes after it, the frog leaps clean over Pip, Pip turns and follows, and the frog jumps onto Pip's head. Both hold still, pleased, then the frog hops away and Pip waves.</td></tr>
-<tr><td><code>bunny-ball</code></td><td><code>idle</code></td><td>not night, not party, not xmas</td><td><code>src/scenarios/play.ts</code></td><td>Idle, by day. A bunny hops in with a ball. Pip and the bunny pass it back and forth until Pip misses and it flies off. The bunny leaps over Pip to fetch it, comes back with it, and both cheer.</td></tr>
-<tr><td><code>bug-parade</code></td><td><code>idle</code></td><td>not night, not party, not xmas</td><td><code>src/scenarios/play.ts</code></td><td>Idle, by day. A butterfly and a ladybird fly in across the clock and loop over the stage. Pip runs after them one way and back the other, then holds still: the butterfly lands on Pip's head and the ladybird beside it. A heart, and they fly off over the clock while Pip waves.</td></tr>
-<tr><td><code>play-gift-picnic</code></td><td><code>button:start</code></td><td>picnic</td><td><code>src/scenarios/play.ts</code></td><td>Start pressed during the picnic. The gift falls, Pip catches it, and Pip and both friends hop on the blanket until it turns into a heart.</td></tr>
-<tr><td><code>play-gift-frog</code></td><td><code>button:start</code></td><td>frog</td><td><code>src/scenarios/play.ts</code></td><td>Start pressed while the frog is about. The gift falls, Pip catches it, and the frog leaps along with every hop.</td></tr>
-<tr><td><code>play-gift-bunny</code></td><td><code>button:start</code></td><td>bunny</td><td><code>src/scenarios/play.ts</code></td><td>Start pressed during the ball game. The gift falls, Pip catches it, and the bunny and the ball bounce along.</td></tr>
-<tr><td><code>play-gift-bugs</code></td><td><code>button:start</code></td><td>bugs</td><td><code>src/scenarios/play.ts</code></td><td>Start pressed while the bugs are about. The gift falls, Pip catches it, and the butterfly and the ladybird flutter around the celebration.</td></tr>
+<tr><td><code>picnic</code></td><td><code>idle</code></td><td>not night, not xmas</td><td><code>src/scenarios/play.ts</code></td><td>Idle, by day. Pip walks in carrying a rolled blanket, spreads it along the floor and sets down a basket. A pink friend and a green friend arrive and sit on either side. An apple comes out of the basket, everybody munches, a heart rises, and the friends hop off home.</td></tr>
+<tr><td><code>chase-the-frog</code></td><td><code>idle</code></td><td>not night, not xmas</td><td><code>src/scenarios/play.ts</code></td><td>Idle, by day. A frog hops in. Pip goes after it, the frog leaps clean over Pip, Pip turns and follows, and the frog jumps onto Pip's head. Both hold still, pleased, then the frog hops away and Pip waves.</td></tr>
+<tr><td><code>bunny-ball</code></td><td><code>idle</code></td><td>not night, not xmas</td><td><code>src/scenarios/play.ts</code></td><td>Idle, by day. A bunny hops in with a ball. Pip and the bunny pass it back and forth until Pip misses and it flies off. The bunny leaps over Pip to fetch it, comes back with it, and both cheer.</td></tr>
+<tr><td><code>bug-parade</code></td><td><code>idle</code></td><td>not night, not xmas</td><td><code>src/scenarios/play.ts</code></td><td>Idle, by day. A butterfly and a ladybird fly in across the clock and loop over the stage. Pip runs after them one way and back the other, then holds still: the butterfly lands on Pip's head and the ladybird beside it. A heart, and they fly off over the clock while Pip waves.</td></tr>
+<tr><td><code>play-gift-picnic</code></td><td><code>button:start</code></td><td>picnic, not missed</td><td><code>src/scenarios/play.ts</code></td><td>Start pressed during the picnic. The gift falls, Pip catches it, and Pip and both friends hop on the blanket until it turns into a heart.</td></tr>
+<tr><td><code>play-gift-frog</code></td><td><code>button:start</code></td><td>frog, not missed</td><td><code>src/scenarios/play.ts</code></td><td>Start pressed while the frog is about. The gift falls, Pip catches it, and the frog leaps along with every hop.</td></tr>
+<tr><td><code>play-gift-bunny</code></td><td><code>button:start</code></td><td>bunny, not missed</td><td><code>src/scenarios/play.ts</code></td><td>Start pressed during the ball game. The gift falls, Pip catches it, and the bunny and the ball bounce along.</td></tr>
+<tr><td><code>play-gift-bugs</code></td><td><code>button:start</code></td><td>bugs, not missed</td><td><code>src/scenarios/play.ts</code></td><td>Start pressed while the bugs are about. The gift falls, Pip catches it, and the butterfly and the ladybird flutter around the celebration.</td></tr>
 <tr><td><code>new-year-eve</code></td><td><code>time:23:59</code></td><td>new-year-eve</td><td><code>src/scenarios/newyear.ts</code></td><td>31 December at 23:59. The clock goes dark. A table drops in with cookies, an apple and juice, three friends hop in, and everybody eats and drinks. In the last twenty seconds they look up and wait, and the last ten are counted down above the table.</td></tr>
 <tr><td><code>new-year</code></td><td><code>time:00:00</code></td><td>new-year-day</td><td><code>src/scenarios/newyear.ts</code></td><td>1 January at 00:00. Fireworks across the whole dark display: rockets climb, burst and bloom in yellow, pink, green and blue while Pip and the friends jump with their glasses raised. It goes on until 00:01.</td></tr>
 <tr><td><code>new-year-clock</code></td><td><code>time:00:01</code></td><td>new-year-day</td><td><code>src/scenarios/newyear.ts</code></td><td>1 January at 00:01. The last sparks fall, the friends hop off home, Pip waves, and the clock comes back in four steps, from nearly black to the night's blue. Then Pip yawns and goes back to sleep.</td></tr>
 <tr><td><code>birth</code></td><td><code>launch</code></td><td>not night, not born</td><td><code>src/scenarios/birth.ts</code></td><td>The first time the app runs by day, and never again. A bird flies in and crashes into the clock: a part of the first digit breaks off in three pieces, which land on the floor. The dazed bird leaves an egg and fades away. The egg wobbles, cracks and opens. Pip rises out, looks left, right and all around, hops and cheers. Then Pip sees the broken clock, picks the pieces up one by one, carries each on its head to the clock and fits it back. With the last piece in, the clock changes colour and Pip celebrates, walks home and waves.</td></tr>
-<tr><td><code>hour-cheer</code></td><td><code>hour</code></td><td>not night, not party</td><td><code>src/scenarios/time.ts</code></td><td>The minute becomes :00. Three hops with both arms up and stars. The clock turns Pip's blue.</td></tr>
+<tr><td><code>hour-cheer</code></td><td><code>hour</code></td><td>not night</td><td><code>src/scenarios/time.ts</code></td><td>The minute becomes :00. Three hops with both arms up and stars. The clock turns Pip's blue.</td></tr>
 <tr><td><code>party-time</code></td><td><code>time:17:00</code></td><td>not xmas</td><td><code>src/scenarios/time.ts</code></td><td>A speaker drops in. Pip paces while the friends it invited arrive: a green one walks in, a pink one lands on the speaker, a yellow one floats in, and eyes appear in the dark. Then everybody dances while the clock changes colour on the beat.</td></tr>
-<tr><td><code>disco</code></td><td><code>idle</code></td><td>party, not night</td><td><code>src/scenarios/time.ts</code></td><td>Companion only. While the companion's party flag is set, the dancing repeats instead of the daytime idle scenarios.</td></tr>
 <tr><td><code>asleep</code></td><td><code>idle</code></td><td>night, not camping, not xmas</td><td><code>src/scenarios/time.ts</code></td><td>Replaces every daytime idle scenario. Eyes closed, slow breathing, the mouth opens on the out-breath, z's rise. The clock dims.</td></tr>
 <tr><td><code>campfire</code></td><td><code>idle</code></td><td>night, camping, not xmas</td><td><code>src/scenarios/time.ts</code></td><td>Friday and Saturday nights. Pip sits by a fire with a tent, the moon and stars, eyes half closed, and dozes off.</td></tr>
 <tr><td><code>good-morning</code></td><td><code>time:07:00</code></td><td>not xmas</td><td><code>src/scenarios/time.ts</code></td><td>Wakes with half-closed eyes, yawns with both arms stretched, waves. The clock turns yellow. Replaces the hour cheer at 07:00.</td></tr>
-<tr><td><code>gift</code></td><td><code>button:start</code></td><td>not night, not gardening, not playing</td><td><code>src/scenarios/gifts.ts</code></td><td>A gift box falls. Pip reaches up, catches it on the head, hops with it, and it turns into a heart.</td></tr>
-<tr><td><code>gift-apple</code></td><td><code>button:start</code></td><td>not night, not gardening, not playing</td><td><code>src/scenarios/gifts.ts</code></td><td>An apple lands on the floor. Pip walks over, opens wide, eats it and is content.</td></tr>
-<tr><td><code>gift-stars</code></td><td><code>button:start</code></td><td>not night, not gardening, not playing</td><td><code>src/scenarios/gifts.ts</code></td><td>A shower of stars. Pip watches with an open mouth, then cheers with both arms.</td></tr>
+<tr><td><code>gift</code></td><td><code>button:start</code></td><td>not night, not gardening, not playing, not missed</td><td><code>src/scenarios/gifts.ts</code></td><td>A gift box falls. Pip reaches up, catches it on the head, hops with it, and it turns into a heart.</td></tr>
+<tr><td><code>gift-apple</code></td><td><code>button:start</code></td><td>not night, not gardening, not playing, not missed</td><td><code>src/scenarios/gifts.ts</code></td><td>An apple lands on the floor. Pip walks over, opens wide, eats it and is content.</td></tr>
+<tr><td><code>gift-stars</code></td><td><code>button:start</code></td><td>not night, not gardening, not playing, not missed</td><td><code>src/scenarios/gifts.ts</code></td><td>A shower of stars. Pip watches with an open mouth, then cheers with both arms.</td></tr>
 <tr><td><code>gift-asleep-snore</code></td><td><code>button:start</code></td><td>night</td><td><code>src/scenarios/gifts.ts</code></td><td>The gift lands on sleeping Pip and rolls off. Pip frowns in its sleep and keeps sleeping.</td></tr>
 <tr><td><code>gift-asleep-peek</code></td><td><code>button:start</code></td><td>night</td><td><code>src/scenarios/gifts.ts</code></td><td>The gift rolls off. One eye opens, looks at it, and closes again.</td></tr>
 <tr><td><code>gift-asleep-look</code></td><td><code>button:start</code></td><td>night</td><td><code>src/scenarios/gifts.ts</code></td><td>The gift rolls off. Both eyes half open, Pip looks at it, frowns, yawns and goes back to sleep.</td></tr>
 <tr><td><code>gift-asleep-take</code></td><td><code>button:start</code></td><td>night</td><td><code>src/scenarios/gifts.ts</code></td><td>Pip wakes, takes the gift, celebrates with a heart, yawns and goes back to sleep.</td></tr>
-<tr><td><code>juggle</code></td><td><code>idle</code></td><td>not night, not party, not xmas</td><td><code>src/scenarios/companion.ts</code></td><td>Pip juggles three stars and drops them.</td></tr>
-<tr><td><code>peekaboo</code></td><td><code>idle</code></td><td>not night, not party, not xmas</td><td><code>src/scenarios/companion.ts</code></td><td>Pip ducks below the stage, peeks out, ducks again and jumps up.</td></tr>
-<tr><td><code>welcome-back</code></td><td><code>cue</code></td><td>not night</td><td><code>src/scenarios/companion.ts</code></td><td>Companion only. Played when the owner returns to the computer: Pip, still looking left and right, spots them, jumps, waves both arms and sends a heart.</td></tr>
-<tr><td><code>where-are-you</code></td><td><code>idle</code></td><td>away, not night, not party, not xmas</td><td><code>src/scenarios/companion.ts</code></td><td>Companion only. Idle, by day, while nobody is at the computer. Pip looks around, wonders where the owner is, walks to the clock, calls out twice, wonders again, and walks home with a smile.</td></tr>
-<tr><td><code>knock-knock</code></td><td><code>idle</code></td><td>away, not night, not party, not xmas</td><td><code>src/scenarios/companion.ts</code></td><td>Companion only. Idle, by day, while nobody is at the computer. Pip leans in and knocks on the glass three times, listens left and right, knocks again, waves, and settles with a smile.</td></tr>
-<tr><td><code>focus-done</code></td><td><code>cue</code></td><td>not night</td><td><code>src/scenarios/companion.ts</code></td><td>Companion only. Played when the app is next opened after a BUSY session ended: a cheer with stars.</td></tr>
+<tr><td><code>welcome-back</code></td><td><code>button:start</code></td><td>missed, not night, not gardening</td><td><code>src/scenarios/alone.ts</code></td><td>The first Start press after six hours without any button press, by day, in place of the gift, also while friends are on stage. Pip, still looking left and right, spots you, jumps, waves both arms and sends a heart.</td></tr>
+<tr><td><code>where-are-you</code></td><td><code>hourly</code></td><td>alone, even-hour, not night, not xmas</td><td><code>src/scenarios/alone.ts</code></td><td>By day, after two hours without a button press, every second hour at a random minute. Pip looks around, wonders where you are, walks to the clock, calls out twice, wonders again, and walks home with a smile.</td></tr>
+<tr><td><code>knock-knock</code></td><td><code>hourly</code></td><td>alone, even-hour, not night, not xmas</td><td><code>src/scenarios/alone.ts</code></td><td>By day, after two hours without a button press, every second hour at a random minute. Pip leans in and knocks on the glass three times, listens left and right, knocks again, waves, and settles with a smile.</td></tr>
 </table>
 </main>
 </body>

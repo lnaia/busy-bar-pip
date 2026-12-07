@@ -7,7 +7,7 @@
 <style>
   :root { color-scheme: dark; }
   body { margin: 0; background: #14161a; color: #d9dde3; font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
-  main { max-width: 780px; margin: 0 auto; padding: 32px 24px 64px; }
+  main { max-width: 1240px; margin: 0 auto; padding: 32px 24px 64px; }
   h1 { font-size: 26px; margin: 0 0 4px; }
   h2 { font-size: 19px; margin: 40px 0 6px; padding-top: 16px; border-top: 1px solid #2a2e36; }
   h3 { font-size: 15px; margin: 14px 0 2px; }
@@ -42,8 +42,50 @@
 </style>
 </head>
 <body>
+<style>
+  html { scroll-padding-top: 68px; }
+  nav.pm { position: sticky; top: 0; z-index: 50; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; margin: 0; padding: 8px max(16px, calc((100% - 1288px) / 2 + 20px));
+    background: rgba(18, 23, 51, .94); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border-bottom: 1px solid #2c356b;
+    font: 15px/1.3 ui-rounded, "SF Pro Rounded", "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif; color: #E9EDFF; }
+  nav.pm a { color: inherit; text-decoration: none; margin: 0; }
+  nav.pm .pm-home { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 18px; padding: 6px 12px 6px 4px; margin-right: 6px; }
+  nav.pm .pm-home i { width: 14px; height: 14px; border-radius: 5px 5px 4px 4px; background: #8CCBF2; display: inline-block; }
+  nav.pm details { position: relative; }
+  nav.pm summary { list-style: none; cursor: pointer; padding: 7px 12px; border-radius: 8px; user-select: none; white-space: nowrap; }
+  nav.pm summary::-webkit-details-marker { display: none; }
+  nav.pm summary::after { content: ""; display: inline-block; width: 6px; height: 6px; margin: 0 0 3px 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); opacity: .7; }
+  nav.pm summary:hover, nav.pm details[open] summary, nav.pm .pm-src:hover { background: #26306a; }
+  nav.pm summary.pm-here { color: #8CCBF2; }
+  nav.pm .pm-menu { position: absolute; top: calc(100% + 8px); left: 0; min-width: 270px; max-height: 70vh; overflow-y: auto; padding: 6px; border-radius: 12px;
+    background: #1c2348; border: 1px solid #2c356b; box-shadow: 0 14px 34px rgba(0, 0, 0, .45); }
+  nav.pm .pm-menu a { display: block; padding: 8px 12px; border-radius: 8px; font-weight: 600; }
+  nav.pm .pm-menu a small { display: block; font-weight: 400; font-size: 13px; color: #aab3de; }
+  nav.pm .pm-menu a:hover { background: #26306a; }
+  nav.pm .pm-menu a[aria-current] { color: #8CCBF2; }
+  nav.pm .pm-page .pm-menu { left: auto; right: 0; }
+  nav.pm .pm-space { flex: 1; }
+  nav.pm .pm-src { padding: 7px 12px; border-radius: 8px; white-space: nowrap; }
+  nav.pm a:focus-visible, nav.pm summary:focus-visible { outline: 2px solid #FFD966; outline-offset: 2px; }
+  @media (max-width: 640px) { nav.pm details { position: static; } nav.pm .pm-menu, nav.pm .pm-page .pm-menu { left: 8px; right: 8px; top: calc(100% + 6px); min-width: 0; } nav.pm .pm-space { display: none; } }
+</style>
+<nav class="pm" aria-label="Site">
+<a class="pm-home" href="index.html"><i></i>Pip</a>
+<details><summary>What Pip does</summary><div class="pm-menu"><a href="manual.html">The manual<small>How Pip works, piece by piece</small></a><a href="scenarios.html">Every scenario<small>Each one with its recording</small></a><a href="timeline.html">A day with Pip<small>What happens, hour by hour</small></a></div></details>
+<details><summary>Make a scenario</summary><div class="pm-menu"><a href="ai.html">Build with AI<small>The recipe an AI agent follows</small></a><a href="reference.html">Reference<small>Every sprite, face, trigger and flag</small></a><a href="contributing.html">Contributing<small>How to send a scenario</small></a></div></details>
+<details><summary class="pm-here">The rules</summary><div class="pm-menu"><a href="ethics.html" aria-current="page">Code of ethics<small>What Pip is never used for</small></a><a href="character-licence.html">Character licence<small>How Pip may be used</small></a></div></details>
+<span class="pm-space"></span>
+<a class="pm-src" href="https://github.com/lnaia/busy-bar-pip">Source</a>
+</nav>
+<script>
+(() => {
+  const menus = Array.from(document.querySelectorAll("nav.pm details"));
+  const closeAll = (keep) => menus.forEach((d) => { if (d !== keep) d.open = false; });
+  menus.forEach((d) => d.addEventListener("toggle", () => { if (d.open) closeAll(d); }));
+  document.addEventListener("click", (e) => { if (!e.target.closest("nav.pm details") || e.target.closest(".pm-menu a")) closeAll(null); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeAll(null); });
+})();
+</script>
 <main>
-<nav class="site"><a href="index.html">Pip</a><a href="manual.html">Manual</a><a href="scenarios.html">Scenarios</a><a href="ai.html">Build with AI</a><a href="reference.html">Reference</a><a href="contributing.html">Contributing</a><a href="ethics.html">Code of ethics</a><a href="character-licence.html">Character licence</a><a href="https://github.com/lnaia/busy-bar-pip">Source</a></nav>
 <h1>Pip's code of ethics</h1>
 <p>Pip is a small, cheerful character who keeps people company next to a clock. This document says who Pip is and what Pip may never be used for. It is not negotiable. Every contribution to this project is accepted under it, and the <a href="character-licence.html">character licence</a> makes it a condition of using Pip anywhere else.</p>
 <h2>Who Pip is</h2>

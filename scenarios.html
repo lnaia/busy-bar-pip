@@ -7,7 +7,7 @@
 <style>
   :root { color-scheme: dark; }
   body { margin: 0; background: #14161a; color: #d9dde3; font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
-  main { max-width: 780px; margin: 0 auto; padding: 32px 24px 64px; }
+  main { max-width: 1240px; margin: 0 auto; padding: 32px 24px 64px; }
   h1 { font-size: 26px; margin: 0 0 4px; }
   h2 { font-size: 19px; margin: 40px 0 6px; padding-top: 16px; border-top: 1px solid #2a2e36; }
   h3 { font-size: 15px; margin: 14px 0 2px; }
@@ -42,18 +42,62 @@
 </style>
 </head>
 <body>
-<main>
-<nav class="site"><a href="index.html">Pip</a><a href="manual.html">Manual</a><a href="scenarios.html">Scenarios</a><a href="ai.html">Build with AI</a><a href="reference.html">Reference</a><a href="contributing.html">Contributing</a><a href="ethics.html">Code of ethics</a><a href="character-licence.html">Character licence</a><a href="https://github.com/lnaia/busy-bar-pip">Source</a></nav>
 <style>
-  .scn { background: #1a1d23; border: 1px solid #2a2e36; border-radius: 8px; padding: 14px; margin: 0 0 18px; }
+  html { scroll-padding-top: 68px; }
+  nav.pm { position: sticky; top: 0; z-index: 50; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; margin: 0; padding: 8px max(16px, calc((100% - 1288px) / 2 + 20px));
+    background: rgba(18, 23, 51, .94); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border-bottom: 1px solid #2c356b;
+    font: 15px/1.3 ui-rounded, "SF Pro Rounded", "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif; color: #E9EDFF; }
+  nav.pm a { color: inherit; text-decoration: none; margin: 0; }
+  nav.pm .pm-home { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 18px; padding: 6px 12px 6px 4px; margin-right: 6px; }
+  nav.pm .pm-home i { width: 14px; height: 14px; border-radius: 5px 5px 4px 4px; background: #8CCBF2; display: inline-block; }
+  nav.pm details { position: relative; }
+  nav.pm summary { list-style: none; cursor: pointer; padding: 7px 12px; border-radius: 8px; user-select: none; white-space: nowrap; }
+  nav.pm summary::-webkit-details-marker { display: none; }
+  nav.pm summary::after { content: ""; display: inline-block; width: 6px; height: 6px; margin: 0 0 3px 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); opacity: .7; }
+  nav.pm summary:hover, nav.pm details[open] summary, nav.pm .pm-src:hover { background: #26306a; }
+  nav.pm summary.pm-here { color: #8CCBF2; }
+  nav.pm .pm-menu { position: absolute; top: calc(100% + 8px); left: 0; min-width: 270px; max-height: 70vh; overflow-y: auto; padding: 6px; border-radius: 12px;
+    background: #1c2348; border: 1px solid #2c356b; box-shadow: 0 14px 34px rgba(0, 0, 0, .45); }
+  nav.pm .pm-menu a { display: block; padding: 8px 12px; border-radius: 8px; font-weight: 600; }
+  nav.pm .pm-menu a small { display: block; font-weight: 400; font-size: 13px; color: #aab3de; }
+  nav.pm .pm-menu a:hover { background: #26306a; }
+  nav.pm .pm-menu a[aria-current] { color: #8CCBF2; }
+  nav.pm .pm-page .pm-menu { left: auto; right: 0; }
+  nav.pm .pm-space { flex: 1; }
+  nav.pm .pm-src { padding: 7px 12px; border-radius: 8px; white-space: nowrap; }
+  nav.pm a:focus-visible, nav.pm summary:focus-visible { outline: 2px solid #FFD966; outline-offset: 2px; }
+  @media (max-width: 640px) { nav.pm details { position: static; } nav.pm .pm-menu, nav.pm .pm-page .pm-menu { left: 8px; right: 8px; top: calc(100% + 6px); min-width: 0; } nav.pm .pm-space { display: none; } }
+</style>
+<nav class="pm" aria-label="Site">
+<a class="pm-home" href="index.html"><i></i>Pip</a>
+<details><summary class="pm-here">What Pip does</summary><div class="pm-menu"><a href="manual.html">The manual<small>How Pip works, piece by piece</small></a><a href="scenarios.html" aria-current="page">Every scenario<small>Each one with its recording</small></a><a href="timeline.html">A day with Pip<small>What happens, hour by hour</small></a></div></details>
+<details><summary>Make a scenario</summary><div class="pm-menu"><a href="ai.html">Build with AI<small>The recipe an AI agent follows</small></a><a href="reference.html">Reference<small>Every sprite, face, trigger and flag</small></a><a href="contributing.html">Contributing<small>How to send a scenario</small></a></div></details>
+<details><summary>The rules</summary><div class="pm-menu"><a href="ethics.html">Code of ethics<small>What Pip is never used for</small></a><a href="character-licence.html">Character licence<small>How Pip may be used</small></a></div></details>
+<span class="pm-space"></span>
+<details class="pm-page"><summary>On this page</summary><div class="pm-menu"><a href="#top">Index</a><a href="#g-the-garden">The garden (9)</a><a href="#g-the-holiday-season-dressing-up">The holiday season: dressing up (1)</a><a href="#g-the-holiday-season-the-25th">The holiday season: the 25th (8)</a><a href="#g-idle-by-day">Idle, by day (8)</a><a href="#g-wheel-button">Wheel button (1)</a><a href="#g-play-by-day-pip-and-friends">Play, by day: Pip and friends (8)</a><a href="#g-new-year-s-eve">New Year&#x27;s Eve (3)</a><a href="#g-launch">Launch (1)</a><a href="#g-time">Time (5)</a><a href="#g-start-button-a-gift-from-the-sky">Start button: a gift from the sky (7)</a><a href="#g-when-nobody-is-around">When nobody is around (3)</a></div></details>
+<a class="pm-src" href="https://github.com/lnaia/busy-bar-pip">Source</a>
+</nav>
+<script>
+(() => {
+  const menus = Array.from(document.querySelectorAll("nav.pm details"));
+  const closeAll = (keep) => menus.forEach((d) => { if (d !== keep) d.open = false; });
+  menus.forEach((d) => d.addEventListener("toggle", () => { if (d.open) closeAll(d); }));
+  document.addEventListener("click", (e) => { if (!e.target.closest("nav.pm details") || e.target.closest(".pm-menu a")) closeAll(null); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeAll(null); });
+})();
+</script>
+<main>
+<style>
+  .scn { background: #1a1d23; border: 1px solid #2a2e36; border-radius: 8px; padding: 14px; margin: 0; }
+  .scn-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 520px), 1fr)); gap: 18px; align-items: start; margin: 10px 0 18px; }
   .scn img { width: 100%; height: auto; display: block; border-radius: 4px; background: #000; image-rendering: pixelated; }
   .scn h3 a { color: inherit; text-decoration: none; }
   .scn dd a, .toc a { color: #8CCBF2; text-decoration: none; }
   .scn dl { gap: 6px 18px; }
   .toc { padding-left: 18px; }
 </style>
-<h1>Every scenario</h1>
-<p class="sub">All 56 scenarios Pip can play, 8 minutes of animation in total, each with its recording, what starts it and what it depends on. Generated from the source, so it is always complete. The <a href="manual.html" style="color:#8CCBF2">manual</a> explains how the pieces work together.</p>
+<h1 id="top">Every scenario</h1>
+<p class="sub">All 54 scenarios Pip can play, 8 minutes of animation in total, each with its recording, what starts it and what it depends on. Generated from the source, so it is always complete. The <a href="manual.html" style="color:#8CCBF2">manual</a> explains how the pieces work together.</p>
 <h2>Index</h2>
 <ul class="toc">
 <li><a href="#g-the-garden">The garden</a> (9): <a href="#garden-plant"><code>garden-plant</code></a>, <a href="#garden-tend-growing"><code>garden-tend-growing</code></a>, <a href="#garden-tend-bloom"><code>garden-tend-bloom</code></a>, <a href="#garden-tend-decay"><code>garden-tend-decay</code></a>, <a href="#garden-enjoy-growing"><code>garden-enjoy-growing</code></a>, <a href="#garden-enjoy-bloom"><code>garden-enjoy-bloom</code></a>, <a href="#garden-enjoy-decay"><code>garden-enjoy-decay</code></a>, <a href="#garden-gift-grow"><code>garden-gift-grow</code></a>, <a href="#garden-gift"><code>garden-gift</code></a></li>
@@ -65,364 +109,374 @@
 <li><a href="#g-new-year-s-eve">New Year&#x27;s Eve</a> (3): <a href="#new-year-eve"><code>new-year-eve</code></a>, <a href="#new-year"><code>new-year</code></a>, <a href="#new-year-clock"><code>new-year-clock</code></a></li>
 <li><a href="#g-launch">Launch</a> (1): <a href="#birth"><code>birth</code></a></li>
 <li><a href="#g-time">Time</a> (5): <a href="#hour-cheer"><code>hour-cheer</code></a>, <a href="#party-time"><code>party-time</code></a>, <a href="#asleep"><code>asleep</code></a>, <a href="#campfire"><code>campfire</code></a>, <a href="#good-morning"><code>good-morning</code></a></li>
-<li><a href="#g-with-the-companion">With the companion</a> (5): <a href="#disco"><code>disco</code></a>, <a href="#welcome-back"><code>welcome-back</code></a>, <a href="#where-are-you"><code>where-are-you</code></a>, <a href="#knock-knock"><code>knock-knock</code></a>, <a href="#focus-done"><code>focus-done</code></a></li>
 <li><a href="#g-start-button-a-gift-from-the-sky">Start button: a gift from the sky</a> (7): <a href="#gift"><code>gift</code></a>, <a href="#gift-apple"><code>gift-apple</code></a>, <a href="#gift-stars"><code>gift-stars</code></a>, <a href="#gift-asleep-snore"><code>gift-asleep-snore</code></a>, <a href="#gift-asleep-peek"><code>gift-asleep-peek</code></a>, <a href="#gift-asleep-look"><code>gift-asleep-look</code></a>, <a href="#gift-asleep-take"><code>gift-asleep-take</code></a></li>
+<li><a href="#g-when-nobody-is-around">When nobody is around</a> (3): <a href="#welcome-back"><code>welcome-back</code></a>, <a href="#where-are-you"><code>where-are-you</code></a>, <a href="#knock-knock"><code>knock-knock</code></a></li>
 </ul>
 <h2 id="g-the-garden">The garden</h2>
 <p>Morning visits, 07:00 to 12:00, once an hour at a minute drawn at random from :05 to :55. Odd hours (07, 09, 11) Pip tends the garden, even hours (08, 10) Pip keeps it company. Each has one variant per phase of the garden. During a visit the garden covers the whole display and the clock is small, in the top-right corner.</p>
+<div class="scn-grid">
 <article class="scn" id="garden-plant">
   <img src="gifs/garden-plant.gif" alt="Recording of garden-plant" width="576" height="128" loading="lazy">
   <h3><a href="#garden-plant"><code>garden-plant</code></a></h3>
   <p>Before there is a garden, at the first morning visit, whatever the hour. Pip walks the length of the display, digging and sowing at three stops; the seeds stay in the ground behind. Then Pip waters twice on the way back and cheers. The garden starts its cycle today. Recorded with no garden.</p>
-  <dl><dt>Starts when</dt><dd>Once an hour, at a minute drawn at random (<code>hourly</code>)</dd><dt>Only if</dt><dd>It is morning, 07:00 to 12:00 (<code>morning</code>)<br>No garden is planted yet (<code>garden-new</code>)</dd><dt>Never while</dt><dd>25 December in the season (<code>xmas</code>)</dd><dt>Length</dt><dd>14.8 seconds</dd><dt>Display</dt><dd>The whole display is the stage, with the clock small in the top-right corner</dd><dt>While it plays</dt><dd>Sets <code>gardening</code></dd><dt>When it ends</dt><dd>The garden is planted today (<code>garden:plant</code>)</dd><dt>Companion</dt><dd>Not needed</dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/garden.ts#L66"><code>src/scenarios/garden.ts</code>, line 66</a></dd></dl>
+  <dl><dt>Starts when</dt><dd>Once an hour, at a minute drawn at random (<code>hourly</code>)</dd><dt>Only if</dt><dd>It is morning, 07:00 to 12:00 (<code>morning</code>)<br>No garden is planted yet (<code>garden-new</code>)</dd><dt>Never while</dt><dd>25 December in the season (<code>xmas</code>)</dd><dt>Length</dt><dd>14.8 seconds</dd><dt>Display</dt><dd>The whole display is the stage, with the clock small in the top-right corner</dd><dt>While it plays</dt><dd>Sets <code>gardening</code></dd><dt>When it ends</dt><dd>The garden is planted today (<code>garden:plant</code>)</dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/garden.ts#L67"><code>src/scenarios/garden.ts</code>, line 67</a></dd></dl>
 </article>
 <article class="scn" id="garden-tend-growing">
   <img src="gifs/garden-tend-growing.gif" alt="Recording of garden-tend-growing" width="576" height="128" loading="lazy">
   <h3><a href="#garden-tend-growing"><code>garden-tend-growing</code></a></h3>
   <p>Odd hours, growing phase. Pip walks along the garden and waters at three stops, wipes its brow at the far end, and cheers as the sprouts sparkle. Recorded on day 2 of the cycle.</p>
-  <dl><dt>Starts when</dt><dd>Once an hour, at a minute drawn at random (<code>hourly</code>)</dd><dt>Only if</dt><dd>It is morning, 07:00 to 12:00 (<code>morning</code>)<br>The hour is odd. Set by the app (<code>odd-hour</code>)<br>Garden days 0 to 2 (<code>garden-growing</code>)</dd><dt>Never while</dt><dd>25 December in the season (<code>xmas</code>)</dd><dt>Length</dt><dd>11.9 seconds</dd><dt>Display</dt><dd>The whole display is the stage, with the clock small in the top-right corner</dd><dt>While it plays</dt><dd>Sets <code>gardening</code></dd><dt>Companion</dt><dd>Not needed</dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/garden.ts#L91"><code>src/scenarios/garden.ts</code>, line 91</a></dd></dl>
+  <dl><dt>Starts when</dt><dd>Once an hour, at a minute drawn at random (<code>hourly</code>)</dd><dt>Only if</dt><dd>It is morning, 07:00 to 12:00 (<code>morning</code>)<br>The hour is odd. Set by the app (<code>odd-hour</code>)<br>Garden days 0 to 2 (<code>garden-growing</code>)</dd><dt>Never while</dt><dd>25 December in the season (<code>xmas</code>)</dd><dt>Length</dt><dd>11.9 seconds</dd><dt>Display</dt><dd>The whole display is the stage, with the clock small in the top-right corner</dd><dt>While it plays</dt><dd>Sets <code>gardening</code></dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/garden.ts#L92"><code>src/scenarios/garden.ts</code>, line 92</a></dd></dl>
 </article>
 <article class="scn" id="garden-tend-bloom">
   <img src="gifs/garden-tend-bloom.gif" alt="Recording of garden-tend-bloom" width="576" height="128" loading="lazy">
   <h3><a href="#garden-tend-bloom"><code>garden-tend-bloom</code></a></h3>
   <p>Odd hours, bloom phase. Pip waters at three stops; the flowers sparkle and hearts rise along the garden. Pip hops and cheers in the middle. Recorded on day 5.</p>
-  <dl><dt>Starts when</dt><dd>Once an hour, at a minute drawn at random (<code>hourly</code>)</dd><dt>Only if</dt><dd>It is morning, 07:00 to 12:00 (<code>morning</code>)<br>The hour is odd. Set by the app (<code>odd-hour</code>)<br>Garden days 3 to 5 (<code>garden-bloom</code>)</dd><dt>Never while</dt><dd>25 December in the season (<code>xmas</code>)</dd><dt>Length</dt><dd>11.8 seconds</dd><dt>Display</dt><dd>The whole display is the stage, with the clock small in the top-right corner</dd><dt>While it plays</dt><dd>Sets <code>gardening</code></dd><dt>Companion</dt><dd>Not needed</dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/garden.ts#L112"><code>src/scenarios/garden.ts</code>, line 112</a></dd></dl>
+  <dl><dt>Starts when</dt><dd>Once an hour, at a minute drawn at random (<code>hourly</code>)</dd><dt>Only if</dt><dd>It is morning, 07:00 to 12:00 (<code>morning</code>)<br>The hour is odd. Set by the app (<code>odd-hour</code>)<br>Garden days 3 to 5 (<code>garden-bloom</code>)</dd><dt>Never while</dt><dd>25 December in the season (<code>xmas</code>)</dd><dt>Length</dt><dd>11.8 seconds</dd><dt>Display</dt><dd>The whole display is the stage, with the clock small in the top-right corner</dd><dt>While it plays</dt><dd>Sets <code>gardening</code></dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/garden.ts#L113"><code>src/scenarios/garden.ts</code>, line 113</a></dd></dl>
 </article>
 <article class="scn" id="garden-tend-decay">
   <img src="gifs/garden-tend-decay.gif" alt="Recording of garden-tend-decay" width="576" height="128" loading="lazy">
   <h3><a href="#garden-tend-decay"><code>garden-tend-decay</code></a></h3>
   <p>Odd hours, decay phase. Twice along the garden Pip tugs a dry stalk out and throws it away, then puts a seed in for the next garden and sighs. Recorded on day 8.</p>
-  <dl><dt>Starts when</dt><dd>Once an hour, at a minute drawn at random (<code>hourly</code>)</dd><dt>Only if</dt><dd>It is morning, 07:00 to 12:00 (<code>morning</code>)<br>The hour is odd. Set by the app (<code>odd-hour</code>)<br>Garden days 6 to 8 (<code>garden-decay</code>)</dd><dt>Never while</dt><dd>25 December in the season (<code>xmas</code>)</dd><dt>Length</dt><dd>11.0 seconds</dd><dt>Display</dt><dd>The whole display is the stage, with the clock small in the top-right corner</dd><dt>While it plays</dt><dd>Sets <code>gardening</code></dd><dt>Companion</dt><dd>Not needed</dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/garden.ts#L136"><code>src/scenarios/garden.ts</code>, line 136</a></dd></dl>
+  <dl><dt>Starts when</dt><dd>Once an hour, at a minute drawn at random (<code>hourly</code>)</dd><dt>Only if</dt><dd>It is morning, 07:00 to 12:00 (<code>morning</code>)<br>The hour is odd. Set by the app (<code>odd-hour</code>)<br>Garden days 6 to 8 (<code>garden-decay</code>)</dd><dt>Never while</dt><dd>25 December in the season (<code>xmas</code>)</dd><dt>Length</dt><dd>11.0 seconds</dd><dt>Display</dt><dd>The whole display is the stage, with the clock small in the top-right corner</dd><dt>While it plays</dt><dd>Sets <code>gardening</code></dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/garden.ts#L137"><code>src/scenarios/garden.ts</code>, line 137</a></dd></dl>
 </article>
 <article class="scn" id="garden-enjoy-growing">
   <img src="gifs/garden-enjoy-growing.gif" alt="Recording of garden-enjoy-growing" width="576" height="128" loading="lazy">
   <h3><a href="#garden-enjoy-growing"><code>garden-enjoy-growing</code></a></h3>
   <p>Even hours, growing phase. Pip crouches in the middle and watches. Nothing happens, Pip gets drowsy, then a sprout far to the right moves: Pip jumps, runs over, measures it against an arm, hops and cheers. Recorded on day 3.</p>
-  <dl><dt>Starts when</dt><dd>Once an hour, at a minute drawn at random (<code>hourly</code>)</dd><dt>Only if</dt><dd>It is morning, 07:00 to 12:00 (<code>morning</code>)<br>The hour is even. Set by the app (<code>even-hour</code>)<br>Garden days 0 to 2 (<code>garden-growing</code>)</dd><dt>Never while</dt><dd>25 December in the season (<code>xmas</code>)</dd><dt>Length</dt><dd>11.1 seconds</dd><dt>Display</dt><dd>The whole display is the stage, with the clock small in the top-right corner</dd><dt>While it plays</dt><dd>Sets <code>gardening</code></dd><dt>Companion</dt><dd>Not needed</dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/garden.ts#L157"><code>src/scenarios/garden.ts</code>, line 157</a></dd></dl>
+  <dl><dt>Starts when</dt><dd>Once an hour, at a minute drawn at random (<code>hourly</code>)</dd><dt>Only if</dt><dd>It is morning, 07:00 to 12:00 (<code>morning</code>)<br>The hour is even. Set by the app (<code>even-hour</code>)<br>Garden days 0 to 2 (<code>garden-growing</code>)</dd><dt>Never while</dt><dd>25 December in the season (<code>xmas</code>)</dd><dt>Length</dt><dd>11.1 seconds</dd><dt>Display</dt><dd>The whole display is the stage, with the clock small in the top-right corner</dd><dt>While it plays</dt><dd>Sets <code>gardening</code></dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/garden.ts#L158"><code>src/scenarios/garden.ts</code>, line 158</a></dd></dl>
 </article>
 <article class="scn" id="garden-enjoy-bloom">
   <img src="gifs/garden-enjoy-bloom.gif" alt="Recording of garden-enjoy-bloom" width="576" height="128" loading="lazy">
   <h3><a href="#garden-enjoy-bloom"><code>garden-enjoy-bloom</code></a></h3>
   <p>Even hours, bloom phase. Pip smells the flowers. A butterfly comes along the garden and lands on Pip&#x27;s head, then flies off; Pip runs after it, a second one joins, and both leave over the flowers. Pip waves. Recorded on day 6.</p>
-  <dl><dt>Starts when</dt><dd>Once an hour, at a minute drawn at random (<code>hourly</code>)</dd><dt>Only if</dt><dd>It is morning, 07:00 to 12:00 (<code>morning</code>)<br>The hour is even. Set by the app (<code>even-hour</code>)<br>Garden days 3 to 5 (<code>garden-bloom</code>)</dd><dt>Never while</dt><dd>25 December in the season (<code>xmas</code>)</dd><dt>Length</dt><dd>12.0 seconds</dd><dt>Display</dt><dd>The whole display is the stage, with the clock small in the top-right corner</dd><dt>While it plays</dt><dd>Sets <code>gardening</code></dd><dt>Companion</dt><dd>Not needed</dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/garden.ts#L188"><code>src/scenarios/garden.ts</code>, line 188</a></dd></dl>
+  <dl><dt>Starts when</dt><dd>Once an hour, at a minute drawn at random (<code>hourly</code>)</dd><dt>Only if</dt><dd>It is morning, 07:00 to 12:00 (<code>morning</code>)<br>The hour is even. Set by the app (<code>even-hour</code>)<br>Garden days 3 to 5 (<code>garden-bloom</code>)</dd><dt>Never while</dt><dd>25 December in the season (<code>xmas</code>)</dd><dt>Length</dt><dd>12.0 seconds</dd><dt>Display</dt><dd>The whole display is the stage, with the clock small in the top-right corner</dd><dt>While it plays</dt><dd>Sets <code>gardening</code></dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/garden.ts#L189"><code>src/scenarios/garden.ts</code>, line 189</a></dd></dl>
 </article>
 <article class="scn" id="garden-enjoy-decay">
   <img src="gifs/garden-enjoy-decay.gif" alt="Recording of garden-enjoy-decay" width="576" height="128" loading="lazy">
   <h3><a href="#garden-enjoy-decay"><code>garden-enjoy-decay</code></a></h3>
   <p>Even hours, decay phase. Pip walks to the middle, pats the drooping flowers, a petal falls anyway, Pip sighs and stays close with eyes closed. Recorded on day 7.</p>
-  <dl><dt>Starts when</dt><dd>Once an hour, at a minute drawn at random (<code>hourly</code>)</dd><dt>Only if</dt><dd>It is morning, 07:00 to 12:00 (<code>morning</code>)<br>The hour is even. Set by the app (<code>even-hour</code>)<br>Garden days 6 to 8 (<code>garden-decay</code>)</dd><dt>Never while</dt><dd>25 December in the season (<code>xmas</code>)</dd><dt>Length</dt><dd>9.4 seconds</dd><dt>Display</dt><dd>The whole display is the stage, with the clock small in the top-right corner</dd><dt>While it plays</dt><dd>Sets <code>gardening</code></dd><dt>Companion</dt><dd>Not needed</dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/garden.ts#L225"><code>src/scenarios/garden.ts</code>, line 225</a></dd></dl>
+  <dl><dt>Starts when</dt><dd>Once an hour, at a minute drawn at random (<code>hourly</code>)</dd><dt>Only if</dt><dd>It is morning, 07:00 to 12:00 (<code>morning</code>)<br>The hour is even. Set by the app (<code>even-hour</code>)<br>Garden days 6 to 8 (<code>garden-decay</code>)</dd><dt>Never while</dt><dd>25 December in the season (<code>xmas</code>)</dd><dt>Length</dt><dd>9.4 seconds</dd><dt>Display</dt><dd>The whole display is the stage, with the clock small in the top-right corner</dd><dt>While it plays</dt><dd>Sets <code>gardening</code></dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/garden.ts#L226"><code>src/scenarios/garden.ts</code>, line 226</a></dd></dl>
 </article>
 <article class="scn" id="garden-gift-grow">
   <img src="gifs/garden-gift-grow.gif" alt="Recording of garden-gift-grow" width="576" height="128" loading="lazy">
   <h3><a href="#garden-gift-grow"><code>garden-gift-grow</code></a></h3>
   <p>Start pressed during a garden visit while the garden is growing. A watering can falls, Pip runs the length of the garden watering, stars rise behind, and the garden ages by one day. Once a day. Recorded on day 2: the garden is a day older when the scenario ends.</p>
-  <dl><dt>Starts when</dt><dd>The Start button is pressed (<code>button:start</code>)</dd><dt>Only if</dt><dd>A garden visit is playing (set by those scenarios through <code>sets</code>) (<code>gardening</code>)<br>A gift can still speed today&#x27;s growth (<code>garden-boost</code>)</dd><dt>Length</dt><dd>11.1 seconds</dd><dt>Display</dt><dd>The whole display is the stage, with the clock small in the top-right corner</dd><dt>When it ends</dt><dd>A growing garden ages by a day, once a day (<code>garden:grow</code>)</dd><dt>Companion</dt><dd>Not needed</dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/garden.ts#L255"><code>src/scenarios/garden.ts</code>, line 255</a></dd></dl>
+  <dl><dt>Starts when</dt><dd>The Start button is pressed (<code>button:start</code>)</dd><dt>Only if</dt><dd>A garden visit is playing (set by those scenarios through <code>sets</code>) (<code>gardening</code>)<br>A gift can still speed today&#x27;s growth (<code>garden-boost</code>)</dd><dt>Length</dt><dd>11.1 seconds</dd><dt>Display</dt><dd>The whole display is the stage, with the clock small in the top-right corner</dd><dt>When it ends</dt><dd>A growing garden ages by a day, once a day (<code>garden:grow</code>)</dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/garden.ts#L256"><code>src/scenarios/garden.ts</code>, line 256</a></dd></dl>
 </article>
 <article class="scn" id="garden-gift">
   <img src="gifs/garden-gift.gif" alt="Recording of garden-gift" width="576" height="128" loading="lazy">
   <h3><a href="#garden-gift"><code>garden-gift</code></a></h3>
   <p>Start pressed during a garden visit at any other time. A bag of seeds lands, Pip opens it and is pleased. The garden does not change. Recorded on day 5.</p>
-  <dl><dt>Starts when</dt><dd>The Start button is pressed (<code>button:start</code>)</dd><dt>Only if</dt><dd>A garden visit is playing (set by those scenarios through <code>sets</code>) (<code>gardening</code>)</dd><dt>Never while</dt><dd>A gift can still speed today&#x27;s growth (<code>garden-boost</code>)</dd><dt>Length</dt><dd>3.1 seconds</dd><dt>Companion</dt><dd>Not needed</dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/garden.ts#L282"><code>src/scenarios/garden.ts</code>, line 282</a></dd></dl>
+  <dl><dt>Starts when</dt><dd>The Start button is pressed (<code>button:start</code>)</dd><dt>Only if</dt><dd>A garden visit is playing (set by those scenarios through <code>sets</code>) (<code>gardening</code>)</dd><dt>Never while</dt><dd>A gift can still speed today&#x27;s growth (<code>garden-boost</code>)</dd><dt>Length</dt><dd>3.1 seconds</dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/garden.ts#L283"><code>src/scenarios/garden.ts</code>, line 283</a></dd></dl>
 </article>
+</div>
 <h2 id="g-the-holiday-season-dressing-up">The holiday season: dressing up</h2>
+<div class="scn-grid">
 <article class="scn" id="holiday-dress">
   <img src="gifs/holiday-dress.gif" alt="Recording of holiday-dress" width="576" height="128" loading="lazy">
   <h3><a href="#holiday-dress"><code>holiday-dress</code></a></h3>
   <p>Once a day from 1 to 24 December, after whatever was playing when the app first has the stage that day (after 07:00 if it ran through the night). Until then Pip wears nothing festive. A parcel drops onto Pip, sparks, and Pip comes out wearing the day&#x27;s costume, hops and cheers. Recorded with the date pretended to be 1 December.</p>
-  <dl><dt>Starts when</dt><dd>After whatever scenario ends first, while the day&#x27;s costume is not on yet (<code>dress</code>)</dd><dt>Only if</dt><dd>1 to 24 December in the season (<code>advent</code>)</dd><dt>Never while</dt><dd>It is night, 22:00 to 07:00 (<code>night</code>)</dd><dt>Length</dt><dd>3.1 seconds</dd><dt>When it ends</dt><dd>Pip has today&#x27;s holiday costume on (<code>holiday:dressed</code>)</dd><dt>Companion</dt><dd>Not needed</dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/holiday.ts#L65"><code>src/scenarios/holiday.ts</code>, line 65</a></dd></dl>
+  <dl><dt>Starts when</dt><dd>After whatever scenario ends first, while the day&#x27;s costume is not on yet (<code>dress</code>)</dd><dt>Only if</dt><dd>1 to 24 December in the season (<code>advent</code>)</dd><dt>Never while</dt><dd>It is night, 22:00 to 07:00 (<code>night</code>)</dd><dt>Length</dt><dd>3.1 seconds</dd><dt>When it ends</dt><dd>Pip has today&#x27;s holiday costume on (<code>holiday:dressed</code>)</dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/holiday.ts#L65"><code>src/scenarios/holiday.ts</code>, line 65</a></dd></dl>
 </article>
+</div>
 <h2 id="g-the-holiday-season-the-25th">The holiday season: the 25th</h2>
 <p>The night scenario plays once at 00:00, then cookies and milk loop until 07:00, then the gift loop runs all day with a friend coming by four times in seven on average. The garden visits and the 17:00 party step aside on the 25th. Recorded with the date pretended to be 25 December.</p>
+<div class="scn-grid">
 <article class="scn" id="santa-eve">
   <img src="gifs/santa-eve.gif" alt="Recording of santa-eve" width="576" height="128" loading="lazy">
   <h3><a href="#santa-eve"><code>santa-eve</code></a></h3>
   <p>The 25th at 00:00. Pip, without a costume, narrows its eyes, tiptoes to the left edge, looks back with a wink and slips out of sight. Sparks. Two reindeer and a sleigh cross the display and climb away into the sky. Pip walks back in as Santa and cheers. The clock is small in the corner for this one.</p>
-  <dl><dt>Starts when</dt><dd>The clock shows 00:00 (<code>time:00:00</code>)</dd><dt>Only if</dt><dd>25 December in the season (<code>xmas</code>)</dd><dt>Length</dt><dd>9.8 seconds</dd><dt>Display</dt><dd>The small garden and the day's decoration are hidden while it plays<br>The clock is small in the top-right corner</dd><dt>Companion</dt><dd>Not needed</dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/holiday.ts#L83"><code>src/scenarios/holiday.ts</code>, line 83</a></dd></dl>
+  <dl><dt>Starts when</dt><dd>The clock shows 00:00 (<code>time:00:00</code>)</dd><dt>Only if</dt><dd>25 December in the season (<code>xmas</code>)</dd><dt>Length</dt><dd>9.8 seconds</dd><dt>Display</dt><dd>The small garden and the day's decoration are hidden while it plays<br>The clock is small in the top-right corner</dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/holiday.ts#L83"><code>src/scenarios/holiday.ts</code>, line 83</a></dd></dl>
 </article>
 <article class="scn" id="santa-cookies">
   <img src="gifs/santa-cookies.gif" alt="Recording of santa-cookies" width="576" height="128" loading="lazy">
   <h3><a href="#santa-cookies"><code>santa-cookies</code></a></h3>
   <p>The 25th until 07:00, in place of sleep. Santa Pip sits with a plate of cookies and a glass of milk: takes a cookie, munches, takes a sip, rests.</p>
-  <dl><dt>Starts when</dt><dd>Idle: one of the scenarios that take turns while nothing else is happening (<code>idle</code>)</dd><dt>Only if</dt><dd>25 December in the season (<code>xmas</code>)<br>It is night, 22:00 to 07:00 (<code>night</code>)</dd><dt>Length</dt><dd>7.3 seconds</dd><dt>Turn</dt><dd>Shares its turn with the other scenarios of this kind that fit at the moment: each plays once, in a shuffled order, before any repeats</dd><dt>Clock</dt><dd><span class="sw" style="background:#C9925A"></span><code>#C9925A</code></dd><dt>Companion</dt><dd>Not needed</dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/holiday.ts#L116"><code>src/scenarios/holiday.ts</code>, line 116</a></dd></dl>
+  <dl><dt>Starts when</dt><dd>Idle: one of the scenarios that take turns while nothing else is happening (<code>idle</code>)</dd><dt>Only if</dt><dd>25 December in the season (<code>xmas</code>)<br>It is night, 22:00 to 07:00 (<code>night</code>)</dd><dt>Length</dt><dd>7.3 seconds</dd><dt>Turn</dt><dd>Shares its turn with the other scenarios of this kind that fit at the moment: each plays once, in a shuffled order, before any repeats</dd><dt>Clock</dt><dd><span class="sw" style="background:#C9925A"></span><code>#C9925A</code></dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/holiday.ts#L116"><code>src/scenarios/holiday.ts</code>, line 116</a></dd></dl>
 </article>
 <article class="scn" id="santa-morning">
   <img src="gifs/santa-morning.gif" alt="Recording of santa-morning" width="576" height="128" loading="lazy">
   <h3><a href="#santa-morning"><code>santa-morning</code></a></h3>
   <p>The 25th at 07:00, in place of the usual wake-up. Santa Pip yawns and stretches, a sack drops in, Pip hops and cheers.</p>
-  <dl><dt>Starts when</dt><dd>The clock shows 07:00 (<code>time:07:00</code>)</dd><dt>Only if</dt><dd>25 December in the season (<code>xmas</code>)</dd><dt>Length</dt><dd>4.4 seconds</dd><dt>Clock</dt><dd><span class="sw" style="background:#FFD966"></span><code>#FFD966</code></dd><dt>Companion</dt><dd>Not needed</dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/holiday.ts#L137"><code>src/scenarios/holiday.ts</code>, line 137</a></dd></dl>
+  <dl><dt>Starts when</dt><dd>The clock shows 07:00 (<code>time:07:00</code>)</dd><dt>Only if</dt><dd>25 December in the season (<code>xmas</code>)</dd><dt>Length</dt><dd>4.4 seconds</dd><dt>Clock</dt><dd><span class="sw" style="background:#FFD966"></span><code>#FFD966</code></dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/holiday.ts#L137"><code>src/scenarios/holiday.ts</code>, line 137</a></dd></dl>
 </article>
 <article class="scn" id="santa-gifts">
   <img src="gifs/santa-gifts.gif" alt="Recording of santa-gifts" width="576" height="128" loading="lazy">
   <h3><a href="#santa-gifts"><code>santa-gifts</code></a></h3>
   <p>The 25th from 07:00 to 22:00, in place of the daytime rotation. Santa Pip walks right and sets a gift down, walks back and sets one down on the left, cheers, and the gifts turn into hearts.</p>
-  <dl><dt>Starts when</dt><dd>Idle: one of the scenarios that take turns while nothing else is happening (<code>idle</code>)</dd><dt>Only if</dt><dd>25 December in the season (<code>xmas</code>)</dd><dt>Never while</dt><dd>It is night, 22:00 to 07:00 (<code>night</code>)</dd><dt>Length</dt><dd>5.4 seconds</dd><dt>Turn</dt><dd>Shares its turn with the other scenarios of this kind that fit at the moment: each plays once, in a shuffled order, before any repeats</dd><dt>Companion</dt><dd>Not needed</dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/holiday.ts#L152"><code>src/scenarios/holiday.ts</code>, line 152</a></dd></dl>
+  <dl><dt>Starts when</dt><dd>Idle: one of the scenarios that take turns while nothing else is happening (<code>idle</code>)</dd><dt>Only if</dt><dd>25 December in the season (<code>xmas</code>)</dd><dt>Never while</dt><dd>It is night, 22:00 to 07:00 (<code>night</code>)</dd><dt>Length</dt><dd>5.4 seconds</dd><dt>Turn</dt><dd>Shares its turn with the other scenarios of this kind that fit at the moment: each plays once, in a shuffled order, before any repeats</dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/holiday.ts#L152"><code>src/scenarios/holiday.ts</code>, line 152</a></dd></dl>
 </article>
 <article class="scn" id="santa-friend-green">
   <img src="gifs/santa-friend-green.gif" alt="Recording of santa-friend-green" width="576" height="128" loading="lazy">
   <h3><a href="#santa-friend-green"><code>santa-friend-green</code></a></h3>
   <p>The 25th, mixed into the gift loop. The green friend walks in from the right. Santa Pip holds out a gift, the friend takes it on its head, hops twice, and leaves with it. Pip waves.</p>
-  <dl><dt>Starts when</dt><dd>Idle: one of the scenarios that take turns while nothing else is happening (<code>idle</code>)</dd><dt>Only if</dt><dd>25 December in the season (<code>xmas</code>)</dd><dt>Never while</dt><dd>It is night, 22:00 to 07:00 (<code>night</code>)</dd><dt>Length</dt><dd>5.6 seconds</dd><dt>Turn</dt><dd>Shares its turn with the other scenarios of this kind that fit at the moment: each plays once, in a shuffled order, before any repeats</dd><dt>Companion</dt><dd>Not needed</dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/holiday.ts#L172"><code>src/scenarios/holiday.ts</code>, line 172</a></dd></dl>
+  <dl><dt>Starts when</dt><dd>Idle: one of the scenarios that take turns while nothing else is happening (<code>idle</code>)</dd><dt>Only if</dt><dd>25 December in the season (<code>xmas</code>)</dd><dt>Never while</dt><dd>It is night, 22:00 to 07:00 (<code>night</code>)</dd><dt>Length</dt><dd>5.6 seconds</dd><dt>Turn</dt><dd>Shares its turn with the other scenarios of this kind that fit at the moment: each plays once, in a shuffled order, before any repeats</dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/holiday.ts#L172"><code>src/scenarios/holiday.ts</code>, line 172</a></dd></dl>
 </article>
 <article class="scn" id="santa-friend-pink">
   <img src="gifs/santa-friend-pink.gif" alt="Recording of santa-friend-pink" width="576" height="128" loading="lazy">
   <h3><a href="#santa-friend-pink"><code>santa-friend-pink</code></a></h3>
   <p>The same from the left, with the pink friend.</p>
-  <dl><dt>Starts when</dt><dd>Idle: one of the scenarios that take turns while nothing else is happening (<code>idle</code>)</dd><dt>Only if</dt><dd>25 December in the season (<code>xmas</code>)</dd><dt>Never while</dt><dd>It is night, 22:00 to 07:00 (<code>night</code>)</dd><dt>Length</dt><dd>5.6 seconds</dd><dt>Turn</dt><dd>Shares its turn with the other scenarios of this kind that fit at the moment: each plays once, in a shuffled order, before any repeats</dd><dt>Companion</dt><dd>Not needed</dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/holiday.ts#L174"><code>src/scenarios/holiday.ts</code>, line 174</a></dd></dl>
+  <dl><dt>Starts when</dt><dd>Idle: one of the scenarios that take turns while nothing else is happening (<code>idle</code>)</dd><dt>Only if</dt><dd>25 December in the season (<code>xmas</code>)</dd><dt>Never while</dt><dd>It is night, 22:00 to 07:00 (<code>night</code>)</dd><dt>Length</dt><dd>5.6 seconds</dd><dt>Turn</dt><dd>Shares its turn with the other scenarios of this kind that fit at the moment: each plays once, in a shuffled order, before any repeats</dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/holiday.ts#L174"><code>src/scenarios/holiday.ts</code>, line 174</a></dd></dl>
 </article>
 <article class="scn" id="santa-friend-yellow">
   <img src="gifs/santa-friend-yellow.gif" alt="Recording of santa-friend-yellow" width="576" height="128" loading="lazy">
   <h3><a href="#santa-friend-yellow"><code>santa-friend-yellow</code></a></h3>
   <p>The same from the right, with the yellow friend.</p>
-  <dl><dt>Starts when</dt><dd>Idle: one of the scenarios that take turns while nothing else is happening (<code>idle</code>)</dd><dt>Only if</dt><dd>25 December in the season (<code>xmas</code>)</dd><dt>Never while</dt><dd>It is night, 22:00 to 07:00 (<code>night</code>)</dd><dt>Length</dt><dd>5.6 seconds</dd><dt>Turn</dt><dd>Shares its turn with the other scenarios of this kind that fit at the moment: each plays once, in a shuffled order, before any repeats</dd><dt>Companion</dt><dd>Not needed</dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/holiday.ts#L176"><code>src/scenarios/holiday.ts</code>, line 176</a></dd></dl>
+  <dl><dt>Starts when</dt><dd>Idle: one of the scenarios that take turns while nothing else is happening (<code>idle</code>)</dd><dt>Only if</dt><dd>25 December in the season (<code>xmas</code>)</dd><dt>Never while</dt><dd>It is night, 22:00 to 07:00 (<code>night</code>)</dd><dt>Length</dt><dd>5.6 seconds</dd><dt>Turn</dt><dd>Shares its turn with the other scenarios of this kind that fit at the moment: each plays once, in a shuffled order, before any repeats</dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/holiday.ts#L176"><code>src/scenarios/holiday.ts</code>, line 176</a></dd></dl>
 </article>
 <article class="scn" id="santa-friend-elf">
   <img src="gifs/santa-friend-elf.gif" alt="Recording of santa-friend-elf" width="576" height="128" loading="lazy">
   <h3><a href="#santa-friend-elf"><code>santa-friend-elf</code></a></h3>
   <p>The same from the left, with the elf.</p>
-  <dl><dt>Starts when</dt><dd>Idle: one of the scenarios that take turns while nothing else is happening (<code>idle</code>)</dd><dt>Only if</dt><dd>25 December in the season (<code>xmas</code>)</dd><dt>Never while</dt><dd>It is night, 22:00 to 07:00 (<code>night</code>)</dd><dt>Length</dt><dd>5.6 seconds</dd><dt>Turn</dt><dd>Shares its turn with the other scenarios of this kind that fit at the moment: each plays once, in a shuffled order, before any repeats</dd><dt>Companion</dt><dd>Not needed</dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/holiday.ts#L178"><code>src/scenarios/holiday.ts</code>, line 178</a></dd></dl>
+  <dl><dt>Starts when</dt><dd>Idle: one of the scenarios that take turns while nothing else is happening (<code>idle</code>)</dd><dt>Only if</dt><dd>25 December in the season (<code>xmas</code>)</dd><dt>Never while</dt><dd>It is night, 22:00 to 07:00 (<code>night</code>)</dd><dt>Length</dt><dd>5.6 seconds</dd><dt>Turn</dt><dd>Shares its turn with the other scenarios of this kind that fit at the moment: each plays once, in a shuffled order, before any repeats</dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/holiday.ts#L178"><code>src/scenarios/holiday.ts</code>, line 178</a></dd></dl>
 </article>
+</div>
 <h2 id="g-idle-by-day">Idle, by day</h2>
 <p>Played whenever nothing else is, with the rest in between.</p>
+<div class="scn-grid">
 <article class="scn" id="rest">
   <img src="gifs/rest.gif" alt="Recording of rest" width="576" height="128" loading="lazy">
   <h3><a href="#rest"><code>rest</code></a></h3>
   <p>The pause between two idle scenarios: one slow breath and a blink. Built from the breathe and blink actions.</p>
-  <dl><dt>Starts when</dt><dd>The pause between two idle scenarios (<code>rest</code>)</dd><dt>Never while</dt><dd>It is night, 22:00 to 07:00 (<code>night</code>)<br>The companion says a party is on (<code>party</code>)<br>25 December in the season (<code>xmas</code>)</dd><dt>Length</dt><dd>2.5 seconds</dd><dt>Turn</dt><dd>Shares its turn with the other scenarios of this kind that fit at the moment: each plays once, in a shuffled order, before any repeats</dd><dt>Companion</dt><dd>Not needed</dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/day.ts#L11"><code>src/scenarios/day.ts</code>, line 11</a></dd></dl>
+  <dl><dt>Starts when</dt><dd>The pause between two idle scenarios (<code>rest</code>)</dd><dt>Never while</dt><dd>It is night, 22:00 to 07:00 (<code>night</code>)<br>25 December in the season (<code>xmas</code>)</dd><dt>Length</dt><dd>2.5 seconds</dd><dt>Turn</dt><dd>Shares its turn with the other scenarios of this kind that fit at the moment: each plays once, in a shuffled order, before any repeats</dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/day.ts#L11"><code>src/scenarios/day.ts</code>, line 11</a></dd></dl>
 </article>
 <article class="scn" id="rest-glance">
   <img src="gifs/rest-glance.gif" alt="Recording of rest-glance" width="576" height="128" loading="lazy">
   <h3><a href="#rest-glance"><code>rest-glance</code></a></h3>
   <p>The pause between two idle scenarios, second variant: Pip glances left and right, then blinks.</p>
-  <dl><dt>Starts when</dt><dd>The pause between two idle scenarios (<code>rest</code>)</dd><dt>Never while</dt><dd>It is night, 22:00 to 07:00 (<code>night</code>)<br>The companion says a party is on (<code>party</code>)<br>25 December in the season (<code>xmas</code>)</dd><dt>Length</dt><dd>2.4 seconds</dd><dt>Turn</dt><dd>Shares its turn with the other scenarios of this kind that fit at the moment: each plays once, in a shuffled order, before any repeats</dd><dt>Companion</dt><dd>Not needed</dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/day.ts#L13"><code>src/scenarios/day.ts</code>, line 13</a></dd></dl>
+  <dl><dt>Starts when</dt><dd>The pause between two idle scenarios (<code>rest</code>)</dd><dt>Never while</dt><dd>It is night, 22:00 to 07:00 (<code>night</code>)<br>25 December in the season (<code>xmas</code>)</dd><dt>Length</dt><dd>2.4 seconds</dd><dt>Turn</dt><dd>Shares its turn with the other scenarios of this kind that fit at the moment: each plays once, in a shuffled order, before any repeats</dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/day.ts#L13"><code>src/scenarios/day.ts</code>, line 13</a></dd></dl>
 </article>
 <article class="scn" id="rest-stretch">
   <img src="gifs/rest-stretch.gif" alt="Recording of rest-stretch" width="576" height="128" loading="lazy">
   <h3><a href="#rest-stretch"><code>rest-stretch</code></a></h3>
   <p>The pause between two idle scenarios, third variant: Pip settles, stretches both arms with a small yawn, and blinks.</p>
-  <dl><dt>Starts when</dt><dd>The pause between two idle scenarios (<code>rest</code>)</dd><dt>Never while</dt><dd>It is night, 22:00 to 07:00 (<code>night</code>)<br>The companion says a party is on (<code>party</code>)<br>25 December in the season (<code>xmas</code>)</dd><dt>Length</dt><dd>2.0 seconds</dd><dt>Turn</dt><dd>Shares its turn with the other scenarios of this kind that fit at the moment: each plays once, in a shuffled order, before any repeats</dd><dt>Companion</dt><dd>Not needed</dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/day.ts#L16"><code>src/scenarios/day.ts</code>, line 16</a></dd></dl>
+  <dl><dt>Starts when</dt><dd>The pause between two idle scenarios (<code>rest</code>)</dd><dt>Never while</dt><dd>It is night, 22:00 to 07:00 (<code>night</code>)<br>25 December in the season (<code>xmas</code>)</dd><dt>Length</dt><dd>2.0 seconds</dd><dt>Turn</dt><dd>Shares its turn with the other scenarios of this kind that fit at the moment: each plays once, in a shuffled order, before any repeats</dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/day.ts#L16"><code>src/scenarios/day.ts</code>, line 16</a></dd></dl>
 </article>
 <article class="scn" id="nibble-the-clock">
   <img src="gifs/nibble-the-clock.gif" alt="Recording of nibble-the-clock" width="576" height="128" loading="lazy">
   <h3><a href="#nibble-the-clock"><code>nibble-the-clock</code></a></h3>
   <p>Pip walks to the clock, opens wide and bites it twice. The clock flashes and does not give. Pip frowns, shakes its head and walks back.</p>
-  <dl><dt>Starts when</dt><dd>Idle: one of the scenarios that take turns while nothing else is happening (<code>idle</code>)</dd><dt>Never while</dt><dd>It is night, 22:00 to 07:00 (<code>night</code>)<br>The companion says a party is on (<code>party</code>)<br>25 December in the season (<code>xmas</code>)</dd><dt>Length</dt><dd>4.6 seconds</dd><dt>Turn</dt><dd>Shares its turn with the other scenarios of this kind that fit at the moment: each plays once, in a shuffled order, before any repeats</dd><dt>Companion</dt><dd>Not needed</dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/day.ts#L26"><code>src/scenarios/day.ts</code>, line 26</a></dd></dl>
+  <dl><dt>Starts when</dt><dd>Idle: one of the scenarios that take turns while nothing else is happening (<code>idle</code>)</dd><dt>Never while</dt><dd>It is night, 22:00 to 07:00 (<code>night</code>)<br>25 December in the season (<code>xmas</code>)</dd><dt>Length</dt><dd>4.6 seconds</dd><dt>Turn</dt><dd>Shares its turn with the other scenarios of this kind that fit at the moment: each plays once, in a shuffled order, before any repeats</dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/day.ts#L26"><code>src/scenarios/day.ts</code>, line 26</a></dd></dl>
 </article>
 <article class="scn" id="dig">
   <img src="gifs/dig.gif" alt="Recording of dig" width="576" height="128" loading="lazy">
   <h3><a href="#dig"><code>dig</code></a></h3>
   <p>Pip digs at the ground, a root comes up, Pip eats it and is content.</p>
-  <dl><dt>Starts when</dt><dd>Idle: one of the scenarios that take turns while nothing else is happening (<code>idle</code>)</dd><dt>Never while</dt><dd>It is night, 22:00 to 07:00 (<code>night</code>)<br>The companion says a party is on (<code>party</code>)<br>25 December in the season (<code>xmas</code>)</dd><dt>Length</dt><dd>4.5 seconds</dd><dt>Turn</dt><dd>Shares its turn with the other scenarios of this kind that fit at the moment: each plays once, in a shuffled order, before any repeats</dd><dt>Display</dt><dd>The small garden and the day's decoration are hidden while it plays</dd><dt>Companion</dt><dd>Not needed</dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/day.ts#L51"><code>src/scenarios/day.ts</code>, line 51</a></dd></dl>
+  <dl><dt>Starts when</dt><dd>Idle: one of the scenarios that take turns while nothing else is happening (<code>idle</code>)</dd><dt>Never while</dt><dd>It is night, 22:00 to 07:00 (<code>night</code>)<br>25 December in the season (<code>xmas</code>)</dd><dt>Length</dt><dd>4.5 seconds</dd><dt>Turn</dt><dd>Shares its turn with the other scenarios of this kind that fit at the moment: each plays once, in a shuffled order, before any repeats</dd><dt>Display</dt><dd>The small garden and the day's decoration are hidden while it plays</dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/day.ts#L51"><code>src/scenarios/day.ts</code>, line 51</a></dd></dl>
 </article>
 <article class="scn" id="little-clock">
   <img src="gifs/little-clock.gif" alt="Recording of little-clock" width="576" height="128" loading="lazy">
   <h3><a href="#little-clock"><code>little-clock</code></a></h3>
   <p>A small clock appears. Pip pushes it across the stage, hops beside it, winks, and it sparkles away.</p>
-  <dl><dt>Starts when</dt><dd>Idle: one of the scenarios that take turns while nothing else is happening (<code>idle</code>)</dd><dt>Never while</dt><dd>It is night, 22:00 to 07:00 (<code>night</code>)<br>The companion says a party is on (<code>party</code>)<br>25 December in the season (<code>xmas</code>)</dd><dt>Length</dt><dd>5.3 seconds</dd><dt>Turn</dt><dd>Shares its turn with the other scenarios of this kind that fit at the moment: each plays once, in a shuffled order, before any repeats</dd><dt>Companion</dt><dd>Not needed</dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/day.ts#L73"><code>src/scenarios/day.ts</code>, line 73</a></dd></dl>
+  <dl><dt>Starts when</dt><dd>Idle: one of the scenarios that take turns while nothing else is happening (<code>idle</code>)</dd><dt>Never while</dt><dd>It is night, 22:00 to 07:00 (<code>night</code>)<br>25 December in the season (<code>xmas</code>)</dd><dt>Length</dt><dd>5.3 seconds</dd><dt>Turn</dt><dd>Shares its turn with the other scenarios of this kind that fit at the moment: each plays once, in a shuffled order, before any repeats</dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/day.ts#L73"><code>src/scenarios/day.ts</code>, line 73</a></dd></dl>
 </article>
 <article class="scn" id="juggle">
   <img src="gifs/juggle.gif" alt="Recording of juggle" width="576" height="128" loading="lazy">
   <h3><a href="#juggle"><code>juggle</code></a></h3>
   <p>Pip juggles three stars and drops them.</p>
-  <dl><dt>Starts when</dt><dd>Idle: one of the scenarios that take turns while nothing else is happening (<code>idle</code>)</dd><dt>Never while</dt><dd>It is night, 22:00 to 07:00 (<code>night</code>)<br>The companion says a party is on (<code>party</code>)<br>25 December in the season (<code>xmas</code>)</dd><dt>Length</dt><dd>3.0 seconds</dd><dt>Turn</dt><dd>Shares its turn with the other scenarios of this kind that fit at the moment: each plays once, in a shuffled order, before any repeats</dd><dt>Companion</dt><dd>Not needed</dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/companion.ts#L13"><code>src/scenarios/companion.ts</code>, line 13</a></dd></dl>
+  <dl><dt>Starts when</dt><dd>Idle: one of the scenarios that take turns while nothing else is happening (<code>idle</code>)</dd><dt>Never while</dt><dd>It is night, 22:00 to 07:00 (<code>night</code>)<br>25 December in the season (<code>xmas</code>)</dd><dt>Length</dt><dd>3.0 seconds</dd><dt>Turn</dt><dd>Shares its turn with the other scenarios of this kind that fit at the moment: each plays once, in a shuffled order, before any repeats</dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/day.ts#L100"><code>src/scenarios/day.ts</code>, line 100</a></dd></dl>
 </article>
 <article class="scn" id="peekaboo">
   <img src="gifs/peekaboo.gif" alt="Recording of peekaboo" width="576" height="128" loading="lazy">
   <h3><a href="#peekaboo"><code>peekaboo</code></a></h3>
   <p>Pip ducks below the stage, peeks out, ducks again and jumps up.</p>
-  <dl><dt>Starts when</dt><dd>Idle: one of the scenarios that take turns while nothing else is happening (<code>idle</code>)</dd><dt>Never while</dt><dd>It is night, 22:00 to 07:00 (<code>night</code>)<br>The companion says a party is on (<code>party</code>)<br>25 December in the season (<code>xmas</code>)</dd><dt>Length</dt><dd>4.1 seconds</dd><dt>Turn</dt><dd>Shares its turn with the other scenarios of this kind that fit at the moment: each plays once, in a shuffled order, before any repeats</dd><dt>Companion</dt><dd>Not needed</dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/companion.ts#L28"><code>src/scenarios/companion.ts</code>, line 28</a></dd></dl>
+  <dl><dt>Starts when</dt><dd>Idle: one of the scenarios that take turns while nothing else is happening (<code>idle</code>)</dd><dt>Never while</dt><dd>It is night, 22:00 to 07:00 (<code>night</code>)<br>25 December in the season (<code>xmas</code>)</dd><dt>Length</dt><dd>4.1 seconds</dd><dt>Turn</dt><dd>Shares its turn with the other scenarios of this kind that fit at the moment: each plays once, in a shuffled order, before any repeats</dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/day.ts#L115"><code>src/scenarios/day.ts</code>, line 115</a></dd></dl>
 </article>
+</div>
 <h2 id="g-wheel-button">Wheel button</h2>
+<div class="scn-grid">
 <article class="scn" id="say-hi">
   <img src="gifs/say-hi.gif" alt="Recording of say-hi" width="576" height="128" loading="lazy">
   <h3><a href="#say-hi"><code>say-hi</code></a></h3>
   <p>The wheel&#x27;s button. Pip waves back and winks.</p>
-  <dl><dt>Starts when</dt><dd>The wheel&#x27;s button is pressed (<code>button:ok</code>)</dd><dt>Never while</dt><dd>It is night, 22:00 to 07:00 (<code>night</code>)</dd><dt>Length</dt><dd>2.5 seconds</dd><dt>Companion</dt><dd>Not needed</dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/day.ts#L101"><code>src/scenarios/day.ts</code>, line 101</a></dd></dl>
+  <dl><dt>Starts when</dt><dd>The wheel&#x27;s button is pressed (<code>button:ok</code>)</dd><dt>Never while</dt><dd>It is night, 22:00 to 07:00 (<code>night</code>)</dd><dt>Length</dt><dd>2.5 seconds</dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/day.ts#L135"><code>src/scenarios/day.ts</code>, line 135</a></dd></dl>
 </article>
+</div>
 <h2 id="g-play-by-day-pip-and-friends">Play, by day: Pip and friends</h2>
 <p>Daytime idle scenarios in which Pip is never alone. The daytime idle scenarios play in a shuffled order, each once before any repeats. A gift during one of these is shared with whoever is on stage.</p>
+<div class="scn-grid">
 <article class="scn" id="picnic">
   <img src="gifs/picnic.gif" alt="Recording of picnic" width="576" height="128" loading="lazy">
   <h3><a href="#picnic"><code>picnic</code></a></h3>
   <p>Idle, by day. Pip walks in carrying a rolled blanket, spreads it along the floor and sets down a basket. A pink friend and a green friend arrive and sit on either side. An apple comes out of the basket, everybody munches, a heart rises, and the friends hop off home.</p>
-  <dl><dt>Starts when</dt><dd>Idle: one of the scenarios that take turns while nothing else is happening (<code>idle</code>)</dd><dt>Never while</dt><dd>It is night, 22:00 to 07:00 (<code>night</code>)<br>The companion says a party is on (<code>party</code>)<br>25 December in the season (<code>xmas</code>)</dd><dt>Length</dt><dd>12.2 seconds</dd><dt>Turn</dt><dd>Shares its turn with the other scenarios of this kind that fit at the moment: each plays once, in a shuffled order, before any repeats</dd><dt>Display</dt><dd>The small garden and the day's decoration are hidden while it plays</dd><dt>While it plays</dt><dd>Sets <code>playing</code>, <code>picnic</code></dd><dt>Companion</dt><dd>Not needed</dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/play.ts#L62"><code>src/scenarios/play.ts</code>, line 62</a></dd></dl>
+  <dl><dt>Starts when</dt><dd>Idle: one of the scenarios that take turns while nothing else is happening (<code>idle</code>)</dd><dt>Never while</dt><dd>It is night, 22:00 to 07:00 (<code>night</code>)<br>25 December in the season (<code>xmas</code>)</dd><dt>Length</dt><dd>12.2 seconds</dd><dt>Turn</dt><dd>Shares its turn with the other scenarios of this kind that fit at the moment: each plays once, in a shuffled order, before any repeats</dd><dt>Display</dt><dd>The small garden and the day's decoration are hidden while it plays</dd><dt>While it plays</dt><dd>Sets <code>playing</code>, <code>picnic</code></dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/play.ts#L62"><code>src/scenarios/play.ts</code>, line 62</a></dd></dl>
 </article>
 <article class="scn" id="chase-the-frog">
   <img src="gifs/chase-the-frog.gif" alt="Recording of chase-the-frog" width="576" height="128" loading="lazy">
   <h3><a href="#chase-the-frog"><code>chase-the-frog</code></a></h3>
   <p>Idle, by day. A frog hops in. Pip goes after it, the frog leaps clean over Pip, Pip turns and follows, and the frog jumps onto Pip&#x27;s head. Both hold still, pleased, then the frog hops away and Pip waves.</p>
-  <dl><dt>Starts when</dt><dd>Idle: one of the scenarios that take turns while nothing else is happening (<code>idle</code>)</dd><dt>Never while</dt><dd>It is night, 22:00 to 07:00 (<code>night</code>)<br>The companion says a party is on (<code>party</code>)<br>25 December in the season (<code>xmas</code>)</dd><dt>Length</dt><dd>8.4 seconds</dd><dt>Turn</dt><dd>Shares its turn with the other scenarios of this kind that fit at the moment: each plays once, in a shuffled order, before any repeats</dd><dt>While it plays</dt><dd>Sets <code>playing</code>, <code>frog</code></dd><dt>Companion</dt><dd>Not needed</dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/play.ts#L109"><code>src/scenarios/play.ts</code>, line 109</a></dd></dl>
+  <dl><dt>Starts when</dt><dd>Idle: one of the scenarios that take turns while nothing else is happening (<code>idle</code>)</dd><dt>Never while</dt><dd>It is night, 22:00 to 07:00 (<code>night</code>)<br>25 December in the season (<code>xmas</code>)</dd><dt>Length</dt><dd>8.4 seconds</dd><dt>Turn</dt><dd>Shares its turn with the other scenarios of this kind that fit at the moment: each plays once, in a shuffled order, before any repeats</dd><dt>While it plays</dt><dd>Sets <code>playing</code>, <code>frog</code></dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/play.ts#L109"><code>src/scenarios/play.ts</code>, line 109</a></dd></dl>
 </article>
 <article class="scn" id="bunny-ball">
   <img src="gifs/bunny-ball.gif" alt="Recording of bunny-ball" width="576" height="128" loading="lazy">
   <h3><a href="#bunny-ball"><code>bunny-ball</code></a></h3>
   <p>Idle, by day. A bunny hops in with a ball. Pip and the bunny pass it back and forth until Pip misses and it flies off. The bunny leaps over Pip to fetch it, comes back with it, and both cheer.</p>
-  <dl><dt>Starts when</dt><dd>Idle: one of the scenarios that take turns while nothing else is happening (<code>idle</code>)</dd><dt>Never while</dt><dd>It is night, 22:00 to 07:00 (<code>night</code>)<br>The companion says a party is on (<code>party</code>)<br>25 December in the season (<code>xmas</code>)</dd><dt>Length</dt><dd>10.6 seconds</dd><dt>Turn</dt><dd>Shares its turn with the other scenarios of this kind that fit at the moment: each plays once, in a shuffled order, before any repeats</dd><dt>While it plays</dt><dd>Sets <code>playing</code>, <code>bunny</code></dd><dt>Companion</dt><dd>Not needed</dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/play.ts#L138"><code>src/scenarios/play.ts</code>, line 138</a></dd></dl>
+  <dl><dt>Starts when</dt><dd>Idle: one of the scenarios that take turns while nothing else is happening (<code>idle</code>)</dd><dt>Never while</dt><dd>It is night, 22:00 to 07:00 (<code>night</code>)<br>25 December in the season (<code>xmas</code>)</dd><dt>Length</dt><dd>10.6 seconds</dd><dt>Turn</dt><dd>Shares its turn with the other scenarios of this kind that fit at the moment: each plays once, in a shuffled order, before any repeats</dd><dt>While it plays</dt><dd>Sets <code>playing</code>, <code>bunny</code></dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/play.ts#L138"><code>src/scenarios/play.ts</code>, line 138</a></dd></dl>
 </article>
 <article class="scn" id="bug-parade">
   <img src="gifs/bug-parade.gif" alt="Recording of bug-parade" width="576" height="128" loading="lazy">
   <h3><a href="#bug-parade"><code>bug-parade</code></a></h3>
   <p>Idle, by day. A butterfly and a ladybird fly in across the clock and loop over the stage. Pip runs after them one way and back the other, then holds still: the butterfly lands on Pip&#x27;s head and the ladybird beside it. A heart, and they fly off over the clock while Pip waves.</p>
-  <dl><dt>Starts when</dt><dd>Idle: one of the scenarios that take turns while nothing else is happening (<code>idle</code>)</dd><dt>Never while</dt><dd>It is night, 22:00 to 07:00 (<code>night</code>)<br>The companion says a party is on (<code>party</code>)<br>25 December in the season (<code>xmas</code>)</dd><dt>Length</dt><dd>7.5 seconds</dd><dt>Turn</dt><dd>Shares its turn with the other scenarios of this kind that fit at the moment: each plays once, in a shuffled order, before any repeats</dd><dt>While it plays</dt><dd>Sets <code>playing</code>, <code>bugs</code></dd><dt>Companion</dt><dd>Not needed</dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/play.ts#L174"><code>src/scenarios/play.ts</code>, line 174</a></dd></dl>
+  <dl><dt>Starts when</dt><dd>Idle: one of the scenarios that take turns while nothing else is happening (<code>idle</code>)</dd><dt>Never while</dt><dd>It is night, 22:00 to 07:00 (<code>night</code>)<br>25 December in the season (<code>xmas</code>)</dd><dt>Length</dt><dd>7.5 seconds</dd><dt>Turn</dt><dd>Shares its turn with the other scenarios of this kind that fit at the moment: each plays once, in a shuffled order, before any repeats</dd><dt>While it plays</dt><dd>Sets <code>playing</code>, <code>bugs</code></dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/play.ts#L174"><code>src/scenarios/play.ts</code>, line 174</a></dd></dl>
 </article>
 <article class="scn" id="play-gift-picnic">
   <img src="gifs/play-gift-picnic.gif" alt="Recording of play-gift-picnic" width="576" height="128" loading="lazy">
   <h3><a href="#play-gift-picnic"><code>play-gift-picnic</code></a></h3>
   <p>Start pressed during the picnic. The gift falls, Pip catches it, and Pip and both friends hop on the blanket until it turns into a heart.</p>
-  <dl><dt>Starts when</dt><dd>The Start button is pressed (<code>button:start</code>)</dd><dt>Only if</dt><dd>The picnic is running (<code>picnic</code>)</dd><dt>Length</dt><dd>3.3 seconds</dd><dt>Display</dt><dd>The small garden and the day's decoration are hidden while it plays</dd><dt>Companion</dt><dd>Not needed</dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/play.ts#L207"><code>src/scenarios/play.ts</code>, line 207</a></dd></dl>
+  <dl><dt>Starts when</dt><dd>The Start button is pressed (<code>button:start</code>)</dd><dt>Only if</dt><dd>The picnic is running (<code>picnic</code>)</dd><dt>Never while</dt><dd>Nobody pressed anything for six hours. It stays set until the welcome back has played (<code>missed</code>)</dd><dt>Length</dt><dd>3.3 seconds</dd><dt>Display</dt><dd>The small garden and the day's decoration are hidden while it plays</dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/play.ts#L207"><code>src/scenarios/play.ts</code>, line 207</a></dd></dl>
 </article>
 <article class="scn" id="play-gift-frog">
   <img src="gifs/play-gift-frog.gif" alt="Recording of play-gift-frog" width="576" height="128" loading="lazy">
   <h3><a href="#play-gift-frog"><code>play-gift-frog</code></a></h3>
   <p>Start pressed while the frog is about. The gift falls, Pip catches it, and the frog leaps along with every hop.</p>
-  <dl><dt>Starts when</dt><dd>The Start button is pressed (<code>button:start</code>)</dd><dt>Only if</dt><dd>The frog is on stage (<code>frog</code>)</dd><dt>Length</dt><dd>3.3 seconds</dd><dt>Companion</dt><dd>Not needed</dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/play.ts#L209"><code>src/scenarios/play.ts</code>, line 209</a></dd></dl>
+  <dl><dt>Starts when</dt><dd>The Start button is pressed (<code>button:start</code>)</dd><dt>Only if</dt><dd>The frog is on stage (<code>frog</code>)</dd><dt>Never while</dt><dd>Nobody pressed anything for six hours. It stays set until the welcome back has played (<code>missed</code>)</dd><dt>Length</dt><dd>3.3 seconds</dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/play.ts#L209"><code>src/scenarios/play.ts</code>, line 209</a></dd></dl>
 </article>
 <article class="scn" id="play-gift-bunny">
   <img src="gifs/play-gift-bunny.gif" alt="Recording of play-gift-bunny" width="576" height="128" loading="lazy">
   <h3><a href="#play-gift-bunny"><code>play-gift-bunny</code></a></h3>
   <p>Start pressed during the ball game. The gift falls, Pip catches it, and the bunny and the ball bounce along.</p>
-  <dl><dt>Starts when</dt><dd>The Start button is pressed (<code>button:start</code>)</dd><dt>Only if</dt><dd>The ball game is running (<code>bunny</code>)</dd><dt>Length</dt><dd>3.3 seconds</dd><dt>Companion</dt><dd>Not needed</dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/play.ts#L211"><code>src/scenarios/play.ts</code>, line 211</a></dd></dl>
+  <dl><dt>Starts when</dt><dd>The Start button is pressed (<code>button:start</code>)</dd><dt>Only if</dt><dd>The ball game is running (<code>bunny</code>)</dd><dt>Never while</dt><dd>Nobody pressed anything for six hours. It stays set until the welcome back has played (<code>missed</code>)</dd><dt>Length</dt><dd>3.3 seconds</dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/play.ts#L211"><code>src/scenarios/play.ts</code>, line 211</a></dd></dl>
 </article>
 <article class="scn" id="play-gift-bugs">
   <img src="gifs/play-gift-bugs.gif" alt="Recording of play-gift-bugs" width="576" height="128" loading="lazy">
   <h3><a href="#play-gift-bugs"><code>play-gift-bugs</code></a></h3>
   <p>Start pressed while the bugs are about. The gift falls, Pip catches it, and the butterfly and the ladybird flutter around the celebration.</p>
-  <dl><dt>Starts when</dt><dd>The Start button is pressed (<code>button:start</code>)</dd><dt>Only if</dt><dd>The butterfly and the ladybird are on stage (<code>bugs</code>)</dd><dt>Length</dt><dd>3.3 seconds</dd><dt>Companion</dt><dd>Not needed</dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/play.ts#L213"><code>src/scenarios/play.ts</code>, line 213</a></dd></dl>
+  <dl><dt>Starts when</dt><dd>The Start button is pressed (<code>button:start</code>)</dd><dt>Only if</dt><dd>The butterfly and the ladybird are on stage (<code>bugs</code>)</dd><dt>Never while</dt><dd>Nobody pressed anything for six hours. It stays set until the welcome back has played (<code>missed</code>)</dd><dt>Length</dt><dd>3.3 seconds</dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/play.ts#L213"><code>src/scenarios/play.ts</code>, line 213</a></dd></dl>
 </article>
+</div>
 <h2 id="g-new-year-s-eve">New Year&#x27;s Eve</h2>
 <p>From 23:59 on 31 December to 00:01, whatever the settings. The only scenarios in which the time is not shown: the clock is dark for the two minutes and comes back at 00:01. They wake Pip for it. Recorded with the date pretended.</p>
+<div class="scn-grid">
 <article class="scn" id="new-year-eve">
   <img src="gifs/new-year-eve.gif" alt="Recording of new-year-eve" width="576" height="128" loading="lazy">
   <h3><a href="#new-year-eve"><code>new-year-eve</code></a></h3>
   <p>31 December at 23:59. The clock goes dark. A table drops in with cookies, an apple and juice, three friends hop in, and everybody eats and drinks. In the last twenty seconds they look up and wait, and the last ten are counted down above the table.</p>
-  <dl><dt>Starts when</dt><dd>The clock shows 23:59 (<code>time:23:59</code>)</dd><dt>Only if</dt><dd>31 December (<code>new-year-eve</code>)</dd><dt>Length</dt><dd>63.0 seconds</dd><dt>Clock</dt><dd>Hidden: black on black, the time is not shown</dd><dt>Display</dt><dd>The small garden and the day's decoration are hidden while it plays<br>The next minute's scenario may cut it short</dd><dt>Companion</dt><dd>Not needed</dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/newyear.ts#L67"><code>src/scenarios/newyear.ts</code>, line 67</a></dd></dl>
+  <dl><dt>Starts when</dt><dd>The clock shows 23:59 (<code>time:23:59</code>)</dd><dt>Only if</dt><dd>31 December (<code>new-year-eve</code>)</dd><dt>Length</dt><dd>63.0 seconds</dd><dt>Clock</dt><dd>Hidden: black on black, the time is not shown</dd><dt>Display</dt><dd>The small garden and the day's decoration are hidden while it plays<br>The next minute's scenario may cut it short</dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/newyear.ts#L67"><code>src/scenarios/newyear.ts</code>, line 67</a></dd></dl>
 </article>
 <article class="scn" id="new-year">
   <img src="gifs/new-year.gif" alt="Recording of new-year" width="576" height="128" loading="lazy">
   <h3><a href="#new-year"><code>new-year</code></a></h3>
   <p>1 January at 00:00. Fireworks across the whole dark display: rockets climb, burst and bloom in yellow, pink, green and blue while Pip and the friends jump with their glasses raised. It goes on until 00:01.</p>
-  <dl><dt>Starts when</dt><dd>The clock shows 00:00 (<code>time:00:00</code>)</dd><dt>Only if</dt><dd>1 January (<code>new-year-day</code>)</dd><dt>Length</dt><dd>64.0 seconds</dd><dt>Clock</dt><dd>Hidden: black on black, the time is not shown</dd><dt>Display</dt><dd>The small garden and the day's decoration are hidden while it plays<br>The next minute's scenario may cut it short</dd><dt>Companion</dt><dd>Not needed</dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/newyear.ts#L97"><code>src/scenarios/newyear.ts</code>, line 97</a></dd></dl>
+  <dl><dt>Starts when</dt><dd>The clock shows 00:00 (<code>time:00:00</code>)</dd><dt>Only if</dt><dd>1 January (<code>new-year-day</code>)</dd><dt>Length</dt><dd>64.0 seconds</dd><dt>Clock</dt><dd>Hidden: black on black, the time is not shown</dd><dt>Display</dt><dd>The small garden and the day's decoration are hidden while it plays<br>The next minute's scenario may cut it short</dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/newyear.ts#L97"><code>src/scenarios/newyear.ts</code>, line 97</a></dd></dl>
 </article>
 <article class="scn" id="new-year-clock">
   <img src="gifs/new-year-clock.gif" alt="Recording of new-year-clock" width="576" height="128" loading="lazy">
   <h3><a href="#new-year-clock"><code>new-year-clock</code></a></h3>
   <p>1 January at 00:01. The last sparks fall, the friends hop off home, Pip waves, and the clock comes back in four steps, from nearly black to the night&#x27;s blue. Then Pip yawns and goes back to sleep.</p>
-  <dl><dt>Starts when</dt><dd>The clock shows 00:01 (<code>time:00:01</code>)</dd><dt>Only if</dt><dd>1 January (<code>new-year-day</code>)</dd><dt>Length</dt><dd>4.9 seconds</dd><dt>Clock</dt><dd>Hidden: black on black, the time is not shown</dd><dt>Display</dt><dd>The small garden and the day's decoration are hidden while it plays</dd><dt>Companion</dt><dd>Not needed</dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/newyear.ts#L107"><code>src/scenarios/newyear.ts</code>, line 107</a></dd></dl>
+  <dl><dt>Starts when</dt><dd>The clock shows 00:01 (<code>time:00:01</code>)</dd><dt>Only if</dt><dd>1 January (<code>new-year-day</code>)</dd><dt>Length</dt><dd>4.9 seconds</dd><dt>Clock</dt><dd>Hidden: black on black, the time is not shown</dd><dt>Display</dt><dd>The small garden and the day's decoration are hidden while it plays</dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/newyear.ts#L107"><code>src/scenarios/newyear.ts</code>, line 107</a></dd></dl>
 </article>
+</div>
 <h2 id="g-launch">Launch</h2>
+<div class="scn-grid">
 <article class="scn" id="birth">
   <img src="gifs/birth.gif" alt="Recording of birth" width="576" height="128" loading="lazy">
   <h3><a href="#birth"><code>birth</code></a></h3>
   <p>The first time the app runs by day, and never again. A bird flies in and crashes into the clock: a part of the first digit breaks off in three pieces, which land on the floor. The dazed bird leaves an egg and fades away. The egg wobbles, cracks and opens. Pip rises out, looks left, right and all around, hops and cheers. Then Pip sees the broken clock, picks the pieces up one by one, carries each on its head to the clock and fits it back. With the last piece in, the clock changes colour and Pip celebrates, walks home and waves.</p>
-  <dl><dt>Starts when</dt><dd>The app starts (<code>launch</code>)</dd><dt>Never while</dt><dd>It is night, 22:00 to 07:00 (<code>night</code>)<br>Pip has hatched: the birth has played once on this BUSY Bar (<code>born</code>)</dd><dt>Length</dt><dd>28.0 seconds</dd><dt>Display</dt><dd>The small garden and the day's decoration are hidden while it plays</dd><dt>When it ends</dt><dd>Pip has hatched, and the birth does not play again (<code>birth:born</code>)</dd><dt>Companion</dt><dd>Not needed</dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/birth.ts#L51"><code>src/scenarios/birth.ts</code>, line 51</a></dd></dl>
+  <dl><dt>Starts when</dt><dd>The app starts (<code>launch</code>)</dd><dt>Never while</dt><dd>It is night, 22:00 to 07:00 (<code>night</code>)<br>Pip has hatched: the birth has played once on this BUSY Bar (<code>born</code>)</dd><dt>Length</dt><dd>28.0 seconds</dd><dt>Display</dt><dd>The small garden and the day's decoration are hidden while it plays</dd><dt>When it ends</dt><dd>Pip has hatched, and the birth does not play again (<code>birth:born</code>)</dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/birth.ts#L51"><code>src/scenarios/birth.ts</code>, line 51</a></dd></dl>
 </article>
+</div>
 <h2 id="g-time">Time</h2>
 <p>Started by the BUSY Bar&#x27;s clock.</p>
+<div class="scn-grid">
 <article class="scn" id="hour-cheer">
   <img src="gifs/hour-cheer.gif" alt="Recording of hour-cheer" width="576" height="128" loading="lazy">
   <h3><a href="#hour-cheer"><code>hour-cheer</code></a></h3>
   <p>The minute becomes :00. Three hops with both arms up and stars. The clock turns Pip&#x27;s blue.</p>
-  <dl><dt>Starts when</dt><dd>Every hour, on the hour (<code>hour</code>)</dd><dt>Never while</dt><dd>It is night, 22:00 to 07:00 (<code>night</code>)<br>The companion says a party is on (<code>party</code>)</dd><dt>Length</dt><dd>3.2 seconds</dd><dt>Clock</dt><dd><span class="sw" style="background:#8CCBF2"></span><code>#8CCBF2</code></dd><dt>Companion</dt><dd>Not needed</dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/time.ts#L29"><code>src/scenarios/time.ts</code>, line 29</a></dd></dl>
+  <dl><dt>Starts when</dt><dd>Every hour, on the hour (<code>hour</code>)</dd><dt>Never while</dt><dd>It is night, 22:00 to 07:00 (<code>night</code>)</dd><dt>Length</dt><dd>3.2 seconds</dd><dt>Clock</dt><dd><span class="sw" style="background:#8CCBF2"></span><code>#8CCBF2</code></dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/time.ts#L29"><code>src/scenarios/time.ts</code>, line 29</a></dd></dl>
 </article>
 <article class="scn" id="party-time">
   <img src="gifs/party-time.gif" alt="Recording of party-time" width="576" height="128" loading="lazy">
   <h3><a href="#party-time"><code>party-time</code></a></h3>
   <p>A speaker drops in. Pip paces while the friends it invited arrive: a green one walks in, a pink one lands on the speaker, a yellow one floats in, and eyes appear in the dark. Then everybody dances while the clock changes colour on the beat.</p>
-  <dl><dt>Starts when</dt><dd>The clock shows 17:00 (<code>time:17:00</code>)</dd><dt>Never while</dt><dd>25 December in the season (<code>xmas</code>)</dd><dt>Length</dt><dd>16.0 seconds</dd><dt>Display</dt><dd>The small garden and the day's decoration are hidden while it plays</dd><dt>Companion</dt><dd>Not needed</dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/time.ts#L48"><code>src/scenarios/time.ts</code>, line 48</a></dd></dl>
+  <dl><dt>Starts when</dt><dd>The clock shows 17:00 (<code>time:17:00</code>)</dd><dt>Never while</dt><dd>25 December in the season (<code>xmas</code>)</dd><dt>Length</dt><dd>16.0 seconds</dd><dt>Display</dt><dd>The small garden and the day's decoration are hidden while it plays</dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/time.ts#L48"><code>src/scenarios/time.ts</code>, line 48</a></dd></dl>
 </article>
 <article class="scn" id="asleep">
   <img src="gifs/asleep.gif" alt="Recording of asleep" width="576" height="128" loading="lazy">
   <h3><a href="#asleep"><code>asleep</code></a></h3>
   <p>Replaces every daytime idle scenario. Eyes closed, slow breathing, the mouth opens on the out-breath, z&#x27;s rise. The clock dims.</p>
-  <dl><dt>Starts when</dt><dd>Idle: one of the scenarios that take turns while nothing else is happening (<code>idle</code>)</dd><dt>Only if</dt><dd>It is night, 22:00 to 07:00 (<code>night</code>)</dd><dt>Never while</dt><dd>It is a camping night: Friday or Saturday from 22:00 to 07:00, or the companion says so (<code>camping</code>)<br>25 December in the season (<code>xmas</code>)</dd><dt>Length</dt><dd>5.1 seconds</dd><dt>Turn</dt><dd>Shares its turn with the other scenarios of this kind that fit at the moment: each plays once, in a shuffled order, before any repeats</dd><dt>Clock</dt><dd><span class="sw" style="background:#5F7FB0"></span><code>#5F7FB0</code></dd><dt>Companion</dt><dd>Not needed</dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/time.ts#L84"><code>src/scenarios/time.ts</code>, line 84</a></dd></dl>
+  <dl><dt>Starts when</dt><dd>Idle: one of the scenarios that take turns while nothing else is happening (<code>idle</code>)</dd><dt>Only if</dt><dd>It is night, 22:00 to 07:00 (<code>night</code>)</dd><dt>Never while</dt><dd>It is a camping night: Friday or Saturday from 22:00 to 07:00 (<code>camping</code>)<br>25 December in the season (<code>xmas</code>)</dd><dt>Length</dt><dd>5.1 seconds</dd><dt>Turn</dt><dd>Shares its turn with the other scenarios of this kind that fit at the moment: each plays once, in a shuffled order, before any repeats</dd><dt>Clock</dt><dd><span class="sw" style="background:#5F7FB0"></span><code>#5F7FB0</code></dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/time.ts#L79"><code>src/scenarios/time.ts</code>, line 79</a></dd></dl>
 </article>
 <article class="scn" id="campfire">
   <img src="gifs/campfire.gif" alt="Recording of campfire" width="576" height="128" loading="lazy">
   <h3><a href="#campfire"><code>campfire</code></a></h3>
   <p>Friday and Saturday nights. Pip sits by a fire with a tent, the moon and stars, eyes half closed, and dozes off.</p>
-  <dl><dt>Starts when</dt><dd>Idle: one of the scenarios that take turns while nothing else is happening (<code>idle</code>)</dd><dt>Only if</dt><dd>It is night, 22:00 to 07:00 (<code>night</code>)<br>It is a camping night: Friday or Saturday from 22:00 to 07:00, or the companion says so (<code>camping</code>)</dd><dt>Never while</dt><dd>25 December in the season (<code>xmas</code>)</dd><dt>Length</dt><dd>4.5 seconds</dd><dt>Turn</dt><dd>Shares its turn with the other scenarios of this kind that fit at the moment: each plays once, in a shuffled order, before any repeats</dd><dt>Clock</dt><dd><span class="sw" style="background:#C9925A"></span><code>#C9925A</code></dd><dt>Display</dt><dd>The small garden and the day's decoration are hidden while it plays</dd><dt>Companion</dt><dd>Not needed</dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/time.ts#L99"><code>src/scenarios/time.ts</code>, line 99</a></dd></dl>
+  <dl><dt>Starts when</dt><dd>Idle: one of the scenarios that take turns while nothing else is happening (<code>idle</code>)</dd><dt>Only if</dt><dd>It is night, 22:00 to 07:00 (<code>night</code>)<br>It is a camping night: Friday or Saturday from 22:00 to 07:00 (<code>camping</code>)</dd><dt>Never while</dt><dd>25 December in the season (<code>xmas</code>)</dd><dt>Length</dt><dd>4.5 seconds</dd><dt>Turn</dt><dd>Shares its turn with the other scenarios of this kind that fit at the moment: each plays once, in a shuffled order, before any repeats</dd><dt>Clock</dt><dd><span class="sw" style="background:#C9925A"></span><code>#C9925A</code></dd><dt>Display</dt><dd>The small garden and the day's decoration are hidden while it plays</dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/time.ts#L94"><code>src/scenarios/time.ts</code>, line 94</a></dd></dl>
 </article>
 <article class="scn" id="good-morning">
   <img src="gifs/good-morning.gif" alt="Recording of good-morning" width="576" height="128" loading="lazy">
   <h3><a href="#good-morning"><code>good-morning</code></a></h3>
   <p>Wakes with half-closed eyes, yawns with both arms stretched, waves. The clock turns yellow. Replaces the hour cheer at 07:00.</p>
-  <dl><dt>Starts when</dt><dd>The clock shows 07:00 (<code>time:07:00</code>)</dd><dt>Never while</dt><dd>25 December in the season (<code>xmas</code>)</dd><dt>Length</dt><dd>6.1 seconds</dd><dt>Clock</dt><dd><span class="sw" style="background:#FFD966"></span><code>#FFD966</code></dd><dt>Companion</dt><dd>Not needed</dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/time.ts#L118"><code>src/scenarios/time.ts</code>, line 118</a></dd></dl>
+  <dl><dt>Starts when</dt><dd>The clock shows 07:00 (<code>time:07:00</code>)</dd><dt>Never while</dt><dd>25 December in the season (<code>xmas</code>)</dd><dt>Length</dt><dd>6.1 seconds</dd><dt>Clock</dt><dd><span class="sw" style="background:#FFD966"></span><code>#FFD966</code></dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/time.ts#L113"><code>src/scenarios/time.ts</code>, line 113</a></dd></dl>
 </article>
-<h2 id="g-with-the-companion">With the companion</h2>
-<p>These need the optional companion program. Without it they never play.</p>
-<article class="scn" id="disco">
-  <img src="gifs/disco.gif" alt="Recording of disco" width="576" height="128" loading="lazy">
-  <h3><a href="#disco"><code>disco</code></a></h3>
-  <p>Companion only. While the companion&#x27;s party flag is set, the dancing repeats instead of the daytime idle scenarios.</p>
-  <dl><dt>Starts when</dt><dd>Idle: one of the scenarios that take turns while nothing else is happening (<code>idle</code>)</dd><dt>Only if</dt><dd>The companion says a party is on (<code>party</code>)</dd><dt>Never while</dt><dd>It is night, 22:00 to 07:00 (<code>night</code>)</dd><dt>Length</dt><dd>4.2 seconds</dd><dt>Turn</dt><dd>Shares its turn with the other scenarios of this kind that fit at the moment: each plays once, in a shuffled order, before any repeats</dd><dt>Display</dt><dd>The small garden and the day's decoration are hidden while it plays</dd><dt>Companion</dt><dd>Needed: without the companion program it never plays</dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/time.ts#L78"><code>src/scenarios/time.ts</code>, line 78</a></dd></dl>
-</article>
-<article class="scn" id="welcome-back">
-  <img src="gifs/welcome-back.gif" alt="Recording of welcome-back" width="576" height="128" loading="lazy">
-  <h3><a href="#welcome-back"><code>welcome-back</code></a></h3>
-  <p>Companion only. Played when the owner returns to the computer: Pip, still looking left and right, spots them, jumps, waves both arms and sends a heart.</p>
-  <dl><dt>Starts when</dt><dd>The companion program asks for it (<code>cue</code>)</dd><dt>Never while</dt><dd>It is night, 22:00 to 07:00 (<code>night</code>)</dd><dt>Length</dt><dd>3.7 seconds</dd><dt>Chance</dt><dd>1 of 2 (50%) among the scenarios with the same trigger and conditions</dd><dt>Companion</dt><dd>Needed: without the companion program it never plays</dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/companion.ts#L47"><code>src/scenarios/companion.ts</code>, line 47</a></dd></dl>
-</article>
-<article class="scn" id="where-are-you">
-  <img src="gifs/where-are-you.gif" alt="Recording of where-are-you" width="576" height="128" loading="lazy">
-  <h3><a href="#where-are-you"><code>where-are-you</code></a></h3>
-  <p>Companion only. Idle, by day, while nobody is at the computer. Pip looks around, wonders where the owner is, walks to the clock, calls out twice, wonders again, and walks home with a smile.</p>
-  <dl><dt>Starts when</dt><dd>Idle: one of the scenarios that take turns while nothing else is happening (<code>idle</code>)</dd><dt>Only if</dt><dd>The companion says nobody is at the computer (<code>away</code>)</dd><dt>Never while</dt><dd>It is night, 22:00 to 07:00 (<code>night</code>)<br>The companion says a party is on (<code>party</code>)<br>25 December in the season (<code>xmas</code>)</dd><dt>Length</dt><dd>7.3 seconds</dd><dt>Turn</dt><dd>Shares its turn with the other scenarios of this kind that fit at the moment: each plays once, in a shuffled order, before any repeats</dd><dt>Companion</dt><dd>Needed: without the companion program it never plays</dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/companion.ts#L68"><code>src/scenarios/companion.ts</code>, line 68</a></dd></dl>
-</article>
-<article class="scn" id="knock-knock">
-  <img src="gifs/knock-knock.gif" alt="Recording of knock-knock" width="576" height="128" loading="lazy">
-  <h3><a href="#knock-knock"><code>knock-knock</code></a></h3>
-  <p>Companion only. Idle, by day, while nobody is at the computer. Pip leans in and knocks on the glass three times, listens left and right, knocks again, waves, and settles with a smile.</p>
-  <dl><dt>Starts when</dt><dd>Idle: one of the scenarios that take turns while nothing else is happening (<code>idle</code>)</dd><dt>Only if</dt><dd>The companion says nobody is at the computer (<code>away</code>)</dd><dt>Never while</dt><dd>It is night, 22:00 to 07:00 (<code>night</code>)<br>The companion says a party is on (<code>party</code>)<br>25 December in the season (<code>xmas</code>)</dd><dt>Length</dt><dd>6.5 seconds</dd><dt>Turn</dt><dd>Shares its turn with the other scenarios of this kind that fit at the moment: each plays once, in a shuffled order, before any repeats</dd><dt>Companion</dt><dd>Needed: without the companion program it never plays</dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/companion.ts#L90"><code>src/scenarios/companion.ts</code>, line 90</a></dd></dl>
-</article>
-<article class="scn" id="focus-done">
-  <img src="gifs/focus-done.gif" alt="Recording of focus-done" width="576" height="128" loading="lazy">
-  <h3><a href="#focus-done"><code>focus-done</code></a></h3>
-  <p>Companion only. Played when the app is next opened after a BUSY session ended: a cheer with stars.</p>
-  <dl><dt>Starts when</dt><dd>The companion program asks for it (<code>cue</code>)</dd><dt>Never while</dt><dd>It is night, 22:00 to 07:00 (<code>night</code>)</dd><dt>Length</dt><dd>2.3 seconds</dd><dt>Chance</dt><dd>1 of 2 (50%) among the scenarios with the same trigger and conditions</dd><dt>Clock</dt><dd><span class="sw" style="background:#7CE38B"></span><code>#7CE38B</code></dd><dt>Companion</dt><dd>Needed: without the companion program it never plays</dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/companion.ts#L116"><code>src/scenarios/companion.ts</code>, line 116</a></dd></dl>
-</article>
+</div>
 <h2 id="g-start-button-a-gift-from-the-sky">Start button: a gift from the sky</h2>
 <p>By day one of three gifts is drawn by weight. At night one of four reactions is drawn.</p>
+<div class="scn-grid">
 <article class="scn" id="gift">
   <img src="gifs/gift.gif" alt="Recording of gift" width="576" height="128" loading="lazy">
   <h3><a href="#gift"><code>gift</code></a></h3>
   <p>A gift box falls. Pip reaches up, catches it on the head, hops with it, and it turns into a heart.</p>
-  <dl><dt>Starts when</dt><dd>The Start button is pressed (<code>button:start</code>)</dd><dt>Never while</dt><dd>It is night, 22:00 to 07:00 (<code>night</code>)<br>A garden visit is playing (set by those scenarios through <code>sets</code>) (<code>gardening</code>)<br>A play scenario with friends is running (set through <code>sets</code>) (<code>playing</code>)</dd><dt>Length</dt><dd>3.6 seconds</dd><dt>Chance</dt><dd>2 of 5 (40%) among the scenarios with the same trigger and conditions</dd><dt>Companion</dt><dd>Not needed</dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/gifts.ts#L12"><code>src/scenarios/gifts.ts</code>, line 12</a></dd></dl>
+  <dl><dt>Starts when</dt><dd>The Start button is pressed (<code>button:start</code>)</dd><dt>Never while</dt><dd>It is night, 22:00 to 07:00 (<code>night</code>)<br>A garden visit is playing (set by those scenarios through <code>sets</code>) (<code>gardening</code>)<br>A play scenario with friends is running (set through <code>sets</code>) (<code>playing</code>)<br>Nobody pressed anything for six hours. It stays set until the welcome back has played (<code>missed</code>)</dd><dt>Length</dt><dd>3.6 seconds</dd><dt>Chance</dt><dd>2 of 5 (40%) among the scenarios with the same trigger and conditions</dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/gifts.ts#L12"><code>src/scenarios/gifts.ts</code>, line 12</a></dd></dl>
 </article>
 <article class="scn" id="gift-apple">
   <img src="gifs/gift-apple.gif" alt="Recording of gift-apple" width="576" height="128" loading="lazy">
   <h3><a href="#gift-apple"><code>gift-apple</code></a></h3>
   <p>An apple lands on the floor. Pip walks over, opens wide, eats it and is content.</p>
-  <dl><dt>Starts when</dt><dd>The Start button is pressed (<code>button:start</code>)</dd><dt>Never while</dt><dd>It is night, 22:00 to 07:00 (<code>night</code>)<br>A garden visit is playing (set by those scenarios through <code>sets</code>) (<code>gardening</code>)<br>A play scenario with friends is running (set through <code>sets</code>) (<code>playing</code>)</dd><dt>Length</dt><dd>4.1 seconds</dd><dt>Chance</dt><dd>2 of 5 (40%) among the scenarios with the same trigger and conditions</dd><dt>Companion</dt><dd>Not needed</dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/gifts.ts#L34"><code>src/scenarios/gifts.ts</code>, line 34</a></dd></dl>
+  <dl><dt>Starts when</dt><dd>The Start button is pressed (<code>button:start</code>)</dd><dt>Never while</dt><dd>It is night, 22:00 to 07:00 (<code>night</code>)<br>A garden visit is playing (set by those scenarios through <code>sets</code>) (<code>gardening</code>)<br>A play scenario with friends is running (set through <code>sets</code>) (<code>playing</code>)<br>Nobody pressed anything for six hours. It stays set until the welcome back has played (<code>missed</code>)</dd><dt>Length</dt><dd>4.1 seconds</dd><dt>Chance</dt><dd>2 of 5 (40%) among the scenarios with the same trigger and conditions</dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/gifts.ts#L34"><code>src/scenarios/gifts.ts</code>, line 34</a></dd></dl>
 </article>
 <article class="scn" id="gift-stars">
   <img src="gifs/gift-stars.gif" alt="Recording of gift-stars" width="576" height="128" loading="lazy">
   <h3><a href="#gift-stars"><code>gift-stars</code></a></h3>
   <p>A shower of stars. Pip watches with an open mouth, then cheers with both arms.</p>
-  <dl><dt>Starts when</dt><dd>The Start button is pressed (<code>button:start</code>)</dd><dt>Never while</dt><dd>It is night, 22:00 to 07:00 (<code>night</code>)<br>A garden visit is playing (set by those scenarios through <code>sets</code>) (<code>gardening</code>)<br>A play scenario with friends is running (set through <code>sets</code>) (<code>playing</code>)</dd><dt>Length</dt><dd>2.5 seconds</dd><dt>Chance</dt><dd>1 of 5 (20%) among the scenarios with the same trigger and conditions</dd><dt>Companion</dt><dd>Not needed</dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/gifts.ts#L55"><code>src/scenarios/gifts.ts</code>, line 55</a></dd></dl>
+  <dl><dt>Starts when</dt><dd>The Start button is pressed (<code>button:start</code>)</dd><dt>Never while</dt><dd>It is night, 22:00 to 07:00 (<code>night</code>)<br>A garden visit is playing (set by those scenarios through <code>sets</code>) (<code>gardening</code>)<br>A play scenario with friends is running (set through <code>sets</code>) (<code>playing</code>)<br>Nobody pressed anything for six hours. It stays set until the welcome back has played (<code>missed</code>)</dd><dt>Length</dt><dd>2.5 seconds</dd><dt>Chance</dt><dd>1 of 5 (20%) among the scenarios with the same trigger and conditions</dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/gifts.ts#L55"><code>src/scenarios/gifts.ts</code>, line 55</a></dd></dl>
 </article>
 <article class="scn" id="gift-asleep-snore">
   <img src="gifs/gift-asleep-snore.gif" alt="Recording of gift-asleep-snore" width="576" height="128" loading="lazy">
   <h3><a href="#gift-asleep-snore"><code>gift-asleep-snore</code></a></h3>
   <p>The gift lands on sleeping Pip and rolls off. Pip frowns in its sleep and keeps sleeping.</p>
-  <dl><dt>Starts when</dt><dd>The Start button is pressed (<code>button:start</code>)</dd><dt>Only if</dt><dd>It is night, 22:00 to 07:00 (<code>night</code>)</dd><dt>Length</dt><dd>2.8 seconds</dd><dt>Chance</dt><dd>3 of 8 (38%) among the scenarios with the same trigger and conditions</dd><dt>Clock</dt><dd><span class="sw" style="background:#5F7FB0"></span><code>#5F7FB0</code></dd><dt>Companion</dt><dd>Not needed</dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/gifts.ts#L75"><code>src/scenarios/gifts.ts</code>, line 75</a></dd></dl>
+  <dl><dt>Starts when</dt><dd>The Start button is pressed (<code>button:start</code>)</dd><dt>Only if</dt><dd>It is night, 22:00 to 07:00 (<code>night</code>)</dd><dt>Length</dt><dd>2.8 seconds</dd><dt>Chance</dt><dd>3 of 8 (38%) among the scenarios with the same trigger and conditions</dd><dt>Clock</dt><dd><span class="sw" style="background:#5F7FB0"></span><code>#5F7FB0</code></dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/gifts.ts#L75"><code>src/scenarios/gifts.ts</code>, line 75</a></dd></dl>
 </article>
 <article class="scn" id="gift-asleep-peek">
   <img src="gifs/gift-asleep-peek.gif" alt="Recording of gift-asleep-peek" width="576" height="128" loading="lazy">
   <h3><a href="#gift-asleep-peek"><code>gift-asleep-peek</code></a></h3>
   <p>The gift rolls off. One eye opens, looks at it, and closes again.</p>
-  <dl><dt>Starts when</dt><dd>The Start button is pressed (<code>button:start</code>)</dd><dt>Only if</dt><dd>It is night, 22:00 to 07:00 (<code>night</code>)</dd><dt>Length</dt><dd>3.1 seconds</dd><dt>Chance</dt><dd>2 of 8 (25%) among the scenarios with the same trigger and conditions</dd><dt>Clock</dt><dd><span class="sw" style="background:#5F7FB0"></span><code>#5F7FB0</code></dd><dt>Companion</dt><dd>Not needed</dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/gifts.ts#L91"><code>src/scenarios/gifts.ts</code>, line 91</a></dd></dl>
+  <dl><dt>Starts when</dt><dd>The Start button is pressed (<code>button:start</code>)</dd><dt>Only if</dt><dd>It is night, 22:00 to 07:00 (<code>night</code>)</dd><dt>Length</dt><dd>3.1 seconds</dd><dt>Chance</dt><dd>2 of 8 (25%) among the scenarios with the same trigger and conditions</dd><dt>Clock</dt><dd><span class="sw" style="background:#5F7FB0"></span><code>#5F7FB0</code></dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/gifts.ts#L91"><code>src/scenarios/gifts.ts</code>, line 91</a></dd></dl>
 </article>
 <article class="scn" id="gift-asleep-look">
   <img src="gifs/gift-asleep-look.gif" alt="Recording of gift-asleep-look" width="576" height="128" loading="lazy">
   <h3><a href="#gift-asleep-look"><code>gift-asleep-look</code></a></h3>
   <p>The gift rolls off. Both eyes half open, Pip looks at it, frowns, yawns and goes back to sleep.</p>
-  <dl><dt>Starts when</dt><dd>The Start button is pressed (<code>button:start</code>)</dd><dt>Only if</dt><dd>It is night, 22:00 to 07:00 (<code>night</code>)</dd><dt>Length</dt><dd>3.3 seconds</dd><dt>Chance</dt><dd>2 of 8 (25%) among the scenarios with the same trigger and conditions</dd><dt>Clock</dt><dd><span class="sw" style="background:#5F7FB0"></span><code>#5F7FB0</code></dd><dt>Companion</dt><dd>Not needed</dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/gifts.ts#L108"><code>src/scenarios/gifts.ts</code>, line 108</a></dd></dl>
+  <dl><dt>Starts when</dt><dd>The Start button is pressed (<code>button:start</code>)</dd><dt>Only if</dt><dd>It is night, 22:00 to 07:00 (<code>night</code>)</dd><dt>Length</dt><dd>3.3 seconds</dd><dt>Chance</dt><dd>2 of 8 (25%) among the scenarios with the same trigger and conditions</dd><dt>Clock</dt><dd><span class="sw" style="background:#5F7FB0"></span><code>#5F7FB0</code></dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/gifts.ts#L108"><code>src/scenarios/gifts.ts</code>, line 108</a></dd></dl>
 </article>
 <article class="scn" id="gift-asleep-take">
   <img src="gifs/gift-asleep-take.gif" alt="Recording of gift-asleep-take" width="576" height="128" loading="lazy">
   <h3><a href="#gift-asleep-take"><code>gift-asleep-take</code></a></h3>
   <p>Pip wakes, takes the gift, celebrates with a heart, yawns and goes back to sleep.</p>
-  <dl><dt>Starts when</dt><dd>The Start button is pressed (<code>button:start</code>)</dd><dt>Only if</dt><dd>It is night, 22:00 to 07:00 (<code>night</code>)</dd><dt>Length</dt><dd>3.6 seconds</dd><dt>Chance</dt><dd>1 of 8 (12%) among the scenarios with the same trigger and conditions</dd><dt>Clock</dt><dd><span class="sw" style="background:#5F7FB0"></span><code>#5F7FB0</code></dd><dt>Companion</dt><dd>Not needed</dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/gifts.ts#L126"><code>src/scenarios/gifts.ts</code>, line 126</a></dd></dl>
+  <dl><dt>Starts when</dt><dd>The Start button is pressed (<code>button:start</code>)</dd><dt>Only if</dt><dd>It is night, 22:00 to 07:00 (<code>night</code>)</dd><dt>Length</dt><dd>3.6 seconds</dd><dt>Chance</dt><dd>1 of 8 (12%) among the scenarios with the same trigger and conditions</dd><dt>Clock</dt><dd><span class="sw" style="background:#5F7FB0"></span><code>#5F7FB0</code></dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/gifts.ts#L126"><code>src/scenarios/gifts.ts</code>, line 126</a></dd></dl>
 </article>
+</div>
+<h2 id="g-when-nobody-is-around">When nobody is around</h2>
+<p>After hours without a button press, Pip looks for you, and welcomes you back.</p>
+<div class="scn-grid">
+<article class="scn" id="welcome-back">
+  <img src="gifs/welcome-back.gif" alt="Recording of welcome-back" width="576" height="128" loading="lazy">
+  <h3><a href="#welcome-back"><code>welcome-back</code></a></h3>
+  <p>The first Start press after six hours without any button press, by day, in place of the gift, also while friends are on stage. Pip, still looking left and right, spots you, jumps, waves both arms and sends a heart.</p>
+  <dl><dt>Starts when</dt><dd>The Start button is pressed (<code>button:start</code>)</dd><dt>Only if</dt><dd>Nobody pressed anything for six hours. It stays set until the welcome back has played (<code>missed</code>)</dd><dt>Never while</dt><dd>It is night, 22:00 to 07:00 (<code>night</code>)<br>A garden visit is playing (set by those scenarios through <code>sets</code>) (<code>gardening</code>)</dd><dt>Length</dt><dd>3.7 seconds</dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/alone.ts#L12"><code>src/scenarios/alone.ts</code>, line 12</a></dd></dl>
+</article>
+<article class="scn" id="where-are-you">
+  <img src="gifs/where-are-you.gif" alt="Recording of where-are-you" width="576" height="128" loading="lazy">
+  <h3><a href="#where-are-you"><code>where-are-you</code></a></h3>
+  <p>By day, after two hours without a button press, every second hour at a random minute. Pip looks around, wonders where you are, walks to the clock, calls out twice, wonders again, and walks home with a smile.</p>
+  <dl><dt>Starts when</dt><dd>Once an hour, at a minute drawn at random (<code>hourly</code>)</dd><dt>Only if</dt><dd>Nobody has pressed a button or turned the wheel for two hours. The app&#x27;s start counts as a press (<code>alone</code>)<br>The hour is even. Set by the app (<code>even-hour</code>)</dd><dt>Never while</dt><dd>It is night, 22:00 to 07:00 (<code>night</code>)<br>25 December in the season (<code>xmas</code>)</dd><dt>Length</dt><dd>7.3 seconds</dd><dt>Chance</dt><dd>1 of 2 (50%) among the scenarios with the same trigger and conditions</dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/alone.ts#L36"><code>src/scenarios/alone.ts</code>, line 36</a></dd></dl>
+</article>
+<article class="scn" id="knock-knock">
+  <img src="gifs/knock-knock.gif" alt="Recording of knock-knock" width="576" height="128" loading="lazy">
+  <h3><a href="#knock-knock"><code>knock-knock</code></a></h3>
+  <p>By day, after two hours without a button press, every second hour at a random minute. Pip leans in and knocks on the glass three times, listens left and right, knocks again, waves, and settles with a smile.</p>
+  <dl><dt>Starts when</dt><dd>Once an hour, at a minute drawn at random (<code>hourly</code>)</dd><dt>Only if</dt><dd>Nobody has pressed a button or turned the wheel for two hours. The app&#x27;s start counts as a press (<code>alone</code>)<br>The hour is even. Set by the app (<code>even-hour</code>)</dd><dt>Never while</dt><dd>It is night, 22:00 to 07:00 (<code>night</code>)<br>25 December in the season (<code>xmas</code>)</dd><dt>Length</dt><dd>6.5 seconds</dd><dt>Chance</dt><dd>1 of 2 (50%) among the scenarios with the same trigger and conditions</dd><dt>Source</dt><dd><a href="https://github.com/lnaia/busy-bar-pip/blob/main/src/scenarios/alone.ts#L58"><code>src/scenarios/alone.ts</code>, line 58</a></dd></dl>
+</article>
+</div>
 
 </main>
 </body>
