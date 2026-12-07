@@ -42,7 +42,8 @@ for i, (pos, sid) in enumerate(starts):
         "effect": (re.search(r'effect: "([a-z:]+)"', head) or [None, None])[1],
         "layout": [k for k in ["bare", "wide", "corner", "yields"] if re.search(rf"\b{k}: true", head)],
     }
-colours = dict(re.findall(r'const ([A-Z_]+) = "(#[0-9A-F]{6})FF";', src))
+# The clock colours: the shared ones, and any a scenario file declares for itself.
+colours = dict(re.findall(r'const ([A-Z_]+) = "(#[0-9A-F]{6})FF";', src + "".join(open(f"{project}/{path}").read() for path in pipsrc.scenario_files())))
 
 # A scenario's description and its group are comments next to it in src/scenarios/: "// about:" and "// group:".
 TEXT = {x["id"]: x["about"] for x in SCENES if x["about"]}
@@ -337,11 +338,13 @@ def detail(x):
     if m["unless"]:
         rows.append(("Never while", "<br>".join(f"{flag_words(f)} (<code>{f}</code>)" for f in m["unless"])))
     rows.append(("Length", f"{int(dur[sid]) / 1000:.1f} seconds"))
-    if pool_weight(sid):
-        rows.append(("Share of its turn", pool_weight(sid)))
+    if on in ("idle", "rest"):
+        rows.append(("Turn", "Shares its turn with the other scenarios of this kind that fit at the moment: each plays once, in a shuffled order, before any repeats"))
+    elif pool_weight(sid):
+        rows.append(("Chance", pool_weight(sid) + " among the scenarios with the same trigger and conditions"))
     if m["clock"] in colours:
         c = colours[m["clock"]]
-        rows.append(("Clock colour", f'<span class="sw" style="background:{c}"></span><code>{c}</code>' + (" (the clock is dark)" if c == "#000000" else "")))
+        rows.append(("Clock", "Hidden: black on black, the time is not shown" if c == "#000000" else f'<span class="sw" style="background:{c}"></span><code>{c}</code>'))
     if m["layout"]:
         rows.append(("Display", "<br>".join(LAYOUT_TEXT[k] for k in m["layout"])))
     if m["sets"]:
