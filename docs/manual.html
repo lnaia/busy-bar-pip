@@ -41,7 +41,7 @@
 </head>
 <body>
 <main>
-<nav class="site"><a href="index.html">Pip</a><a href="manual.html">Manual</a><a href="ai.html">Build with AI</a><a href="reference.html">Reference</a><a href="contributing.html">Contributing</a><a href="ethics.html">Code of ethics</a><a href="character-licence.html">Character licence</a><a href="https://github.com/lnaia/busy-bar-pip">Source</a></nav>
+<nav class="site"><a href="index.html">Pip</a><a href="manual.html">Manual</a><a href="scenarios.html">Scenarios</a><a href="ai.html">Build with AI</a><a href="reference.html">Reference</a><a href="contributing.html">Contributing</a><a href="ethics.html">Code of ethics</a><a href="character-licence.html">Character licence</a><a href="https://github.com/lnaia/busy-bar-pip">Source</a></nav>
 <h1>Pip: the manual</h1>
 <p class="sub">A clock for the BUSY Bar with a character living next to the time. 56 scenarios, recorded on BUSY Bar Emulator 0.1.0-beta.8 (firmware 1.5.1) on 6 December 2026. Each recording is one pass of the scenario, looped. The app makes no sound.</p>
 <nav><a href="#holiday">Holiday</a><a href="#garden">Garden</a><a href="#triggers">Triggers</a><a href="#faces-h">Faces</a><a href="#behaviours">Actions</a><a href="#companion">Companion</a><a href="#replay">Replay on the emulator</a><a href="#left-out">Not verified</a></nav>
@@ -93,6 +93,8 @@
 <h2 id="garden">The garden's state</h2>
 <p>The app saves the day the garden was planted. From that day it runs a nine-day cycle by the calendar, whether the app is open or not: three days growing, three in bloom, three decaying, then it starts over from seeds. All day and night the garden is the left six pixels of the floor, behind Pip (below), except in the birth, the party, the campfire and the dig, which need that floor. During a visit the same garden covers the whole display as fourteen plants, and the clock is drawn small in the top-right corner with at least a pixel of black around it. Plants under the clock stand one pixel lower than the others. A gift during a visit in the growing phase moves it one day ahead, once a day.</p>
 <div class="sheet" id="gardendays"></div>
+
+<p>Each scenario below has a short card. <a href="scenarios.html">Every scenario in detail</a> is a page of its own: what starts each one, its conditions, what it changes and where its source is.</p>
 
 <h2>The garden</h2>
 <p>Morning visits, 07:00 to 12:00, once an hour at a minute drawn at random from :05 to :55. Odd hours (07, 09, 11) Pip tends the garden, even hours (08, 10) Pip keeps it company. Each has one variant per phase of the garden. During a visit the garden covers the whole display and the clock is small, in the top-right corner.</p>
