@@ -6,7 +6,7 @@
   "author": "lnaia",
   "type": "module",
   "scripts": {
-    "typecheck": "tsc",
+    "typecheck": "tsc && node tools/frames_check.mjs",
     "build": "busy-cli build",
     "app:install": "busy-cli app install",
     "app:uninstall": "busy-cli app uninstall",

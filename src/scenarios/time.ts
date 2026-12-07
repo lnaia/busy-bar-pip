@@ -6,7 +6,7 @@ import { repeat, wave } from "../actions";
 import { NIGHT, CAMP, PIP_BLUE, SUNRISE, PINK, GREEN, at } from "./shared";
 
 /** One bar of dancing next to the speaker, with the friends Pip invited and more eyes in the dark. */
-const DISCO: Frame[] = [
+const disco = (): Frame[] => [
   { ms: 260, x: 4, eyes: "happy", arm: "up1", clock: PINK, props: [at("speaker", 0, 9), at("friend-pink", 0, 5), at("friend-green", 19, 12), at("friend-yellow", 18, 4), at("note", 7, 3), at("guest", 11, 0)] },
   { ms: 260, x: 5, y: 1, eyes: "happy", mouth: "open", armLeft: "up1", clock: SUNRISE, props: [at("speaker", 0, 8), at("friend-pink", 0, 3), at("friend-green", 19, 11), at("friend-yellow", 18, 5), at("note-pink", 8, 0), at("guest", 11, 0)] },
   { ms: 260, x: 4, mouth: "open", arm: "up2", armLeft: "up2", clock: GREEN, props: [at("speaker", 0, 9), at("friend-pink", 0, 5), at("friend-green", 19, 12), at("friend-yellow", 18, 4), at("note", 6, 1), at("guest", 11, 1)] },
@@ -30,7 +30,7 @@ export const TIME_SCENARIOS: Scenario[] = [
     on: "hour",
     unless: ["night"],
     clock: PIP_BLUE,
-    frames: [
+    frames: () => [
       { ms: 400, look: "right", mouth: "o" },
       ...repeat(3, [
         { ms: 160, y: -2, arm: "up1", armLeft: "up1", eyes: "happy", mouth: "open", props: [at("spark", 1, 6)] },
@@ -49,7 +49,7 @@ export const TIME_SCENARIOS: Scenario[] = [
     bare: true,
     on: "time:17:00",
     unless: ["xmas"],
-    frames: [
+    frames: () => [
       { ms: 300, look: "up", mouth: "o", props: [at("speaker", 0, -6)] },
       { ms: 200, x: 2, look: "left", mouth: "o", props: [at("speaker", 0, 0)] },
       { ms: 200, x: 4, look: "left", mouth: "open", props: [at("speaker", 0, 6)] },
@@ -65,7 +65,7 @@ export const TIME_SCENARIOS: Scenario[] = [
       { ms: 400, x: 4, eyes: "happy", armLeft: "up1", props: [at("speaker", 0, 9), at("friend-green", 19, 12), at("friend-pink", 0, 5)] },
       { ms: 350, x: 4, look: "upright", mouth: "o", props: [at("speaker", 0, 9), at("friend-green", 19, 12), at("friend-pink", 0, 5), at("friend-yellow", 18, -2)] },
       { ms: 400, x: 4, look: "up", mouth: "open", props: [at("speaker", 0, 9), at("friend-green", 19, 12), at("friend-pink", 0, 5), at("friend-yellow", 18, 4), at("guest", 11, 0)] },
-      ...repeat(8, DISCO),
+      ...repeat(8, disco()),
       { ms: 300, x: 4, eyes: "happy", props: [at("speaker", 0, 9), at("guest", 18, 1)] },
       { ms: 300, x: 2, eyes: "happy", props: [at("speaker", 0, 9)] },
       ...wave(),
@@ -81,7 +81,7 @@ export const TIME_SCENARIOS: Scenario[] = [
     if: ["night"],
     unless: ["camping", "xmas"],
     clock: NIGHT,
-    frames: [
+    frames: () => [
       { ms: 1500, eyes: "closed", mouth: "flat", y: 1 },
       { ms: 1200, eyes: "closed", mouth: "o", y: 2, props: [at("z", 15, 6)] },
       { ms: 1200, eyes: "closed", mouth: "o", y: 2, props: [at("z", 16, 4), at("zz", 19, 0)] },
@@ -97,7 +97,7 @@ export const TIME_SCENARIOS: Scenario[] = [
     if: ["night", "camping"],
     unless: ["xmas"],
     clock: CAMP,
-    frames: [
+    frames: () => [
       ...repeat(3, [
         camp("fire-a", { ms: 450, eyes: "sleepy", look: "right" }),
         camp("fire-b", { ms: 450, eyes: "sleepy", look: "right" }),
@@ -114,7 +114,7 @@ export const TIME_SCENARIOS: Scenario[] = [
     on: "time:07:00",
     unless: ["xmas"],
     clock: SUNRISE,
-    frames: [
+    frames: () => [
       { ms: 800, eyes: "closed", mouth: "flat", y: 2 },
       { ms: 500, eyes: "sleepy", mouth: "flat", y: 2 },
       { ms: 200, eyes: "closed", mouth: "flat", y: 1 },

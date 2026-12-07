@@ -42,7 +42,7 @@ Everything Pip does is data in [`src/scenarios/`](./src/scenarios), one file per
   on: "idle",              // what starts it
   unless: ["night"],       // flags that must be clear (`if`: flags that must be set)
   weight: 2,               // how often it is picked among the scenarios that fit
-  frames: [
+  frames: () => [
     { ms: 400 },
     { ms: 800, x: -2, look: "left", mouth: "o" },
     { ms: 150, x: -2, eyes: "closed" },
@@ -85,7 +85,7 @@ The stage is the left 24x16 pixels of the display. Pip is 9x8 and stands at x 5,
 The small things Pip does are actions, in [`src/actions.ts`](./src/actions.ts): `breathe()`, `blink()`, `glance()`, `lookAround()`, `wave()`, `hop()`, `cheer()`, `munch()` and `walk(from, to)`. Each returns frames to spread into a scenario, and `place({ x, props }, frames)` plays them somewhere else or with company:
 
 ```ts
-frames: [...walk(0, 6), ...place({ x: 6, props: [{ sprite: "star", x: 20, y: 2 }] }, hop(2)), ...walk(6, 0)],
+frames: () => [...walk(0, 6), ...place({ x: 6, props: [{ sprite: "star", x: 20, y: 2 }] }, hop(2)), ...walk(6, 0)],
 ```
 
 Flags are time windows, declared in [`src/flags.ts`](./src/flags.ts). A window may be limited to the weekdays it starts on:
@@ -171,7 +171,7 @@ The repository is set up so that an AI coding agent can add a scenario and check
 - **One recipe.** [AGENTS.md](./AGENTS.md) opens with the steps, a complete example, the display rules and the mistakes made before. `CLAUDE.md` imports it, so agents that read either file get the same text.
 - **Names are types.** Sprites, faces, costumes, triggers, flags and effects are checked by `busy-emulator typecheck`. A misspelled name fails, and the error lists the valid ones.
 - **A generated reference.** [docs/reference.md](./docs/reference.md) lists every sprite with its size, every face, action, trigger, flag and effect, and every scenario. It is rebuilt from the source.
-- **A checker.** `python3 tools/check.py` reports a missing description or recording, a duplicate id, a frame under 100 ms, and anything placed in the corner clock's area. CI runs it. It reads literal frames only; frames built by helper functions are for the preview.
+- **A checker.** `python3 tools/check.py` reports a missing description or recording, a duplicate id, a frame under 100 ms, and anything placed in the corner clock's area. CI runs it. It reads literal frames only; frames built by helper functions are for the preview. The type check also builds the frames of every scenario once and fails on one that throws, is empty or names a missing sprite.
 - **A picture of every frame.** `python3 tools/preview.py <id>` plays one scenario on the emulator and writes `media/preview-<id>.png`, one tile per frame, so an agent can look at what it made.
 - **For agents arriving at the site:** [`llms.txt`](./docs/llms.txt).
 

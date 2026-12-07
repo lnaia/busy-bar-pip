@@ -302,7 +302,7 @@ for m in re.finditer(r"  /\*\*?((?:[^*]|\*(?!/))*)\*/\n  (\w+)\??:", block_of(en
     text = " ".join(l.strip(" *") for l in m.group(1).split("\n")).strip()
     if "- \"idle\"" not in text:
         ref.append(f"| `{m.group(2)}` | {text} |")
-ref += ["| `id` | A unique name, lower-case letters, digits and hyphens |", "| `on` | The trigger, below |", "| `frames` | The frames, in order |", "",
+ref += ["| `id` | A unique name, lower-case letters, digits and hyphens |", "| `on` | The trigger, below |", "",
         "## Frame fields", "", "| Field | Meaning |", "| --- | --- |"]
 for m in re.finditer(r"  /\*\*?((?:[^*]|\*(?!/))*)\*/\n  (\w+)\??:", block_of(engine, "export type Frame", "\n};")):
     ref.append(f"| `{m.group(2)}` | {' '.join(l.strip(' *') for l in m.group(1).split(chr(10))).strip()} |")
