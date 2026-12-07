@@ -1,6 +1,6 @@
 # Pip
 
-A clock for the BUSY Bar with a small character, Pip, who lives next to the time.
+Pip, the Pseudo-Intelligent Pixel. A clock for the BUSY Bar with a small character who lives next to the time.
 
 Pip is always doing something: a picnic on a blanket with two friends, a ball game with a bunny, chasing a frog, running after a butterfly and a ladybird, juggling, playing peekaboo, digging up a root, trying to eat the clock, pushing a little clock of its own around. These daytime scenarios play in a shuffled order, each once before any repeats. A few things get a reaction:
 
