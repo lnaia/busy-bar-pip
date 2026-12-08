@@ -63,7 +63,7 @@ AI-written scenarios are welcome under the same rules. [AGENTS.md](./AGENTS.md) 
 
 ## Dependencies
 
-The project builds with the official BUSY Bar template's packages, at the versions BUSY Bar Emulator ships. They are not bumped for their own sake. `.npmrc` asks npm not to install any package version younger than 7 days (`min-release-age`; npm 12 reads it, npm 11.9 does not and ignores the line).
+The project builds with the official BUSY Bar template's packages, at the versions BUSY Bar Emulator ships. They are not bumped for their own sake. The repository has no `.npmrc`: the BUSY app catalog does not accept one. Keep npm settings of your own in a local `.npmrc`, which `.gitignore` leaves out.
 
 ## Changes to the engine
 
