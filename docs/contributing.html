@@ -107,7 +107,7 @@ busy-emulator settings set preview= --restart</code></pre>
 <h2>Working with an AI agent</h2>
 <p>AI-written scenarios are welcome under the same rules. <a href="ai.html">AGENTS.md</a> holds the recipe an agent should follow, and the <a href="reference.html">reference</a> lists every name it can use. Ask the agent to look at the picture from <code>tools/preview.py</code> before it says it is done.</p>
 <h2>Dependencies</h2>
-<p>The project builds with the official BUSY Bar template's packages, at the versions BUSY Bar Emulator ships. They are not bumped for their own sake. <code>.npmrc</code> asks npm not to install any package version younger than 7 days (<code>min-release-age</code>; npm 12 reads it, npm 11.9 does not and ignores the line).</p>
+<p>The project builds with the official BUSY Bar template's packages, at the versions BUSY Bar Emulator ships. They are not bumped for their own sake. The repository has no <code>.npmrc</code>: the BUSY app catalog does not accept one. Keep npm settings of your own in a local <code>.npmrc</code>, which <code>.gitignore</code> leaves out.</p>
 <h2>Changes to the engine</h2>
 <p>Open an issue first. The engine (<code>src/engine.ts</code>, <code>src/main.ts</code>) is kept small, and most ideas turn out to need only data.</p>
 </main>
